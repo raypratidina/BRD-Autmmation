@@ -1,0 +1,119 @@
+{
+  "designSystemName": "Design System KIN (Tailwind)",
+  "figmaFileKey": "HFQBRk4mNCKU7RYvc6htVm",
+  "syncedAt": "2026-11-30T15:41:00+07:00",
+  "excludedPages": ["Draft", "Playground", "Archive", "Parts"],
+  "components": [
+    {
+      "id": "ds-button",
+      "name": "Button",
+      "figmaPageId": "1:1183",
+      "figmaNodeId": "161217:776",
+      "category": "actions",
+      "whenToUse": "Primary CTA, submit form, atau trigger aksi/modal.",
+      "props": {
+        "variant": ["primary", "secondary", "tertiary", "danger"],
+        "size": ["sm", "md", "lg"],
+        "disabled": "boolean"
+      }
+    },
+    {
+      "id": "ds-badge",
+      "name": "Badge",
+      "figmaPageId": "12:539",
+      "category": "identity-status",
+      "whenToUse": "Menampilkan status item (Pending, Approved, Rejected, Active, Draft) atau label kategori.",
+      "props": {
+        "variant": ["default", "primary", "success", "warning", "danger", "info"]
+      }
+    },
+    {
+      "id": "ds-card",
+      "name": "Card",
+      "figmaPageId": "161365:5664",
+      "category": "surface",
+      "whenToUse": "Membungkus ringkasan KPI, panel informasi, atau section form.",
+      "props": {
+        "title": "string",
+        "subtitle": "string",
+        "elevated": "boolean"
+      }
+    },
+    {
+      "id": "ds-input",
+      "name": "Input",
+      "figmaPageId": "85:1269",
+      "category": "forms",
+      "whenToUse": "Input teks, angka, email, tanggal, atau pencarian di dalam form.",
+      "props": {
+        "label": "string",
+        "placeholder": "string",
+        "type": ["text", "number", "email", "date", "search"],
+        "error": "string",
+        "disabled": "boolean"
+      }
+    },
+    {
+      "id": "ds-data-table",
+      "name": "DataTable",
+      "figmaPageId": "214:0",
+      "figmaNodeId": "161757:1963",
+      "category": "lists-data",
+      "whenToUse": "Menampilkan daftar record bisnis dengan kolom terstruktur, pencarian, dan aksi baris.",
+      "props": {
+        "columns": "Array<{ key: string, label: string, type?: 'text' | 'badge' | 'currency' | 'date' }>",
+        "rows": "Array<Record<string, string | number>>",
+        "striped": "boolean",
+        "searchable": "boolean"
+      }
+    },
+    {
+      "id": "ds-alert",
+      "name": "Alert",
+      "figmaPageId": "176:4256",
+      "category": "feedback",
+      "whenToUse": "Menampilkan banner informasi penting, peringatan bisnis, atau validasi.",
+      "props": {
+        "variant": ["info", "success", "warning", "danger"],
+        "title": "string",
+        "description": "string"
+      }
+    },
+    {
+      "id": "ds-modal",
+      "name": "Modal",
+      "figmaPageId": "172:4293",
+      "category": "feedback",
+      "whenToUse": "Dialog konfirmasi atau form ringkas tanpa berpindah halaman.",
+      "props": {
+        "open": "boolean",
+        "title": "string"
+      }
+    },
+    {
+      "id": "ds-tabs",
+      "name": "Tabs",
+      "figmaPageId": "43:0",
+      "category": "navigation",
+      "whenToUse": "Navigasi antar sub-halaman, status filter, atau bagian halaman.",
+      "props": {
+        "items": "Array<{ id: string, label: string, count?: number }>",
+        "activeId": "string",
+        "onChange": "(id: string) => void"
+      }
+    },
+    {
+      "id": "ds-page-header",
+      "name": "PageHeader",
+      "figmaPageId": "43:3087",
+      "category": "navigation",
+      "whenToUse": "Header halaman lengkap dengan breadcrumbs, judul halaman, deskripsi, dan tombol aksi utama.",
+      "props": {
+        "title": "string",
+        "subtitle": "string",
+        "breadcrumbs": "string[]",
+        "actions": "ReactNode"
+      }
+    }
+  ]
+}

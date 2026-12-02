@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "../design-system/tokens.css";
+
+/* Safelist common layout & KIN token utilities for dynamically generated React+Tailwind prototypes */
+@source inline("grid grid-cols-1 grid-cols-2 grid-cols-3 grid-cols-4 md:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 lg:grid-cols-4 lg:grid-cols-12 col-span-1 col-span-2 md:col-span-2 lg:col-span-3 lg:col-span-4 lg:col-span-8 lg:col-span-9 gap-2 gap-3 gap-4 gap-5 gap-6 gap-8 p-3 p-4 p-5 p-6 p-8 px-3 px-4 px-5 px-6 py-2 py-3 py-4 py-6 py-8 max-w-sm max-w-md max-w-lg max-w-xl max-w-2xl max-w-4xl max-w-5xl max-w-6xl max-w-7xl mx-auto min-h-[420px] min-h-[540px] flex flex-col flex-row flex-wrap items-center items-start justify-between justify-center justify-end space-y-2 space-y-3 space-y-4 space-y-6 bg-brand-primary bg-brand-secondary bg-brand-navy-900 bg-surface-default bg-surface-secondary bg-surface-disabled text-text-default text-text-secondary text-text-inverse text-text-disable text-text-success text-text-danger text-text-info border-b border-b-2 border-t border-r border-border-default border-border-secondary rounded-kin-sm rounded-kin-md rounded-kin-lg rounded-kin-full shadow-kin-1 text-xs text-sm text-base text-lg text-xl text-2xl font-normal font-semibold font-bold");
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-surface-secondary);
+  color: var(--color-text-default);
+}

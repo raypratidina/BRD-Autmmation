@@ -1,0 +1,46 @@
+/* Auto-synced from Figma: Design System KIN (Tailwind) — fileKey: HFQBRk4mNCKU7RYvc6htVm */
+@theme {
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand & Surface Colors (from Figma Variables) */
+  --color-brand-primary: #ffdb1e;
+  --color-brand-secondary: #112639;
+  --color-brand-navy-900: #2b3c50;
+
+  --color-surface-default: #ffffff;
+  --color-surface-secondary: #f9f9f9;
+  --color-surface-disabled: #eef0f2;
+
+  /* Text Colors */
+  --color-text-default: #112639;
+  --color-text-secondary: #425f7c;
+  --color-text-inverse: #ffffff;
+  --color-text-disable: #8495a5;
+  --color-text-disable-secondary: #b7c1cb;
+  --color-text-success: #0d8e22;
+  --color-text-danger: #e11c23;
+  --color-text-info: #0039d4;
+
+  /* Fill & Border Colors */
+  --color-fill-primary: #112639;
+  --color-fill-success: #0d8e22;
+  --color-fill-success-secondary: #e6f6e7;
+  --color-fill-warning: #ffdb1e;
+  --color-fill-danger: #e11c23;
+  --color-fill-disable-secondary: #eef0f2;
+
+  --color-border-default: #d3dae0;
+  --color-border-secondary: #112639;
+  --color-border-disable: #8495a5;
+  --color-border-disable-secondary: #eef0f2;
+  --color-border-warning: #ffdb1e;
+
+  /* Radius */
+  --radius-kin-sm: 0.25rem;
+  --radius-kin-md: 0.5rem;
+  --radius-kin-lg: 0.75rem;
+  --radius-kin-full: 6.25rem;
+
+  /* Shadows */
+  --shadow-kin-1: 0 2px 8px 0 rgba(0, 0, 0, 0.12);
+}
