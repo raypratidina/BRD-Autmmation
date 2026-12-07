@@ -1,0 +1,34 @@
+@import "tailwindcss";
+@import "../design-system/tokens.css";
+@import "../design-system/flowbite-kin-theme.css";
+
+/*
+ * Comprehensive Tailwind v4 safelist for dynamically compiled TSX prototypes (Sucrase runtime).
+ * Ensures every spacing, padding, margin, layout, grid, responsive, and KIN Foundation class
+ * emitted by the AI always generates valid CSS and never collapses to 0px.
+ */
+@source inline("{p,px,py,pt,pb,pl,pr,m,mx,my,mt,mb,ml,mr}-{0,0.5,1,1.5,2,2.5,3,3.5,4,5,6,7,8,10,12,16}");
+@source inline("{gap,gap-x,gap-y,space-y,space-x}-{0,1,1.5,2,2.5,3,4,5,6,8,10,12}");
+@source inline("{p,px,py,pt,pb,pl,pr,m,mx,my,mt,mb,gap,space-y,space-x}-kin-{0,2,4,8,10,12,14,16,18,20,24,32,48}");
+@source inline("{sm:,md:,lg:,}{p,px,py,pt,pb,gap,space-y}-{2,3,4,5,6,8}");
+@source inline("{sm:,md:,lg:,}{grid-cols-1,grid-cols-2,grid-cols-3,grid-cols-4,grid-cols-5,grid-cols-6,grid-cols-12,col-span-1,col-span-2,col-span-3,col-span-4,col-span-5,col-span-6,col-span-7,col-span-8,col-span-9,col-span-12}");
+@source inline("{sm:,md:,lg:,}{flex-row,flex-col,items-center,items-start,justify-between,justify-end,block,hidden,flex,grid,w-auto,w-full,w-64,w-72,w-80}");
+@source inline("grid flex inline-flex flex-1 flex-wrap shrink-0 grow min-w-0 w-full h-full min-h-0 min-h-[420px] min-h-[540px] min-h-[600px] max-w-xs max-w-sm max-w-md max-w-lg max-w-xl max-w-2xl max-w-3xl max-w-4xl max-w-5xl max-w-6xl max-w-7xl mx-auto items-center items-start items-end items-stretch justify-between justify-center justify-end justify-start text-left text-center text-right truncate whitespace-nowrap break-words relative absolute sticky top-0 z-10 z-20 overflow-hidden overflow-x-auto overflow-y-auto");
+@source inline("border border-0 border-t border-b border-b-2 border-l border-r border-s border-e divide-y divide-x divide-border-default divide-border-disable-secondary border-default border-border-default border-border-secondary border-border-disable-secondary border-border-info border-border-success border-border-warning border-border-danger rounded rounded-base rounded-kin-sm rounded-kin-md rounded-kin-lg rounded-kin-xl rounded-kin-full shadow-xs shadow-kin-1 shadow-kin-2 shadow-kin-3");
+@source inline("bg-brand-primary bg-brand-primary-hover bg-brand-primary-soft bg-brand-secondary bg-brand-navy-900 bg-surface-default bg-surface-secondary bg-surface-subtle bg-surface-disabled bg-surface-info bg-surface-success bg-surface-warning bg-surface-danger bg-fill-primary bg-fill-brand bg-fill-info bg-fill-info-secondary bg-fill-success bg-fill-success-secondary bg-fill-warning bg-fill-warning-secondary bg-fill-danger bg-fill-danger-secondary bg-fill-disable-secondary bg-neutral-primary bg-neutral-secondary bg-neutral-tertiary bg-brand text-heading text-body text-body-subtle text-text-default text-text-secondary text-text-muted text-text-inverse text-text-disable text-text-success text-text-danger text-text-info");
+@source inline("text-xs text-sm text-base text-lg text-xl text-2xl text-3xl text-kin-h4 text-kin-h5 text-kin-h6 text-kin-subtitle-primary text-kin-subtitle-secondary text-kin-body-primary text-kin-body-secondary text-kin-body-tertiary text-kin-caption text-kin-overline font-normal font-medium font-semibold font-bold leading-4 leading-5 leading-6 leading-7 uppercase tracking-wide tracking-wider cursor-pointer transition-all transition-colors");
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-surface-secondary);
+  color: var(--color-text-default);
+}
+
+/* Layout responds to the canvas width, independent of the editor window. */
+.prototype-content { container-type: inline-size; }
+.prototype-section-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+@container (min-width: 640px) {
+  .prototype-section-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--color-brand-secondary); outline-offset: 3px; }

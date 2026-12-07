@@ -1,0 +1,215 @@
+{
+  "designSystemName": "Design System KIN Foundation + Flowbite MCP Components",
+  "architecture": "Foundation (Color, Spacing, Sizing, Typography, Radius, Shadow) 100% from Figma KIN; Components Flowbite-first via Flowbite MCP; KIN fallback only when not available in Flowbite.",
+  "foundationSource": "figma-kin",
+  "componentSource": "flowbite-mcp",
+  "fallbackSource": "figma-kin",
+  "figmaFileKey": "HFQBRk4mNCKU7RYvc6htVm",
+  "syncedAt": "2026-12-03T10:35:00+07:00",
+  "excludedPages": ["Draft", "Playground", "Archive", "Parts"],
+  "foundation": {
+    "colorVariables": 82,
+    "spacingSizingVariables": 20,
+    "fonts": ["Montserrat", "Lexend"],
+    "textStyles": 27,
+    "elevations": 3
+  },
+  "components": [
+    {
+      "id": "ds-navbar",
+      "name": "Navbar",
+      "source": "flowbite-mcp",
+      "flowbiteResource": "flowbite://components/navbar",
+      "category": "navigation",
+      "whenToUse": "Top navigation bar App Shell dengan brand/logo, menu antar-halaman responsif (mobile toggle), dan slot aksi/profil di kanan.",
+      "props": {
+        "brand": "string | ReactNode",
+        "items": "Array<{ id?: string, label: string, badge?: string | number, active?: boolean, onClick?: () => void }>",
+        "activeId": "string",
+        "onSelect": "(id: string) => void",
+        "actions": "ReactNode",
+        "variant": ["light", "navy"]
+      }
+    },
+    {
+      "id": "ds-sidebar",
+      "name": "Sidebar",
+      "source": "flowbite-mcp",
+      "flowbiteResource": "flowbite://components/sidebar",
+      "category": "navigation",
+      "whenToUse": "Navigasi vertikal kiri untuk portal operasional/internal/back-office dengan icon, label, badge counter, dan mobile drawer toggle.",
+      "props": {
+        "brand": "string | ReactNode",
+        "items": "Array<{ id?: string, label: string, icon?: ReactNode | IconComponent, badge?: string | number, active?: boolean, onClick?: () => void }>",
+        "activeId": "string",
+        "onSelect": "(id: string) => void",
+        "footer": "ReactNode",
+        "variant": ["light", "navy"]
+      }
+    },
+    {
+      "id": "ds-breadcrumb",
+      "name": "Breadcrumb",
+      "source": "flowbite-mcp",
+      "flowbiteResource": "flowbite://components/breadcrumb",
+      "category": "navigation",
+      "whenToUse": "Menampilkan jalur hierarki halaman saat ini (default transparan atau solid background) dengan icon Home dan item aktif.",
+      "props": {
+        "items": "Array<string | { label: string, href?: string, onClick?: () => void }>",
+        "variant": ["default", "solid"],
+        "showHomeIcon": "boolean"
+      }
+    },
+    {
+      "id": "ds-pagination",
+      "name": "Pagination",
+      "source": "flowbite-mcp",
+      "flowbiteResource": "flowbite://components/pagination",
+      "category": "navigation",
+      "whenToUse": "Navigasi halaman untuk daftar data, tabel, atau katalog produk lengkap dengan tombol Prev/Next dan indikator rentang data.",
+      "props": {
+        "currentPage": "number",
+        "totalPages": "number",
+        "onPageChange": "(page: number) => void",
+        "size": ["sm", "md"],
+        "showIcons": "boolean",
+        "totalItems": "number",
+        "pageSize": "number"
+      }
+    },
+    {
+      "id": "ds-progress",
+      "name": "ProgressBar",
+      "source": "flowbite-mcp",
+      "flowbiteResource": "flowbite://components/progress",
+      "category": "feedback",
+      "whenToUse": "Menampilkan progres proses sistem, kelengkapan pengisian form, atau indikator persentase pencapaian.",
+      "props": {
+        "value": "number (0-100)",
+        "label": "string",
+        "showPercentage": "boolean",
+        "size": ["sm", "md", "lg"],
+        "variant": ["primary", "secondary", "success", "danger"]
+      }
+    },
+    {
+      "id": "ds-button",
+      "name": "Button",
+      "source": "flowbite-mcp",
+      "flowbiteResource": "flowbite://components/buttons",
+      "category": "actions",
+      "whenToUse": "Primary CTA, submit form, atau trigger aksi/modal.",
+      "props": {
+        "variant": ["primary", "secondary", "tertiary", "danger"],
+        "size": ["sm", "md", "lg"],
+        "disabled": "boolean"
+      }
+    },
+    {
+      "id": "ds-badge",
+      "name": "Badge",
+      "source": "flowbite-mcp",
+      "flowbiteResource": "flowbite://components/badge",
+      "category": "identity-status",
+      "whenToUse": "Menampilkan status item (Pending, Approved, Rejected, Active, Draft) atau label kategori.",
+      "props": {
+        "variant": ["default", "primary", "success", "warning", "danger", "info"]
+      }
+    },
+    {
+      "id": "ds-card",
+      "name": "Card",
+      "source": "flowbite-mcp",
+      "flowbiteResource": "flowbite://components/cards",
+      "category": "surface",
+      "whenToUse": "Membungkus ringkasan KPI, panel informasi, atau section form.",
+      "props": {
+        "title": "string",
+        "subtitle": "string",
+        "elevated": "boolean"
+      }
+    },
+    {
+      "id": "ds-input",
+      "name": "Input",
+      "source": "flowbite-mcp",
+      "flowbiteResource": "flowbite://forms/input-field",
+      "category": "forms",
+      "whenToUse": "Input teks, angka, email, tanggal, atau pencarian di dalam form.",
+      "props": {
+        "label": "string",
+        "placeholder": "string",
+        "type": ["text", "number", "email", "date", "search"],
+        "error": "string",
+        "disabled": "boolean"
+      }
+    },
+    {
+      "id": "ds-data-table",
+      "name": "DataTable",
+      "source": "flowbite-mcp",
+      "flowbiteResource": "flowbite://components/tables",
+      "category": "lists-data",
+      "whenToUse": "Menampilkan daftar record bisnis dengan kolom terstruktur, pencarian, dan aksi baris.",
+      "props": {
+        "columns": "Array<{ key: string, label: string, type?: 'text' | 'badge' | 'currency' | 'date' }>",
+        "rows": "Array<Record<string, string | number>>",
+        "striped": "boolean",
+        "searchable": "boolean"
+      }
+    },
+    {
+      "id": "ds-alert",
+      "name": "Alert",
+      "source": "flowbite-mcp",
+      "flowbiteResource": "flowbite://components/alert",
+      "category": "feedback",
+      "whenToUse": "Menampilkan banner informasi penting, peringatan bisnis, atau validasi.",
+      "props": {
+        "variant": ["info", "success", "warning", "danger"],
+        "title": "string",
+        "description": "string"
+      }
+    },
+    {
+      "id": "ds-modal",
+      "name": "Modal",
+      "source": "flowbite-mcp",
+      "flowbiteResource": "flowbite://components/modal",
+      "category": "feedback",
+      "whenToUse": "Dialog konfirmasi atau form ringkas tanpa berpindah halaman.",
+      "props": {
+        "open": "boolean",
+        "title": "string"
+      }
+    },
+    {
+      "id": "ds-tabs",
+      "name": "Tabs",
+      "source": "flowbite-mcp",
+      "flowbiteResource": "flowbite://components/tabs",
+      "category": "navigation",
+      "whenToUse": "Navigasi antar sub-halaman, status filter, atau bagian halaman.",
+      "props": {
+        "items": "Array<{ id: string, label: string, count?: number }>",
+        "activeId": "string",
+        "onChange": "(id: string) => void"
+      }
+    },
+    {
+      "id": "ds-page-header",
+      "name": "PageHeader",
+      "source": "kin-fallback",
+      "figmaPageId": "43:3087",
+      "fallbackReason": "Komponen komposit PageHeader (breadcrumb + judul + deskripsi + tombol aksi) tidak tersedia sebagai satu komponen utuh di Flowbite MCP.",
+      "category": "navigation",
+      "whenToUse": "Header halaman lengkap dengan breadcrumbs, judul halaman, deskripsi, dan tombol aksi utama.",
+      "props": {
+        "title": "string",
+        "subtitle": "string",
+        "breadcrumbs": "string[]",
+        "actions": "ReactNode"
+      }
+    }
+  ]
+}

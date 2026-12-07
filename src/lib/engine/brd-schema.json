@@ -1,0 +1,123 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BRD-to-UI document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "project_title",
+    "summary",
+    "project_metadata",
+    "layout_pattern",
+    "screens"
+  ],
+  "properties": {
+    "project_title": { "type": "string" },
+    "summary": { "type": "string" },
+    "project_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["device_target", "viewport_width", "primary_navigation"],
+      "properties": {
+        "device_target": { "type": "string", "enum": ["mobile", "desktop"] },
+        "viewport_width": { "type": "integer", "enum": [390, 1440] },
+        "primary_navigation": {
+          "type": "string",
+          "enum": ["bottom_navigation", "sidebar", "topbar"]
+        }
+      }
+    },
+    "layout_pattern": {
+      "type": "string",
+      "enum": ["vertical_stack", "grid_dashboard", "form_stepper"]
+    },
+    "screens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "description", "components"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "components": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "component",
+                "title",
+                "description",
+                "fields",
+                "items",
+                "actions"
+              ],
+              "properties": {
+                "id": { "type": "string" },
+                "component": {
+                  "type": "string",
+                  "description": "MobileCard, ListView, DataTable, Form, Alert; unknown names safely fall back"
+                },
+                "title": { "type": "string" },
+                "description": { "type": "string" },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["name", "label", "type", "required"],
+                    "properties": {
+                      "name": { "type": "string" },
+                      "label": { "type": "string" },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "text",
+                          "email",
+                          "tel",
+                          "number",
+                          "date",
+                          "password"
+                        ]
+                      },
+                      "required": { "type": "boolean" }
+                    }
+                  }
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "title", "subtitle", "status", "value"],
+                    "properties": {
+                      "id": { "type": "string" },
+                      "title": { "type": "string" },
+                      "subtitle": { "type": "string" },
+                      "status": { "type": "string" },
+                      "value": { "type": "string" }
+                    }
+                  }
+                },
+                "actions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["label", "target_screen_id"],
+                    "properties": {
+                      "label": { "type": "string" },
+                      "target_screen_id": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

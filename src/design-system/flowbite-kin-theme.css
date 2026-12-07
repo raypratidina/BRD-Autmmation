@@ -1,0 +1,113 @@
+/*
+ * Flowbite v4 Theme Bridge -> Figma KIN Foundation
+ * Source Structure: flowbite://theme/file (Flowbite MCP)
+ * Source Values: 100% bound to Figma KIN Foundation variables in ./tokens.css
+ *
+ * Every Flowbite component using semantic classes (bg-neutral-primary, text-heading,
+ * text-body, border-default, rounded-base, bg-brand, bg-success-soft, etc.)
+ * automatically inherits KIN colors, typography, spacing, sizing, and radius.
+ */
+@theme {
+  /* Typography (bound to Figma KIN Montserrat / Lexend) */
+  --font-body: var(--font-sans);
+
+  /* Text Scale & Leading (bound to Figma KIN Typography) */
+  --text-2xs: 0.625rem;
+  --leading-4: 1rem;
+  --leading-5: 1.3125rem;
+  --leading-6: 1.5rem;
+  --leading-7: 1.875rem;
+  --leading-8: 2.25rem;
+  --leading-9: 2.25rem;
+
+  /* Border Radius (bound to Figma KIN size-primitive) */
+  --radius-0: var(--spacing-kin-0);
+  --radius-xxs: var(--spacing-kin-2);
+  --radius-xs: var(--radius-kin-sm);
+  --radius-sm: 6px;
+  --radius: var(--radius-kin-md);
+  --radius-base: var(--radius-kin-md);
+  --radius-lg: var(--radius-kin-lg);
+
+  /* Border Width */
+  --default-border-width: 1px;
+
+  /* Text Colors (bound to Figma KIN Color Foundation) */
+  --color-heading: var(--color-text-default);
+  --color-body: var(--color-text-secondary);
+  --color-body-subtle: var(--color-text-muted);
+  --color-fg-disabled: var(--color-text-disable);
+
+  /* Brand Foreground (high-contrast KIN navy on light surfaces) */
+  --color-fg-brand-subtle: var(--color-brand-primary-hover);
+  --color-fg-brand: var(--color-brand-secondary);
+  --color-fg-brand-strong: var(--color-brand-secondary);
+
+  /* Status Foreground (bound to Figma KIN semantic text tokens) */
+  --color-fg-success: var(--color-text-success);
+  --color-fg-success-strong: var(--color-text-success);
+  --color-fg-danger: var(--color-text-danger);
+  --color-fg-danger-strong: var(--color-text-danger);
+  --color-fg-warning-subtle: var(--color-brand-primary-active);
+  --color-fg-warning: var(--color-text-default);
+  --color-fg-info: var(--color-text-info);
+
+  /* Neutral Surfaces (bound to Figma KIN surface & fill tokens) */
+  --color-neutral-primary-soft: var(--color-surface-default);
+  --color-neutral-primary: var(--color-surface-default);
+  --color-neutral-primary-medium: var(--color-surface-default);
+  --color-neutral-primary-strong: var(--color-surface-default);
+  --color-neutral-secondary-soft: var(--color-surface-secondary);
+  --color-neutral-secondary: var(--color-surface-secondary);
+  --color-neutral-secondary-medium: var(--color-surface-secondary);
+  --color-neutral-secondary-strong: var(--color-surface-subtle);
+  --color-neutral-tertiary-soft: var(--color-surface-disabled);
+  --color-neutral-tertiary: var(--color-surface-disabled);
+  --color-neutral-tertiary-medium: var(--color-surface-disabled);
+  --color-neutral-quaternary: var(--color-border-default);
+  --color-neutral-quaternary-medium: var(--color-border-default);
+  --color-disabled: var(--color-surface-disabled);
+
+  /* Brand Surfaces (bound to Figma KIN yellow-600/700/800/100) */
+  --color-brand-softer: var(--color-brand-primary-soft);
+  --color-brand-soft: var(--color-brand-primary-soft);
+  --color-brand: var(--color-brand-primary);
+  --color-brand-medium: var(--color-brand-primary-hover);
+  --color-brand-strong: var(--color-brand-primary-hover);
+
+  /* Status Surfaces (bound to Figma KIN semantic fill/surface tokens) */
+  --color-success-soft: var(--color-surface-success);
+  --color-success: var(--color-fill-success);
+  --color-success-medium: var(--color-fill-success-secondary);
+  --color-success-strong: var(--color-fill-success);
+  --color-danger-soft: var(--color-surface-danger);
+  --color-danger: var(--color-fill-danger);
+  --color-danger-medium: var(--color-fill-danger-secondary);
+  --color-danger-strong: var(--color-fill-danger);
+  --color-warning-soft: var(--color-surface-warning);
+  --color-warning: var(--color-fill-warning);
+  --color-warning-medium: var(--color-fill-warning-secondary);
+  --color-warning-strong: var(--color-brand-primary-active);
+  --color-info-soft: var(--color-surface-info);
+  --color-info: var(--color-fill-info);
+  --color-dark-soft: var(--color-brand-navy-900);
+  --color-dark: var(--color-brand-secondary);
+  --color-dark-strong: var(--color-brand-secondary);
+
+  /* Border Colors (bound to Figma KIN border tokens) */
+  --color-buffer: var(--color-border-inverse);
+  --color-muted: var(--color-border-default-secondary);
+  --color-light-subtle: var(--color-border-disable-secondary);
+  --color-light: var(--color-border-disable-secondary);
+  --color-light-medium: var(--color-border-disable-secondary);
+  --color-default-subtle: var(--color-border-disable-secondary);
+  --color-default: var(--color-border-default);
+  --color-default-medium: var(--color-border-default);
+  --color-default-strong: var(--color-border-secondary);
+  --color-success-subtle: var(--color-border-success-secondary);
+  --color-danger-subtle: var(--color-border-danger-secondary);
+  --color-warning-subtle: var(--color-border-warning);
+  --color-brand-subtle: var(--color-border-warning);
+  --color-brand-light: var(--color-brand-primary);
+  --color-info-subtle: var(--color-border-info-secondary);
+}

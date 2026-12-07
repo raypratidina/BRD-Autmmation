@@ -1,0 +1,164 @@
+/*
+ * Auto-synced Foundation Tokens from Figma: Design System KIN [Tailwind]
+ * Source FileKey: HFQBRk4mNCKU7RYvc6htVm (Collection: Token — 104 vars, 27 text styles, 3 elevation styles)
+ * Synced At: 2026-12-03
+ *
+ * Architecture:
+ * - Foundation (Colors, Spacing, Sizing, Typography, Radius, Shadows): 100% from Figma KIN
+ * - Components: Flowbite-first (via Flowbite MCP) styled exclusively with these KIN Foundation tokens,
+ *   with KIN fallback only when a component does not exist in Flowbite.
+ */
+@theme {
+  /* =========================================================================
+   * 1. TYPOGRAPHY FOUNDATION (Figma KIN: fonts/* + 27 Text Styles)
+   * ========================================================================= */
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Lexend", "Montserrat", ui-sans-serif, system-ui, sans-serif;
+
+  --text-kin-h1: 6rem;
+  --text-kin-h1--line-height: 9rem;
+  --text-kin-h2: 3.75rem;
+  --text-kin-h2--line-height: 5.625rem;
+  --text-kin-h3: 3rem;
+  --text-kin-h3--line-height: 4.5rem;
+  --text-kin-h4: 2.125rem;
+  --text-kin-h4--line-height: 3.1875rem;
+  --text-kin-h5: 1.5rem;
+  --text-kin-h5--line-height: 2.25rem;
+  --text-kin-h6: 1.25rem;
+  --text-kin-h6--line-height: 1.875rem;
+  --text-kin-subtitle-primary: 1rem;
+  --text-kin-subtitle-primary--line-height: 1.5rem;
+  --text-kin-subtitle-secondary: 0.875rem;
+  --text-kin-subtitle-secondary--line-height: 1.3125rem;
+  --text-kin-body-primary: 1rem;
+  --text-kin-body-primary--line-height: 1.5rem;
+  --text-kin-body-secondary: 0.875rem;
+  --text-kin-body-secondary--line-height: 1.3125rem;
+  --text-kin-body-tertiary: 0.75rem;
+  --text-kin-body-tertiary--line-height: 1.125rem;
+  --text-kin-button: 0.875rem;
+  --text-kin-button--line-height: 1.3125rem;
+  --text-kin-button-sm: 0.75rem;
+  --text-kin-button-sm--line-height: 1.125rem;
+  --text-kin-caption: 0.75rem;
+  --text-kin-caption--line-height: 1.125rem;
+  --text-kin-overline: 0.625rem;
+  --text-kin-overline--line-height: 0.9375rem;
+
+  /* =========================================================================
+   * 2. COLOR FOUNDATION (Figma KIN: Token Collection — Light Mode)
+   * ========================================================================= */
+  /* Brand Colors */
+  --color-brand-primary: #ffdb1e;
+  --color-brand-primary-hover: #fec144;
+  --color-brand-primary-active: #fea807;
+  --color-brand-primary-soft: #fff9c1;
+  --color-brand-secondary: #112639;
+  --color-brand-navy-900: #2b3c50;
+
+  /* Surface Colors */
+  --color-surface-default: #ffffff;
+  --color-surface-secondary: #f9f9f9;
+  --color-surface-subtle: #f0f0f0;
+  --color-surface-disabled: #eef0f2;
+  --color-surface-disable-strong: #d3dae0;
+  --color-surface-info: #e3f2fc;
+  --color-surface-success: #e6f6e7;
+  --color-surface-warning: #fff9c1;
+  --color-surface-danger: #ffebee;
+
+  /* Text Colors */
+  --color-text-default: #112639;
+  --color-text-secondary: #677b8d;
+  --color-text-muted: #6e8395;
+  --color-text-inverse: #ffffff;
+  --color-text-disable: #8495a5;
+  --color-text-disable-secondary: #b7c1cb;
+  --color-text-success: #0d8e22;
+  --color-text-danger: #e11c23;
+  --color-text-info: #0039d4;
+
+  /* Fill Colors */
+  --color-fill-default: #ffffff;
+  --color-fill-default-secondary: #f9f9f9;
+  --color-fill-primary: #112639;
+  --color-fill-brand: #ffdb1e;
+  --color-fill-info: #0039d4;
+  --color-fill-info-secondary: #e3f2fc;
+  --color-fill-success: #0d8e22;
+  --color-fill-success-secondary: #e6f6e7;
+  --color-fill-warning: #ffdb1e;
+  --color-fill-warning-secondary: #fff9c1;
+  --color-fill-danger: #e11c23;
+  --color-fill-danger-secondary: #ffebee;
+  --color-fill-disable: #8495a5;
+  --color-fill-disable-secondary: #eef0f2;
+
+  /* Border Colors */
+  --color-border-default: #d3dae0;
+  --color-border-default-secondary: #f9f9f9;
+  --color-border-secondary: #112639;
+  --color-border-inverse: #ffffff;
+  --color-border-disable: #8495a5;
+  --color-border-disable-secondary: #eef0f2;
+  --color-border-info: #0039d4;
+  --color-border-info-secondary: #e3f2fc;
+  --color-border-success: #0d8e22;
+  --color-border-success-secondary: #e6f6e7;
+  --color-border-warning: #ffdb1e;
+  --color-border-danger: #e11c23;
+  --color-border-danger-secondary: #ffebee;
+
+  /* Icon Colors */
+  --color-icon-primary: #ffdb1e;
+  --color-icon-secondary: #112639;
+  --color-icon-inverse: #ffffff;
+  --color-icon-info: #0039d4;
+  --color-icon-success: #0d8e22;
+  --color-icon-warning: #fec144;
+  --color-icon-danger: #e11c23;
+  --color-icon-disable: #8495a5;
+
+  /* =========================================================================
+   * 3. SPACING & SIZING FOUNDATION (Figma KIN: size-primitive/size-*)
+   * ========================================================================= */
+  --spacing-kin-0: 0px;
+  --spacing-kin-2: 2px;
+  --spacing-kin-4: 4px;
+  --spacing-kin-8: 8px;
+  --spacing-kin-10: 10px;
+  --spacing-kin-12: 12px;
+  --spacing-kin-14: 14px;
+  --spacing-kin-16: 16px;
+  --spacing-kin-18: 18px;
+  --spacing-kin-20: 20px;
+  --spacing-kin-24: 24px;
+  --spacing-kin-32: 32px;
+  --spacing-kin-34: 34px;
+  --spacing-kin-48: 48px;
+  --spacing-kin-60: 60px;
+  --spacing-kin-64: 64px;
+  --spacing-kin-96: 96px;
+  --spacing-kin-128: 128px;
+  --spacing-kin-256: 256px;
+  --spacing-kin-512: 512px;
+
+  /* Control Sizing Tokens */
+  --spacing-kin-control-sm: 34px;
+  --spacing-kin-control-md: 40px;
+  --spacing-kin-control-lg: 48px;
+
+  /* =========================================================================
+   * 4. RADIUS & ELEVATION FOUNDATION (Figma KIN: size-primitive + Shadows)
+   * ========================================================================= */
+  --radius-kin-sm: 4px;
+  --radius-kin-md: 8px;
+  --radius-kin-lg: 12px;
+  --radius-kin-xl: 16px;
+  --radius-kin-full: 9999px;
+
+  --shadow-kin-1: 0 2px 8px 0 rgba(0, 0, 0, 0.12);
+  --shadow-kin-2: 0 4px 16px 0 rgba(0, 0, 0, 0.12);
+  --shadow-kin-3: 0 8px 20px 0 rgba(0, 0, 0, 0.12);
+}

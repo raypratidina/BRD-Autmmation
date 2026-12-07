@@ -1,0 +1,102 @@
+{
+  "project_title": "Ruang Kita",
+  "summary": "Aplikasi komunitas Android dengan chat dan pesanan.",
+  "project_metadata": {
+    "device_target": "mobile",
+    "viewport_width": 390,
+    "primary_navigation": "bottom_navigation"
+  },
+  "layout_pattern": "vertical_stack",
+  "screens": [
+    {
+      "id": "beranda",
+      "title": "Beranda",
+      "description": "Kabar dan aktivitas untuk Anda",
+      "components": [
+        {
+          "id": "section-0-0",
+          "component": "UnregisteredCommunityFeed",
+          "title": "Kabar komunitas",
+          "description": "",
+          "fields": [],
+          "items": [],
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "pesan",
+      "title": "Pesan",
+      "description": "Tetap terhubung",
+      "components": [
+        {
+          "id": "section-1-0",
+          "component": "ListView",
+          "title": "Percakapan",
+          "description": "",
+          "fields": [],
+          "items": [],
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "pesanan",
+      "title": "Pesanan",
+      "description": "",
+      "components": [
+        {
+          "id": "section-2-0",
+          "component": "DataTable",
+          "title": "Pesanan terbaru",
+          "description": "",
+          "fields": [],
+          "items": [
+            {
+              "id": "item-0",
+              "title": "Pesanan Ayu",
+              "subtitle": "Batik Nusantara",
+              "status": "Selesai",
+              "value": "Rp150.000"
+            }
+          ],
+          "actions": []
+        }
+      ]
+    },
+    {
+      "id": "profil",
+      "title": "Profil",
+      "description": "",
+      "components": [
+        {
+          "id": "section-3-0",
+          "component": "Form",
+          "title": "Informasi profil",
+          "description": "",
+          "fields": [
+            {
+              "name": "nama",
+              "label": "Nama lengkap",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "email",
+              "label": "Email",
+              "type": "email",
+              "required": true
+            }
+          ],
+          "items": [],
+          "actions": [
+            {
+              "label": "Simpan profil",
+              "target_screen_id": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
