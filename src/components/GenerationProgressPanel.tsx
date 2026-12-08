@@ -17,7 +17,6 @@ import { Badge, Button, Card, ProgressBar } from "@/components/ds";
 import type { GenerationProgressEvent, GenerationStageId } from "@/lib/types";
 
 interface GenerationProgressPanelProps {
-  mode: "generate" | "iterate";
   active: boolean;
   displayPercent: number;
   currentEvent: GenerationProgressEvent | null;
@@ -32,42 +31,36 @@ const STAGES: Array<{
   id: GenerationStageId;
   shortLabel: string;
   generateLabel: string;
-  iterateLabel: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   {
     id: "parse",
     shortLabel: "1. Input",
     generateLabel: "Baca Document",
-    iterateLabel: "Baca Revisi",
     icon: FileText,
   },
   {
     id: "prepare",
     shortLabel: "2. Konteks",
     generateLabel: "Sintesis Document",
-    iterateLabel: "Siapkan Konteks",
     icon: Layers,
   },
   {
     id: "generate",
     shortLabel: "3. AI Codegen",
     generateLabel: "Generate AI",
-    iterateLabel: "Revisi AI",
     icon: Cpu,
   },
   {
     id: "guardrail",
     shortLabel: "4. Guardrail",
     generateLabel: "Validasi DS",
-    iterateLabel: "Validasi DS",
     icon: ShieldCheck,
   },
   {
     id: "render",
     shortLabel: "5. Output",
     generateLabel: "Render UI",
-    iterateLabel: "Render UI",
     icon: Sparkles,
   },
 ];
@@ -87,7 +80,6 @@ function formatElapsed(sec: number): string {
 }
 
 export function GenerationProgressPanel({
-  mode,
   active,
   displayPercent,
   currentEvent,
@@ -134,19 +126,13 @@ export function GenerationProgressPanel({
       elevated
       className={compact ? "border-brand-secondary/30" : ""}
       title={
-        mode === "generate"
-          ? isComplete
-            ? "Proses Generate Selesai"
-            : isError
-              ? "Proses Generate Terhenti"
-              : previewAvailable
-                ? "Pratinjau tersedia, proses masih berjalan"
-                : "Sistem sedang memproses dokumen"
-          : isComplete
-            ? "Revisi Selesai Diterapkan"
-            : isError
-              ? "Revisi Terhenti"
-              : "Sistem Sedang Menerapkan Revisi..."
+        isComplete
+          ? "Proses Generate Selesai"
+          : isError
+            ? "Proses Generate Terhenti"
+            : previewAvailable
+              ? "Pratinjau tersedia, proses masih berjalan"
+              : "Sistem sedang memproses dokumen"
       }
       subtitle={
         currentEvent?.detail ||
@@ -239,8 +225,7 @@ export function GenerationProgressPanel({
           {STAGES.map((stage) => {
             const state = getStageState(stage.id);
             const StageIcon = stage.icon;
-            const title =
-              mode === "generate" ? stage.generateLabel : stage.iterateLabel;
+            const title = stage.generateLabel;
 
             return (
               <div

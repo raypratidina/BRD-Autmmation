@@ -6,10 +6,7 @@ import {
   resolveProviderModel,
   verifyProviderKey,
 } from "../src/lib/ai-provider";
-import {
-  generateDynamicPrototype,
-  iterateDynamicPrototype,
-} from "../src/lib/codegen-generator";
+import { generateDynamicPrototype } from "../src/lib/codegen-generator";
 import {
   GET as keyStatus,
   POST as saveKey,
@@ -78,7 +75,7 @@ test("OpenRouter key verification uses authenticated metadata endpoint, status n
   }
 });
 
-test("OpenRouter sends text-only schema requests and retains the provider for revisions", async () => {
+test("OpenRouter sends text-only schema requests using the selected provider", async () => {
   const oldFetch = global.fetch;
   const oldKey = process.env.OPENROUTER_API_KEY;
   process.env.OPENROUTER_API_KEY = "test-openrouter-only";
@@ -111,8 +108,7 @@ test("OpenRouter sends text-only schema requests and retains the provider for re
     assert.equal(result.prototype.generatedBy, "openrouter");
     assert.equal(result.prototype.documentMetrics?.readSource, "text_only");
     assert.equal(result.prototype.designGuidance?.skill, "ui-ux-pro-max");
-    await iterateDynamicPrototype(result.prototype, "Perjelas judul");
-    assert.equal(calls.length, 2);
+    assert.equal(calls.length, 1);
     assert.ok(
       calls.every((call) =>
         call.body.messages[0].content.includes(

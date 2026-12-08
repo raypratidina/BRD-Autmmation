@@ -3,8 +3,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   Code2,
   Copy,
   Eye,
@@ -13,7 +11,6 @@ import {
   Monitor,
   PanelLeftClose,
   PanelLeftOpen,
-  Send,
   Smartphone,
   Sparkles,
   Upload,
@@ -90,20 +87,14 @@ export default function HomePage() {
   );
   const [viewMode, setViewMode] = useState<"preview" | "code">("preview");
 
-  const [iterationInput, setIterationInput] = useState("");
-  const [iterating, setIterating] = useState(false);
   const [showRegistry, setShowRegistry] = useState(false);
   const [showActionPanel, setShowActionPanel] = useState(true);
   const [inputPanelExpanded, setInputPanelExpanded] = useState(true);
-  const [showIteratePanel, setShowIteratePanel] = useState(true);
   const [showHowToUse, setShowHowToUse] = useState(false);
   const [howToUseTab, setHowToUseTab] = useState<HowToUseTabId>("how-to-use");
   const [copied, setCopied] = useState(false);
 
   // Real-time generation progress state
-  const [progressMode, setProgressMode] = useState<"generate" | "iterate">(
-    "generate",
-  );
   const [progressEvents, setProgressEvents] = useState<
     GenerationProgressEvent[]
   >([]);
@@ -280,7 +271,7 @@ export default function HomePage() {
       timestamp: Date.now(),
     }));
   };
-  const isBusy = loading || iterating;
+  const isBusy = loading;
   const hasSourceInput =
     inputSource === "upload" ? Boolean(selectedFile) : Boolean(brdText.trim());
   const canGenerate = !isBusy && hasSourceInput && Boolean(activeModel);
@@ -332,7 +323,6 @@ export default function HomePage() {
     setPrototype(null);
     setGuardrail(null);
     setTokenLimitFailure(null);
-    setProgressMode("generate");
     setElapsedSeconds(0);
     setDisplayPercent(6);
     const initialEv: GenerationProgressEvent = {
@@ -408,74 +398,6 @@ export default function HomePage() {
       stopProgress(generationErrorMessage(err));
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleIterate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!prototype || !iterationInput.trim() || isBusy) return;
-    setIterating(true);
-    setError(null);
-    setProgressMode("iterate");
-    setElapsedSeconds(0);
-    setDisplayPercent(8);
-    const initialEv: GenerationProgressEvent = {
-      stage: "parse",
-      percent: 8,
-      label: "Mengirim instruksi revisi PM",
-      detail: `Menyiapkan pembaruan prototype berdasarkan instruksi "${iterationInput.trim().slice(0, 70)}"...`,
-      status: "active",
-      timestamp: Date.now(),
-    };
-    setProgressEvents([initialEv]);
-    setCurrentProgress(initialEv);
-
-    try {
-      const payload = await requestWithProgress("/api/iterate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-stream-progress": "1",
-          Accept: "application/x-ndjson",
-        },
-        body: JSON.stringify({
-          prototype,
-          instruction: iterationInput,
-          model: selectedModel,
-          provider: selectedProvider,
-        }),
-      });
-
-      if (!payload) {
-        throw new Error("Tidak ada respon akhir dari server.");
-      }
-
-      if (payload.type === "error") {
-        setFailedUsage(
-          payload.tokenUsage || payload.tokenLimit?.tokenUsage || null,
-        );
-        if (payload.tokenLimit) {
-          stopProgress(payload.error || "Batas penggunaan AI tercapai.");
-          setTokenLimitFailure({
-            message:
-              payload.error || "Token limit tercapai saat menerapkan revisi.",
-            tokenLimit: payload.tokenLimit,
-          });
-          return;
-        }
-        throw new Error(payload.error || "Gagal menerapkan revisi");
-      }
-
-      setDisplayPercent(100);
-      setFailedUsage(null);
-      setPrototype(payload.prototype);
-      setViewport("auto");
-      setGuardrail(payload.guardrail);
-      setIterationInput("");
-    } catch (err) {
-      stopProgress(generationErrorMessage(err));
-    } finally {
-      setIterating(false);
     }
   };
 
@@ -1030,11 +952,9 @@ export default function HomePage() {
             {(loading ||
               (error &&
                 !tokenLimitFailure &&
-                currentProgress?.status === "error" &&
-                progressMode === "generate")) &&
+                currentProgress?.status === "error")) &&
             !prototype ? (
               <GenerationProgressPanel
-                mode="generate"
                 active={loading}
                 displayPercent={displayPercent}
                 currentEvent={currentProgress}
@@ -1049,11 +969,8 @@ export default function HomePage() {
             ) : prototype ? (
               <>
                 {(loading ||
-                  (error &&
-                    currentProgress?.status === "error" &&
-                    progressMode === "generate")) && (
+                  (error && currentProgress?.status === "error")) && (
                   <GenerationProgressPanel
-                    mode="generate"
                     active={loading}
                     displayPercent={displayPercent}
                     currentEvent={currentProgress}
@@ -1065,25 +982,6 @@ export default function HomePage() {
                       )
                     }
                     previewAvailable
-                    compact
-                  />
-                )}
-                {(iterating ||
-                  (error &&
-                    currentProgress?.status === "error" &&
-                    progressMode === "iterate")) && (
-                  <GenerationProgressPanel
-                    mode="iterate"
-                    active={iterating}
-                    displayPercent={displayPercent}
-                    currentEvent={currentProgress}
-                    events={progressEvents}
-                    elapsedSeconds={elapsedSeconds}
-                    onCancel={() =>
-                      requestController.current?.abort(
-                        new GenerationCancelledError(),
-                      )
-                    }
                     compact
                   />
                 )}
@@ -1213,53 +1111,6 @@ export default function HomePage() {
                     </pre>
                   </Card>
                 )}
-
-                {/* PM Chat-to-Iterate */}
-                <Card
-                  title="Revisi Cepat (PM Chat-to-Iterate)"
-                  subtitle={
-                    showIteratePanel
-                      ? 'Contoh: "Tambahkan opsi login via Google", "Ubah jadi 2 kolom", atau "Tambahkan tabel riwayat"'
-                      : "Klik Buka untuk mengetik instruksi revisi cepat pada prototype."
-                  }
-                  action={
-                    <Button
-                      variant="tertiary"
-                      size="sm"
-                      onClick={() => setShowIteratePanel((prev) => !prev)}
-                    >
-                      {showIteratePanel ? (
-                        <>
-                          <ChevronUp className="w-3.5 h-3.5" /> Tutup
-                        </>
-                      ) : (
-                        <>
-                          <ChevronDown className="w-3.5 h-3.5" /> Buka
-                        </>
-                      )}
-                    </Button>
-                  }
-                >
-                  {showIteratePanel ? (
-                    <form onSubmit={handleIterate} className="flex gap-2">
-                      <div className="flex-1">
-                        <Input
-                          placeholder="Ketik instruksi revisi layout atau fitur untuk prototype ini..."
-                          value={iterationInput}
-                          onChange={(e) => setIterationInput(e.target.value)}
-                        />
-                      </div>
-                      <Button
-                        type="submit"
-                        variant="secondary"
-                        disabled={iterating}
-                      >
-                        <Send className="w-4 h-4" />
-                        {iterating ? "Merevisi..." : "Terapkan"}
-                      </Button>
-                    </form>
-                  ) : null}
-                </Card>
               </>
             ) : tokenLimitFailure ? (
               <Card
@@ -1289,7 +1140,7 @@ export default function HomePage() {
                             </Badge>
                             <span className="text-text-secondary text-right">
                               {ev.stage &&
-                                `Tahap: ${{ prepare: "Persiapan teks", generate: "Pembuatan rancangan", validate: "Validasi kebutuhan", repair: "Perbaikan rancangan", revise: "Revisi" }[ev.stage]}. `}
+                                `Tahap: ${{ prepare: "Persiapan teks", generate: "Pembuatan rancangan", validate: "Validasi kebutuhan", repair: "Perbaikan rancangan" }[ev.stage]}. `}
                               {ev.reason}
                             </span>
                           </div>

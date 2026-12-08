@@ -64,7 +64,7 @@ export interface TokenLimitEvent {
   modelId: string;
   statusCode?: number;
   reason: string;
-  stage?: "prepare" | "generate" | "validate" | "repair" | "revise";
+  stage?: "prepare" | "generate" | "validate" | "repair";
 }
 
 export interface TokenLimitInfo {
@@ -75,7 +75,7 @@ export interface TokenLimitInfo {
 }
 
 export interface TokenUsageStage {
-  stage: "prepare" | "generate" | "validate" | "repair" | "revise";
+  stage: "prepare" | "generate" | "validate" | "repair";
   requests: number;
   inputTokens: number;
   outputTokens: number;

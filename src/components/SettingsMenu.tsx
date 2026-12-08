@@ -35,7 +35,7 @@ export function SettingsMenu(props: SettingsMenuProps) {
     },
     {
       label: "Panduan lengkap",
-      description: "Bantuan untuk mulai dan merevisi",
+      description: "Bantuan membuat dan menguji pratinjau",
       icon: BookOpen,
       action: props.onOpenGuide,
     },

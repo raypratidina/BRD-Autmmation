@@ -1,8 +1,7 @@
 import type { AiProvider } from "./models";
 import type { TokenLimitEvent, CodegenResult } from "./types";
 
-export type RequestStage =
-  "prepare" | "generate" | "validate" | "repair" | "revise";
+export type RequestStage = "prepare" | "generate" | "validate" | "repair";
 export class ProviderError extends Error {
   events: TokenLimitEvent[];
   retryAfterSeconds?: number;

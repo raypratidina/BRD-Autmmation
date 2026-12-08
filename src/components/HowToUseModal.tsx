@@ -9,7 +9,6 @@ import {
   FileText,
   KeyRound,
   Layers,
-  MessageSquare,
   Palette,
   ShieldCheck,
   Upload,
@@ -56,13 +55,6 @@ const USAGE_STEPS = [
     description:
       'Setelah mengisi sumber input, klik "Buat pratinjau". Hasil prototype langsung interaktif dalam mode Desktop atau Mobile. Pindah ke tab "Kode React" lalu klik "Copy Kode" untuk handover ke tim Frontend.',
   },
-  {
-    step: "05",
-    title: "Revisi Cepat lewat Chat-to-Iterate",
-    icon: MessageSquare,
-    description:
-      'Ingin ubah layout atau tambah fitur? Ketik instruksi di kotak "Revisi Cepat" di bagian bawah preview (contoh: "Tambahkan filter tanggal di tabel", "Ubah navigasi jadi Sidebar", atau "Tambahkan modal konfirmasi approve").',
-  },
 ];
 
 const PIPELINE_STAGES = [
@@ -82,7 +74,7 @@ const PIPELINE_STAGES = [
     badgeVariant: "info" as const,
     icon: Cpu,
     detail:
-      "Provider AI mengubah teks BRD menjadi JSON dengan panduan UI UX Pro Max untuk label, formulir, navigasi, dan feedback. Panduan dipilih dari data lokal dan juga digunakan saat revisi. Kebutuhan tertulis dan token KIN tetap menjadi acuan. JSON divalidasi sebelum memilih canvas mobile 390px atau desktop.",
+      "Provider AI mengubah teks BRD menjadi JSON dengan panduan UI UX Pro Max untuk label, formulir, navigasi, dan feedback. Panduan dipilih dari data lokal. Kebutuhan tertulis dan token KIN tetap menjadi acuan. JSON divalidasi sebelum memilih canvas mobile 390px atau desktop.",
   },
   {
     stage: "3",

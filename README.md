@@ -67,7 +67,7 @@ Validator membandingkan rancangan JSON dengan teks sumber asli setelah pembersih
 
 Jika audit awal menemukan kebutuhan `partial`/`missing`, engine mengirim maksimal satu permintaan perbaikan AI. Respons perbaikan yang lolos validasi JSON lokal langsung diteruskan ke mapping komponen dan canvas, tanpa audit AI kedua dan tanpa cabang blokir karena masih kurang. Laporan diberi status `repaired_unverified` dan `postRepairAudit: "skipped"`, bukan `passed`. Catatan kebutuhan, status, serta ID bukti tetap berasal dari audit rancangan awal dan perlu ditinjau pada hasil perbaikan. Hasil yang langsung lolos audit awal tetap berstatus `passed`. Generasi baru mengosongkan canvas lama agar tidak tertukar dengan hasil dokumen baru.
 
-Validasi menambah panggilan ke provider/model yang dipakai untuk ekstraksi: satu per bagian teks (maksimal 6.000 karakter pada Groq, 12.000 pada OpenRouter, dengan overlap 400), serta maksimal satu permintaan perbaikan terarah bila diperlukan; tidak ada audit setelah perbaikan. Jalur Groq panjang memakai audit per bagian sumber/draft terkait agar tidak mengirim seluruh draft gabungan berulang. Model gratis tetap memakai kebijakan gratis. Maksimal 60 bagian; teks lebih panjang ditolak secara eksplisit. Kegagalan provider tidak dianggap sebagai kelulusan. Prompt manual dan revisi belum diaudit ulang terhadap dokumen asli dan tidak diberi laporan kelulusan dokumen.
+Validasi menambah panggilan ke provider/model yang dipakai untuk ekstraksi: satu per bagian teks (maksimal 6.000 karakter pada Groq, 12.000 pada OpenRouter, dengan overlap 400), serta maksimal satu permintaan perbaikan terarah bila diperlukan; tidak ada audit setelah perbaikan. Jalur Groq panjang memakai audit per bagian sumber/draft terkait agar tidak mengirim seluruh draft gabungan berulang. Model gratis tetap memakai kebijakan gratis. Maksimal 60 bagian; teks lebih panjang ditolak secara eksplisit. Kegagalan provider tidak dianggap sebagai kelulusan. Prompt manual belum diaudit ulang terhadap dokumen asli dan tidak diberi laporan kelulusan dokumen.
 
 **Batas pemeriksaan:** model AI dapat melewatkan atau salah menafsirkan kebutuhan. Laporan mencatat pemeriksaan kebutuhan yang teridentifikasi, bukan jaminan semua aspek dokumen terambil. Gambar/scan tanpa teks tidak termasuk. Kebutuhan backend/aturan bisnis yang belum dapat direpresentasikan schema tetap ditandai kurang. Metrik cakupan pembacaan teks terpisah dari kelengkapan kebutuhan.
 
@@ -75,13 +75,13 @@ Validasi menambah panggilan ke provider/model yang dipakai untuk ekstraksi: satu
 
 Skill [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) dibundel di `.agents/skills/ui-ux-pro-max/` bersama instruksi, referensi, skrip, data, lisensi MIT, dan manifest sumber `UPSTREAM.json`. Skill tersedia di proyek, bukan hanya pada instalasi Codex komputer pengembang.
 
-Engine aplikasi memakai indeks lokal **173 panduan UX dan antarmuka aplikasi** dari dataset tersebut. Saat membuat atau merevisi pratinjau, engine mencocokkan kebutuhan teks (termasuk istilah Indonesia), memilih maksimal empat panduan ringkas pada Groq atau sepuluh panduan pada OpenRouter untuk konteks terbatas, lalu menyertakannya pada **system prompt** ekstraksi JSON. Panduan mencakup label, formulir, navigasi, feedback, aksesibilitas, dan layout. Jika tidak ada kecocokan khusus, panduan dasar tetap digunakan dan ditandai sebagai fallback.
+Engine aplikasi memakai indeks lokal **173 panduan UX dan antarmuka aplikasi** dari dataset tersebut. Saat membuat pratinjau, engine mencocokkan kebutuhan teks (termasuk istilah Indonesia), memilih maksimal empat panduan ringkas pada Groq atau sepuluh panduan pada OpenRouter untuk konteks terbatas, lalu menyertakannya pada **system prompt** ekstraksi JSON. Panduan mencakup label, formulir, navigasi, feedback, aksesibilitas, dan layout. Jika tidak ada kecocokan khusus, panduan dasar tetap digunakan dan ditandai sebagai fallback.
 
 Integrasi aktif untuk **Groq maupun OpenRouter**, baik **unggah dokumen maupun prompt langsung**. Pencocokan panduan UI UX Pro Max berjalan lokal tanpa permintaan AI tambahan, tanpa Vision/OCR, dan tidak memerlukan Python; runtime Python hanya dipakai untuk Docling. JSON indeks telah dibundel ke kode server. Pencocokan panduan tetap berjalan pada komputer lain setelah aplikasi diunduh dan tidak membaca direktori skill global Codex.
 
 Kebutuhan BRD, target perangkat, JSON Schema, dan token KIN tetap menjadi acuan. Katalog skill lengkap tersedia untuk pekerjaan desain, sementara engine saat ini menggunakan panduan UX/interaksi yang sesuai dengan schema canvas; katalog palette/font tidak mengganti tema KIN. Integrasi mengirim panduan, bukan menjamin kepatuhan visual setiap hasil model.
 
-Halaman awal menampilkan **Panduan desain UI UX Pro Max aktif**. Hasil generasi/revisi menyertakan `prototype.designGuidance` berisi snapshot, checksum dataset, serta ID panduan yang dikirim. Panel hasil menampilkan jumlah panduan tersebut. Prototype lama tanpa metadata ini tetap dapat dibuka dan direvisi.
+Halaman awal menampilkan **Panduan desain UI UX Pro Max aktif**. Hasil generasi menyertakan `prototype.designGuidance` berisi snapshot, checksum dataset, serta ID panduan yang dikirim. Panel hasil menampilkan jumlah panduan tersebut. Prototype lama tanpa metadata ini tetap dapat dibuka.
 
 Untuk pemeliharaan setelah memperbarui dataset vendored, jalankan `npm run sync:ui-ux` (memerlukan Python 3), lalu build kembali. Penggunaan aplikasi normal hanya memerlukan Node.js. Penyesuaian anotasi Python 3.9 pada skrip skill dicatat di `UPSTREAM.json`.
 
@@ -91,7 +91,7 @@ Untuk pemeliharaan setelah memperbarui dataset vendored, jalankan `npm run sync:
 - `src/lib/docling-client.ts`: bridge proses Docling dengan batas waktu/output dan metadata parser.
 - `src/lib/engine/text-only.ts`: pembuangan konten gambar dan pesan untuk dokumen tanpa teks.
 - `src/lib/engine/brd-schema.json` dan `prompt.ts`: kontrak metadata perangkat, layout, layar, komponen, field, aksi dan contoh data berdasarkan kebutuhan tertulis.
-- `src/lib/codegen-generator.ts`: pengiriman teks, validasi JSON Schema, failover model, revisi, dan ekspor TSX.
+- `src/lib/codegen-generator.ts`: pengiriman teks, validasi JSON Schema, failover model, dan ekspor TSX.
 - `src/components/prototype/PrototypeCanvas.tsx`: memilih MobileCanvas atau DesktopCanvas berdasarkan metadata.
 - `MobileCanvas.tsx`: frame maksimal 390px, status bar Android, navigasi bawah/topbar dan menu Lainnya.
 - `DesktopCanvas.tsx`: layout responsif dengan sidebar/topbar.
@@ -127,7 +127,7 @@ npm run test:e2e
 
 Pengujian fungsi/integrasi mencakup ekstraksi teks, gambar yang diabaikan, penolakan scan tanpa teks, payload AI hanya teks, JSON/NDJSON, schema, mock data, canvas dan provider. E2E menguji urutan field halaman awal, daftar model berdasarkan provider, pilihan sumber, pengiriman sumber aktif, validasi input kosong/model nonaktif, upload serta interaksi browser dengan respons AI tiruan, tanpa biaya inference. Ketepatan interpretasi AI terhadap BRD pengguna tetap perlu diuji dengan key dan dokumen pengguna.
 
-Hasil pemeriksaan 8 Desember 2026: 69 pengujian fungsi/integrasi, 24 pengujian browser, TypeScript, dan build produksi lulus.
+Hasil pemeriksaan 8 Desember 2026: 69 pengujian fungsi/integrasi, 23 pengujian browser, TypeScript, dan build produksi lulus.
 
 
 ## Jika generate dibatasi Groq (429)
@@ -138,7 +138,7 @@ Aplikasi mencatat tahap serta model yang benar-benar dibatasi, angka Limit/Used/
 
 Groq memeriksa estimasi seluruh konteks dan jatah output sebelum fetch. Default anggaran per permintaan 6.000 token, dengan output maksimal 3.072 atau lebih kecil mengikuti ruang tersisa; ini estimasi konservatif, bukan tokenizer resmi. JSON ringkas digunakan tanpa menduplikasi schema pada pesan sistem untuk model structured output. Persiapan teks berjalan lokal tanpa ringkasan AI, hanya merapikan baris/spasi kosong; BRD di atas 2.400 karakter dibagi tanpa membuang teks. Tiap bagian dibuat menjadi JSON lalu digabung lokal; audit awal membandingkan bagian sumber dengan draft bagiannya dan ID bukti dipetakan ke hasil gabungan. Batas kuota akun dan kebutuhan output besar tetap dapat menghentikan permintaan; dokumen besar mungkin perlu dipisahkan. Teks sumber tidak dipotong diam-diam.
 
-Untuk 429 sementara dengan waktu tunggu maksimal 60 detik pada generasi/audit awal, aplikasi menunggu sesuai provider lalu mencoba ulang satu kali. Khusus perbaikan, maksimal satu permintaan provider: tanpa retry atau perpindahan model otomatis. Jika retry generasi/audit awal masih gagal, model aktif lain pada provider yang sama dicoba sesuai kebijakan fallback gratis. Generasi, audit awal, dan revisi mendukung fallback tersebut; persiapan teks tetap lokal. Error key/saldo menghentikan percobaan langsung. Kuota harian dan permintaan terlalu besar tidak dicoba ulang pada model yang sama. Ketika kuota belum pulih, tunggu sesuai pesan; untuk permintaan terlalu besar, pisahkan dokumen. Provider lain dapat dipilih manual.
+Untuk 429 sementara dengan waktu tunggu maksimal 60 detik pada generasi/audit awal, aplikasi menunggu sesuai provider lalu mencoba ulang satu kali. Khusus perbaikan, maksimal satu permintaan provider: tanpa retry atau perpindahan model otomatis. Jika retry generasi/audit awal masih gagal, model aktif lain pada provider yang sama dicoba sesuai kebijakan fallback gratis. Generasi dan audit awal mendukung fallback tersebut; persiapan teks tetap lokal. Error key/saldo menghentikan percobaan langsung. Kuota harian dan permintaan terlalu besar tidak dicoba ulang pada model yang sama. Ketika kuota belum pulih, tunggu sesuai pesan; untuk permintaan terlalu besar, pisahkan dokumen. Provider lain dapat dipilih manual.
 
 
 ## Penghematan token dan laporan pemakaian
@@ -181,4 +181,4 @@ Setiap panggilan AI dibatasi 60 detik, termasuk pembacaan body respons. Jika tim
 
 Browser membatasi waktu tanpa pembaruan selama 90 detik, termasuk saat menunggu header respons. Event jeda kuota mendapat toleransi sampai estimasi jeda ditambah 30 detik (maksimal toleransi 150 detik). Batas ini berlaku untuk waktu diam, bukan total durasi BRD. Event akhir `done` atau `error` langsung mengakhiri loading tanpa menunggu koneksi ditutup. Stream yang terputus tanpa hasil akhir juga mengakhiri loading dan mempertahankan snapshot terakhir.
 
-Tombol **Hentikan proses** membatalkan request browser. Sinyal pembatalan diteruskan ke generasi server dan provider; antrean memeriksa sinyal sebelum mengirim permintaan berikutnya. Tombol input/generate/revisi kembali aktif saat proses berakhir atau dihentikan. Pratinjau yang telah diterima tetap tersedia dan tidak diklaim lengkap, sedangkan instruksi revisi tetap disimpan bila revisi gagal. Tidak ada retry otomatis setelah timeout; pengguna dapat mencoba kembali secara manual.
+Tombol **Hentikan proses** membatalkan request browser. Sinyal pembatalan diteruskan ke generasi server dan provider; antrean memeriksa sinyal sebelum mengirim permintaan berikutnya. Tombol input/generate kembali aktif saat proses berakhir atau dihentikan. Pratinjau yang telah diterima tetap tersedia dan tidak diklaim lengkap. Tidak ada retry otomatis setelah timeout; pengguna dapat mencoba kembali secara manual.

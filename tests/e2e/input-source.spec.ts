@@ -629,4 +629,19 @@ test("a streamed partial preview is visible while generation is still running", 
     page.getByRole("heading", { name: "Ruang Kita selesai", exact: true }),
   ).toBeVisible();
   await expect(generate).toBeEnabled();
+  await expect(page.getByRole("heading", { name: /Revisi Cepat/ })).toHaveCount(
+    0,
+  );
+  await expect(
+    page.getByPlaceholder(
+      "Ketik instruksi revisi layout atau fitur untuk prototype ini...",
+    ),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Terapkan", exact: true }),
+  ).toHaveCount(0);
+  const removedEndpoint = await page.request.post("/api/iterate", {
+    data: { prototype, instruction: "Ubah judul" },
+  });
+  expect(removedEndpoint.status()).toBe(404);
 });

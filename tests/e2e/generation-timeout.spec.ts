@@ -47,17 +47,12 @@ async function setup(page: Page, mode: string) {
             : input instanceof Request
               ? input.url
               : input.href;
-        if (!url.includes("/api/parse-brd") && !url.includes("/api/iterate"))
-          return original(input, init);
+        if (!url.includes("/api/parse-brd")) return original(input, init);
         (window as any).__brdCalls++;
         init?.signal?.addEventListener("abort", () => {
           (window as any).__brdAborted = true;
         });
         const guardrail = { passed: true, checkedImports: 2, violations: [] };
-        if (mode === "revision" && url.includes("/api/parse-brd"))
-          return new Response(JSON.stringify({ prototype, guardrail }), {
-            headers: { "content-type": "application/json" },
-          });
         if (mode === "headers") return new Promise(() => {});
         const encoder = new TextEncoder();
         return new Response(
@@ -74,8 +69,7 @@ async function setup(page: Page, mode: string) {
                   label: "Menunggu respons AI",
                 },
               });
-              if (mode !== "revision")
-                send({ type: "preview", prototype, guardrail });
+              send({ type: "preview", prototype, guardrail });
               (window as any).__brdFailTimeout = () =>
                 send({
                   type: "error",
@@ -164,27 +158,3 @@ for (const mode of ["terminal", "idle", "cancel", "headers"])
         fullPage: true,
       });
   });
-
-test("revision timeout retains the original canvas and instruction and unlocks retry", async ({
-  page,
-}) => {
-  await setup(page, "revision");
-  await expect(page.getByTestId("mobile-canvas")).toBeVisible();
-  const input = page.getByPlaceholder(
-    "Ketik instruksi revisi layout atau fitur untuk prototype ini...",
-  );
-  await input.fill("Tambahkan pencarian kegiatan");
-  const apply = page.getByRole("button", { name: "Terapkan", exact: true });
-  await apply.click();
-  await expect(
-    page.getByRole("button", { name: "Hentikan proses", exact: true }),
-  ).toBeVisible();
-  await page.evaluate(() => (window as any).__brdFailTimeout());
-  await expect(
-    page.getByRole("heading", { name: "Revisi Terhenti", exact: true }),
-  ).toBeVisible();
-  await expect(page.getByTestId("mobile-canvas")).toBeVisible();
-  await expect(apply).toBeEnabled();
-  await expect(input).toHaveValue("Tambahkan pencarian kegiatan");
-  expect(await page.evaluate(() => (window as any).__brdCalls)).toBe(2);
-});

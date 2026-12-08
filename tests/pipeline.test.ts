@@ -1,12 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  generateDynamicPrototype,
-  iterateDynamicPrototype,
-} from "../src/lib/codegen-generator";
+import { generateDynamicPrototype } from "../src/lib/codegen-generator";
 import { mobileDocument } from "./fixtures";
 
-test("pipeline extracts JSON from plain text only and retains metadata during revision", async () => {
+test("pipeline extracts JSON from plain text only and retains device metadata", async () => {
   const oldFetch = global.fetch;
   const oldKey = process.env.GROQ_API_KEY;
   process.env.GROQ_API_KEY = "test";
@@ -42,14 +39,6 @@ test("pipeline extracts JSON from plain text only and retains metadata during re
     assert.equal(generated.prototype.documentMetrics?.readSource, "text_only");
     assert.equal(generated.prototype.designGuidance?.skill, "ui-ux-pro-max");
     assert.ok(generated.prototype.designGuidance?.ruleIds.length);
-    const revised = await iterateDynamicPrototype(
-      generated.prototype,
-      "Perjelas judul\n<img src='data:image/png;base64,SECRETREVISION'>",
-    );
-    assert.equal(revised.status, "ok");
-    if (revised.status === "ok")
-      assert.equal(revised.prototype.designGuidance?.skill, "ui-ux-pro-max");
-    assert.equal(calls.length, 2);
     assert.ok(
       calls.every((call) =>
         call.messages[0].content.includes(
@@ -66,9 +55,12 @@ test("pipeline extracts JSON from plain text only and retains metadata during re
     );
     assert.doesNotMatch(
       JSON.stringify(calls),
-      /image_url|data:image|SECRETIMAGE|SECRETREVISION|BUKTI VISION/,
+      /image_url|data:image|SECRETIMAGE|BUKTI VISION/,
     );
-    assert.match(calls[1].messages[1].content, /"device_target":"mobile"/);
+    assert.deepEqual(
+      generated.prototype.project_metadata,
+      mobileDocument.project_metadata,
+    );
   } finally {
     global.fetch = oldFetch;
     if (oldKey === undefined) delete process.env.GROQ_API_KEY;

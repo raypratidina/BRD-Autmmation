@@ -27,13 +27,13 @@ Perangkat, hierarki konten, dan navigasi disimpulkan hanya dari kebutuhan tertul
 
 ## Pengiriman AI
 
-Seluruh `messages[].content` harus berupa string. Guard sebelum `fetch()` menolak pesan multimodal. Gambar inline, data URI gambar, dan markup gambar dibuang lagi dari pesan pengguna sebelum pengiriman, termasuk pada instruksi revisi. Tidak ada `image_url`, catatan Vision, atau base64 gambar pada payload.
+Seluruh `messages[].content` harus berupa string. Guard sebelum `fetch()` menolak pesan multimodal. Gambar inline, data URI gambar, dan markup gambar dibuang lagi dari pesan pengguna sebelum pengiriman. Tidak ada `image_url`, catatan Vision, atau base64 gambar pada payload.
 
 Model menerima teks dan JSON Schema. Respons divalidasi dengan Ajv lalu dinormalisasi. Persiapan teks hanya merapikan whitespace secara lokal tanpa panggilan ringkasan AI; sumber tidak dipotong diam-diam. Konteks sumber tidak boleh mengganti instruksi sistem.
 
 `src/lib/engine/ui-ux-pro-max/` menambahkan panduan UX berbasis indeks lokal, yang dibuat dari dataset skill di `.agents/skills/ui-ux-pro-max/`. Instansi Node memakai JSON yang dibundel; tidak menjalankan Python, shell, atau pencarian internet pada request. Maksimal 4 aturan/1.600 karakter pada Groq atau 10 aturan/8.000 karakter pada OpenRouter ditambahkan ke system prompt bersama kontrak JSON. Teks pengguna hanya dipakai untuk pencocokan; tidak disisipkan kembali sebagai instruksi sistem. Bahasa Indonesia dipetakan ke istilah pencarian dataset, aturan native-only dikeluarkan untuk desktop, dan aturan dasar menjadi fallback bila tidak ada hasil khusus.
 
-Jalur upload, prompt manual, serta revisi berbagi fungsi `extractDocument`, sehingga panduan berlaku pada semua jalur dan kedua provider. Pemilihan panduan tidak membuat panggilan inference tambahan atau mengubah kebijakan model gratis. Prioritas kebutuhan eksplisit, teks saja, schema, dan KIN tetap dipertahankan. Panduan implementasi native diterapkan sebagai prinsip UX pada canvas React; bukan API native atau field JSON baru.
+Jalur upload dan prompt manual berbagi fungsi `extractDocument`, sehingga panduan berlaku pada semua jalur dan kedua provider. Pemilihan panduan tidak membuat panggilan inference tambahan atau mengubah kebijakan model gratis. Prioritas kebutuhan eksplisit, teks saja, schema, dan KIN tetap dipertahankan. Panduan implementasi native diterapkan sebagai prinsip UX pada canvas React; bukan API native atau field JSON baru.
 
 Respons membawa `prototype.designGuidance` dengan ID skill, tanggal snapshot, checksum indeks sumber, ID panduan, dan jumlah kecocokan khusus. Ini adalah bukti panduan disertakan pada prompt, bukan hasil audit visual otomatis. JSON prototype dari versi lama tidak wajib memiliki metadata ini.
 
@@ -64,8 +64,6 @@ Header `x-stream-progress: 1` memilih NDJSON dengan progress dan satu hasil `don
 
 Hasil memuat `prototype.document`, metadata toolbar, ekspor `tsxCode`, serta metrik `documentMetrics.readSource = "text_only"`. Tidak ada metrik atau konfigurasi Vision.
 
-`POST /api/iterate` menerima prototype, instruksi teks, provider dan model. JSON prototype sebelumnya menjadi konteks revisi. Gambar pada instruksi juga dibuang.
-
 Pengujian memeriksa parser dan payload dengan fixture dokumen bergambar serta respons AI tiruan. Ini memverifikasi kebijakan teks saja, bukan ketepatan interpretasi model terhadap BRD asli.
 
 
@@ -75,14 +73,14 @@ Pengujian memeriksa parser dan payload dengan fixture dokumen bergambar serta re
 
 Audit awal yang lolos menghasilkan `prototype.documentValidation.status = "passed"`. Jika ada kebutuhan kurang, generator mengirim maksimal satu permintaan perbaikan, memvalidasi schema/normalisasi secara lokal, kemudian langsung membuat prototype. Tidak ada panggilan audit kedua atau penahanan semantik setelah perbaikan. Laporan awal diberi `status: "repaired_unverified"`, `repairAttempts: 1`, dan `postRepairAudit: "skipped"`; status/quote/ID bukti pada baris laporan tetap milik draft awal, bukan bukti pemenuhan hasil akhir. JSON maupun NDJSON mengembalikan prototype normal. Laporan audit malformed masih menghasilkan `DocumentCoverageError`/422; error provider dan schema perbaikan tetap dibedakan; jika draft awal valid tersedia, hasilnya dipertahankan sebagai pratinjau sementara, tanpa mengklaim perbaikan berhasil.
 
-Upload seluruh format memakai alur audit awal dan satu perbaikan ini. Prompt manual dan revisi tidak mengklaim kelulusan terhadap dokumen asli. Frontend menghapus canvas lama ketika generasi baru dimulai dan menampilkan bukti kebutuhan kurang maupun lolos melalui `DocumentValidationReport`. Metrik pembacaan teks bukan skor kelengkapan. Keterbatasan AI, schema, serta teks yang tidak terbaca tetap perlu ditinjau pengguna; tidak ada jaminan otomatis 100% kebutuhan tertangkap.
+Upload seluruh format memakai alur audit awal dan satu perbaikan ini. Prompt manual tidak mengklaim kelulusan terhadap dokumen asli. Frontend menghapus canvas lama ketika generasi baru dimulai dan menampilkan bukti kebutuhan kurang maupun lolos melalui `DocumentValidationReport`. Metrik pembacaan teks bukan skor kelengkapan. Keterbatasan AI, schema, serta teks yang tidak terbaca tetap perlu ditinjau pengguna; tidak ada jaminan otomatis 100% kebutuhan tertangkap.
 
 
 ## Diagnosis dan penanganan rate limit
 
-`src/lib/provider-error.ts` memetakan error provider ke pesan aman dan metadata `modelId`, `stage`, `retryAfterSeconds`, serta riwayat percobaan aktual. Tahap: prepare/generate/validate/repair/revise. Detail angka dan waktu tunggu diambil dari respons tanpa menampilkan pesan mentah, key, atau ID organisasi. Di luar tahap repair, retry dibatasi satu kali untuk 429 sementara dengan jeda <=60 detik; request terlalu besar dan kuota harian tidak masuk jalur retry. Error 401/403/402 tidak diulang ke model lain.
+`src/lib/provider-error.ts` memetakan error provider ke pesan aman dan metadata `modelId`, `stage`, `retryAfterSeconds`, serta riwayat percobaan aktual. Tahap: prepare/generate/validate/repair. Detail angka dan waktu tunggu diambil dari respons tanpa menampilkan pesan mentah, key, atau ID organisasi. Di luar tahap repair, retry dibatasi satu kali untuk 429 sementara dengan jeda <=60 detik; request terlalu besar dan kuota harian tidak masuk jalur retry. Error 401/403/402 tidak diulang ke model lain.
 
-Fallback model tetap mengikuti daftar model aktif dan kebijakan gratis, pada generasi, audit awal, dan revisi; tahap repair tidak melakukan fallback dan persiapan teks berjalan lokal. Seluruh model yang dibatasi pada tahap gagal tetap tercatat; kegagalan audit tidak diganti menjadi satu event model ekstraksi. API sinkron/NDJSON mempertahankan 413 untuk permintaan terlalu besar dan 429 untuk rate limit.
+Fallback model tetap mengikuti daftar model aktif dan kebijakan gratis, pada generasi dan audit awal; tahap repair tidak melakukan fallback dan persiapan teks berjalan lokal. Seluruh model yang dibatasi pada tahap gagal tetap tercatat; kegagalan audit tidak diganti menjadi satu event model ekstraksi. API sinkron/NDJSON mempertahankan 413 untuk permintaan terlalu besar dan 429 untuk rate limit.
 
 Untuk Groq, output maksimal 3.072 token mengikuti anggaran konteks; schema structured output tidak diduplikasi pada pesan sistem. Persiapan teks lokal tidak memakai inference; audit memakai bagian 6.000 dengan overlap 400 (OpenRouter 12.000). Bagian terakhir tidak ditambahkan lagi jika sudah tercakup. GPT-OSS memakai reasoning low dan Qwen none. Respons terpotong atau request terlalu besar tidak diulang ke semua model. Semua teks sumber tetap diperiksa dalam audit awal, dan catatannya dipertahankan ketika perbaikan dilakukan. Angka ini pengaturan beban aplikasi, bukan jaminan sesuai semua kuota akun atau semua ukuran rancangan.
 

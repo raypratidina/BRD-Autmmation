@@ -4,7 +4,6 @@ const labels = {
   generate: "Rancangan",
   validate: "Validasi",
   repair: "Perbaikan",
-  revise: "Revisi",
 };
 export function TokenUsageReport({ usage }: { usage: TokenUsageInfo }) {
   return (
