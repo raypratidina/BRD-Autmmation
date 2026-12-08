@@ -127,7 +127,7 @@ npm run test:e2e
 
 Pengujian fungsi/integrasi mencakup ekstraksi teks, gambar yang diabaikan, penolakan scan tanpa teks, payload AI hanya teks, JSON/NDJSON, schema, mock data, canvas dan provider. E2E menguji urutan field halaman awal, daftar model berdasarkan provider, pilihan sumber, pengiriman sumber aktif, validasi input kosong/model nonaktif, upload serta interaksi browser dengan respons AI tiruan, tanpa biaya inference. Ketepatan interpretasi AI terhadap BRD pengguna tetap perlu diuji dengan key dan dokumen pengguna.
 
-Hasil pemeriksaan 8 Desember 2026: 58 pengujian fungsi/integrasi, 19 pengujian browser, TypeScript, dan build produksi lulus.
+Hasil pemeriksaan 8 Desember 2026: 59 pengujian fungsi/integrasi, 19 pengujian browser, TypeScript, dan build produksi lulus.
 
 
 ## Jika generate dibatasi Groq (429)
@@ -166,3 +166,10 @@ Tes otomatis menonaktifkan jeda nyata melalui `tests/setup.mjs`; scheduler diuji
 
 
 Pada mode streaming, event `preview` mengirim draft schema-valid setiap selesai satu bagian generasi. Canvas sementara tampil ketika bagian lain/audit masih berjalan, lalu diganti hasil final. Judul dan laporan menandai status sementara, serta token yang sudah dilaporkan provider ditampilkan. Tidak ada panggilan AI tambahan untuk menampilkan preview ini.
+
+
+## Mengapa progres terlihat diam saat output sudah muncul?
+
+Output awal merupakan pratinjau sementara. Bagian lain, audit awal, dan opsional satu perbaikan masih dapat menunggu jatah token per menit. Jeda hingga 60 detik berlaku untuk satu permintaan, sehingga seluruh dokumen dapat membutuhkan beberapa kali jeda. Waktu menunggu tidak memakai token AI.
+
+Persentase kini mengikuti event pekerjaan, tanpa kenaikan otomatis ke 70%. Generasi dan audit per bagian memiliki bobot tahap yang berbeda; jumlah bagian selesai ditampilkan terpisah. Hitung mundur menunjukkan perkiraan jeda sampai permintaan berikutnya, kemudian berubah menjadi menunggu respons AI. Angka tetap selama satu bagian belum selesai dan 100% hanya ditampilkan saat payload akhir diterima.

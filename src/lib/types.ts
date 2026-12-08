@@ -25,6 +25,8 @@ export type GenerationStageId =
 
 export interface GenerationProgressEvent {
   preview?: GeneratedPrototype;
+  work?: { phase: "generation" | "audit"; completed: number; total: number };
+  wait?: { reason: "token_budget" | "provider_retry"; until: number };
   stage: GenerationStageId;
   percent: number;
   label: string;

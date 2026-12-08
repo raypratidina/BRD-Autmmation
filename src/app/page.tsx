@@ -263,23 +263,9 @@ export default function HomePage() {
     if (!isBusy) return;
     const timer = setInterval(() => {
       setElapsedSeconds((s) => s + 1);
-      setDisplayPercent((prev) => {
-        const stage = currentProgress?.stage ?? "parse";
-        const ceiling =
-          stage === "parse"
-            ? 18
-            : stage === "prepare"
-              ? 36
-              : stage === "generate"
-                ? 70
-                : stage === "guardrail"
-                  ? 90
-                  : 98;
-        return prev < ceiling ? prev + 1 : prev;
-      });
     }, 1000);
     return () => clearInterval(timer);
-  }, [isBusy, currentProgress?.stage]);
+  }, [isBusy]);
 
   const pushProgressEvent = (ev: GenerationProgressEvent) => {
     setCurrentProgress(ev);
@@ -1095,6 +1081,7 @@ export default function HomePage() {
                     currentEvent={currentProgress}
                     events={progressEvents}
                     elapsedSeconds={elapsedSeconds}
+                    previewAvailable
                     compact
                   />
                 )}

@@ -463,6 +463,7 @@ test("a streamed partial preview is visible while generation is still running", 
   page,
 }) => {
   await configureProviders(page);
+  await page.clock.install();
   const prototype = {
     projectTitle: "Ruang Kita — pratinjau sementara",
     generatedBy: "groq",
@@ -504,6 +505,28 @@ test("a streamed partial preview is visible while generation is still running", 
                 checkedImports: 2,
                 violations: [],
               };
+              const progress = (completed: number, waiting: boolean) =>
+                controller.enqueue(
+                  encoder.encode(
+                    JSON.stringify({
+                      type: "progress",
+                      event: {
+                        stage: "generate",
+                        status: "active",
+                        percent: completed === 1 ? 50 : 60,
+                        label: waiting
+                          ? "Menunggu anggaran token per menit"
+                          : "Menunggu respons AI",
+                        work: { phase: "generation", completed, total: 3 },
+                        wait: waiting
+                          ? { reason: "token_budget", until: Date.now() + 5000 }
+                          : undefined,
+                      },
+                    }) + "\n",
+                  ),
+                );
+              progress(1, true);
+              (window as any).__resumeBrdPreview = () => progress(2, false);
               controller.enqueue(
                 encoder.encode(
                   JSON.stringify({ type: "preview", prototype, guardrail }) +
@@ -552,6 +575,42 @@ test("a streamed partial preview is visible while generation is still running", 
     }),
   ).toBeVisible();
   await expect(page.getByTestId("mobile-canvas")).toBeVisible();
+  await expect(
+    page.getByText("Penyusunan rancangan: 1 dari 3 bagian selesai.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  const bar = page.getByRole("progressbar", {
+    name: "Menunggu anggaran token per menit",
+    exact: true,
+  });
+  await expect(bar).toHaveAttribute("aria-valuenow", "50");
+  await expect(page.getByRole("timer")).toContainText("5 detik");
+  await page.clock.fastForward(2000);
+  await expect(page.getByRole("timer")).toContainText("3 detik");
+  await page.clock.fastForward(60000);
+  await expect(page.getByRole("timer")).toHaveText(
+    "Melanjutkan antrean permintaan…",
+  );
+  await expect(bar).toHaveAttribute("aria-valuenow", "50");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(page.getByRole("timer")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.evaluate(() => (window as any).__resumeBrdPreview());
+  await expect(page.getByRole("timer")).toHaveCount(0);
+  await expect(
+    page.getByText("Penyusunan rancangan: 2 dari 3 bagian selesai.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("progressbar", { name: "Menunggu respons AI", exact: true }),
+  ).toHaveAttribute("aria-valuenow", "60");
   await expect(
     page.getByText(
       "Generasi masih berjalan. Ini belum merupakan hasil akhir.",

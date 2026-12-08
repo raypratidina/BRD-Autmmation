@@ -138,6 +138,23 @@ test("minute gate waits for rolling window and settles actual usage", async () =
   assert.deepEqual(waits, [60]);
   await assert.rejects(gate.reserve(101), /anggaran/);
 });
+test("minute gate countdown waits until enough reservations expire", async () => {
+  let now = 0;
+  const waits: number[] = [];
+  const gate = new MinuteGate(
+    100,
+    () => now,
+    async (ms) => {
+      now += ms;
+    },
+  );
+  await gate.reserve(40);
+  now = 10000;
+  await gate.reserve(50);
+  await gate.reserve(80, (seconds) => waits.push(seconds));
+  assert.deepEqual(waits, [60]);
+  assert.equal(now, 70000);
+});
 test("413 splits the source adaptively rather than repeating a large request", async () => {
   const source = "Kebutuhan Android dengan formulir. ".repeat(35);
   await mock(
@@ -213,6 +230,20 @@ test("large upload audits all source parts within per-request budget and merges 
         .split("\n")
         .map((line) => JSON.parse(line));
       const data = events.find((event) => event.type === "done");
+      const progress = events
+        .filter((event) => event.type === "progress")
+        .map((event) => event.event);
+      const percentages = progress.map((event) => event.percent);
+      assert.deepEqual(
+        percentages,
+        [...percentages].sort((a, b) => a - b),
+      );
+      for (const phase of ["generation", "audit"]) {
+        const work = progress.filter((event) => event.work?.phase === phase);
+        assert.ok(work.length > 1);
+        assert.equal(work[0].work.completed, 0);
+        assert.equal(work.at(-1).work.completed, work.at(-1).work.total);
+      }
       assert.ok(events.some((event) => event.type === "preview"));
       assert.ok(
         events.findIndex((event) => event.type === "preview") <

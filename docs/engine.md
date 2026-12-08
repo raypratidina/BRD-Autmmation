@@ -115,3 +115,6 @@ Mode baca hasil bagian adalah `chunked-generation`; biaya dan retry tetap tercat
 
 
 Mode NDJSON mengirim event `preview` sebelum `done`. Generator membawa snapshot sementara melalui callback progress; API memvalidasi guardrail TSX dan memisahkan snapshot dari event progress supaya riwayat progress tidak menyimpan seluruh prototype berulang. Frontend memperbarui canvas segera, tetap menunggu payload final, dan menandai judul/ringkasan serta audit sebagai sementara. Snapshot token memakai konteks AsyncLocalStorage permintaan yang sama.
+
+
+Event progress opsional membawa `work: { phase, completed, total }` dan `wait: { reason, until }`. Callback generasi/audit per bagian dipetakan ke rentang persentase dokumen dan tahap yang stabil, sehingga event internal satu bagian tidak meloncat ke progres seluruh dokumen. UI tidak menaikkan persentase berdasarkan timer. Timer elapsed dan hitung mundur antrean tetap berjalan; event setelah reservasi menghapus status tunggu saat request benar-benar mulai diproses. Hitung mundur adalah estimasi, bukan deadline hasil akhir. `MinuteGate` memilih waktu kedaluwarsa reservasi yang membebaskan kapasitas cukup, dan memperbarui estimasi bila penggunaan aktual mengubahnya.

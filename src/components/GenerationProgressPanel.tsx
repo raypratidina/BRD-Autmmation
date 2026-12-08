@@ -24,6 +24,7 @@ interface GenerationProgressPanelProps {
   events: GenerationProgressEvent[];
   elapsedSeconds: number;
   compact?: boolean;
+  previewAvailable?: boolean;
 }
 
 const STAGES: Array<{
@@ -92,18 +93,27 @@ export function GenerationProgressPanel({
   events,
   elapsedSeconds,
   compact = false,
+  previewAvailable = false,
 }: GenerationProgressPanelProps) {
+  const [now, setNow] = React.useState(() => Date.now());
+  const waitUntil = active ? currentEvent?.wait?.until : undefined;
+  React.useEffect(() => {
+    if (!waitUntil) return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [waitUntil]);
+  const waitSeconds = waitUntil
+    ? Math.max(0, Math.ceil((waitUntil - now) / 1000))
+    : 0;
+  const work = currentEvent?.work;
   const currentStage = currentEvent?.stage ?? "parse";
   const currentIdx = STAGE_ORDER[currentStage];
   const isError = currentEvent?.status === "error";
   const isWarning = currentEvent?.status === "warning";
   const isComplete = !active && displayPercent >= 100 && !isError;
 
-  const barVariant = isError
-    ? "danger"
-    : isComplete
-    ? "success"
-    : "primary";
+  const barVariant = isError ? "danger" : isComplete ? "success" : "primary";
 
   const getStageState = (stageId: GenerationStageId) => {
     const idx = STAGE_ORDER[stageId];
@@ -126,13 +136,15 @@ export function GenerationProgressPanel({
           ? isComplete
             ? "Proses Generate Selesai"
             : isError
-            ? "Proses Generate Terhenti"
-            : "Sistem Sedang Memproses Document..."
+              ? "Proses Generate Terhenti"
+              : previewAvailable
+                ? "Pratinjau tersedia, proses masih berjalan"
+                : "Sistem sedang memproses dokumen"
           : isComplete
-          ? "Revisi Selesai Diterapkan"
-          : isError
-          ? "Revisi Terhenti"
-          : "Sistem Sedang Menerapkan Revisi..."
+            ? "Revisi Selesai Diterapkan"
+            : isError
+              ? "Revisi Terhenti"
+              : "Sistem Sedang Menerapkan Revisi..."
       }
       subtitle={
         currentEvent?.detail ||
@@ -140,7 +152,17 @@ export function GenerationProgressPanel({
       }
       action={
         <div className="flex items-center gap-2">
-          <Badge variant={isError ? "danger" : isWarning ? "warning" : isComplete ? "success" : "info"}>
+          <Badge
+            variant={
+              isError
+                ? "danger"
+                : isWarning
+                  ? "warning"
+                  : isComplete
+                    ? "success"
+                    : "info"
+            }
+          >
             <span className="inline-flex items-center gap-1">
               <Clock className="w-3 h-3" />
               {formatElapsed(elapsedSeconds)}
@@ -150,6 +172,37 @@ export function GenerationProgressPanel({
       }
     >
       <div className="flex flex-col gap-4">
+        {(work || previewAvailable) && (
+          <div role="status" className="text-sm text-text-secondary space-y-1">
+            {work && (
+              <p>
+                {work.phase === "generation"
+                  ? "Penyusunan rancangan"
+                  : "Pemeriksaan kelengkapan"}
+                : {work.completed} dari {work.total} bagian selesai.
+              </p>
+            )}
+            {previewAvailable && (
+              <p>
+                Pratinjau sementara dapat ditinjau. Hasil akhir menunggu seluruh
+                proses selesai.
+              </p>
+            )}
+          </div>
+        )}
+        {waitUntil && (
+          <div className="rounded-kin-md border border-border-warning bg-surface-warning p-3 text-sm text-text-default">
+            <p className="font-semibold" role="timer" aria-live="off">
+              {waitSeconds > 0
+                ? `Jeda kuota: permintaan berikutnya dalam sekitar ${waitSeconds} detik`
+                : "Melanjutkan antrean permintaan…"}
+            </p>
+            <p className="mt-1 text-text-secondary">
+              Jeda ini berlaku untuk satu permintaan. Setiap bagian dapat
+              membutuhkan jeda tambahan. Menunggu tidak menggunakan token AI.
+            </p>
+          </div>
+        )}
         {/* Main Flowbite-KIN ProgressBar */}
         <ProgressBar
           value={displayPercent}
@@ -158,13 +211,18 @@ export function GenerationProgressPanel({
           variant={barVariant}
           animated={active}
         />
+        <p className="text-xs text-text-secondary">
+          Persentase menunjukkan tahapan yang selesai, bukan perkiraan waktu.
+          Angka tetap selama menunggu atau memproses satu bagian.
+        </p>
 
         {/* 5-Stage Visual Stepper */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           {STAGES.map((stage) => {
             const state = getStageState(stage.id);
             const StageIcon = stage.icon;
-            const title = mode === "generate" ? stage.generateLabel : stage.iterateLabel;
+            const title =
+              mode === "generate" ? stage.generateLabel : stage.iterateLabel;
 
             return (
               <div
@@ -174,12 +232,12 @@ export function GenerationProgressPanel({
                   state === "done"
                     ? "bg-surface-success border-border-success/30 text-text-default"
                     : state === "active"
-                    ? "bg-brand-primary/20 border-border-warning text-text-default shadow-xs"
-                    : state === "warning"
-                    ? "bg-surface-warning border-border-warning text-text-default"
-                    : state === "error"
-                    ? "bg-surface-danger border-border-danger/40 text-text-danger"
-                    : "bg-surface-secondary border-border-disable-secondary text-text-disable",
+                      ? "bg-brand-primary/20 border-border-warning text-text-default shadow-xs"
+                      : state === "warning"
+                        ? "bg-surface-warning border-border-warning text-text-default"
+                        : state === "error"
+                          ? "bg-surface-danger border-border-danger/40 text-text-danger"
+                          : "bg-surface-secondary border-border-disable-secondary text-text-disable",
                 ].join(" ")}
               >
                 <div className="shrink-0">
@@ -227,16 +285,18 @@ export function GenerationProgressPanel({
                           ev.status === "error"
                             ? "bg-fill-danger"
                             : ev.status === "warning"
-                            ? "bg-brand-primary-active"
-                            : ev.status === "done"
-                            ? "bg-fill-success"
-                            : "bg-brand-secondary",
+                              ? "bg-brand-primary-active"
+                              : ev.status === "done"
+                                ? "bg-fill-success"
+                                : "bg-brand-secondary",
                         ].join(" ")}
                       />
                       <span
                         className={[
                           "leading-4",
-                          isLatest ? "font-semibold text-text-default" : "text-text-secondary",
+                          isLatest
+                            ? "font-semibold text-text-default"
+                            : "text-text-secondary",
                         ].join(" ")}
                       >
                         {ev.label}

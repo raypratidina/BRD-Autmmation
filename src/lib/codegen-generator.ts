@@ -102,10 +102,18 @@ async function complete(
   }
   const budget = budgetRequest(requestBody, provider, stage);
   Object.assign(requestBody, budget.body);
+  const progressStage =
+    stage === "validate" || stage === "repair"
+      ? "guardrail"
+      : stage === "prepare"
+        ? "prepare"
+        : "generate";
+  const progressPercent =
+    stage === "validate" ? 78 : stage === "repair" ? 84 : 55;
   if (provider === "groq")
     onProgress?.({
-      stage: stage === "validate" ? "guardrail" : "generate",
-      percent: stage === "validate" ? 78 : stage === "repair" ? 84 : 55,
+      stage: progressStage,
+      percent: progressPercent,
       label: "Mengirim permintaan sesuai anggaran",
       detail: `Estimasi input dan jatah output: ${budget.reserved} token. Jatah output maksimal ${requestBody.max_completion_tokens}; pemakaian aktual mengikuti respons provider.`,
       status: "active",
@@ -121,13 +129,25 @@ async function complete(
         budget.reserved,
         (seconds) =>
           onProgress?.({
-            stage: stage === "validate" ? "guardrail" : "generate",
-            percent: stage === "validate" ? 78 : 55,
+            stage: progressStage,
+            percent: progressPercent,
             label: "Menunggu anggaran token per menit",
             detail: `Permintaan dikirim bergiliran. Perkiraan jeda hingga ${seconds} detik agar tidak menumpuk pada kuota model.`,
+            wait: {
+              reason: "token_budget",
+              until: Date.now() + seconds * 1000,
+            },
             status: "active",
           }),
       );
+    onProgress?.({
+      stage: progressStage,
+      percent: progressPercent,
+      label: "Menunggu respons AI",
+      detail:
+        "Permintaan sedang diproses oleh provider. Waktu respons dapat berbeda untuk setiap bagian.",
+      status: "active",
+    });
     recordRequest(stage);
     response = await fetch(`${config.baseUrl}/chat/completions`, {
       method: "POST",
@@ -167,6 +187,10 @@ async function complete(
         percent: stage === "validate" ? 80 : 58,
         label: "Menunggu batas sementara provider",
         detail: `${error.message} Sistem mencoba ulang satu kali.`,
+        wait: {
+          reason: "provider_retry",
+          until: Date.now() + error.retryAfterSeconds! * 1000,
+        },
         status: "warning",
       });
       await new Promise((resolve) =>
@@ -317,7 +341,7 @@ async function extractDocumentUncached(
   for (const [index, model] of candidates.entries()) {
     try {
       onProgress?.({
-        stage: "generate",
+        stage: stage === "repair" ? "guardrail" : "generate",
         percent: stage === "repair" ? 84 : 55 + index * 6,
         label:
           stage === "repair"
@@ -477,6 +501,32 @@ async function generatePartitionedPrototype(
   }[] = [];
   const notes = [...warnings];
   const limitEvents: TokenLimitEvent[] = [];
+  // Part callbacks must not jump to a whole-document percentage or earlier stage.
+  let generationIndex = 0;
+  const scopedProgress =
+    (
+      phase: "generation" | "audit",
+      completed: number,
+      total: number,
+    ): ProgressCallback =>
+    (event) =>
+      onProgress?.({
+        ...event,
+        stage: phase === "generation" ? "generate" : "guardrail",
+        percent:
+          phase === "generation"
+            ? 40 + Math.floor((completed / total) * 30)
+            : 72 + Math.floor((completed / total) * 16),
+        work: { phase, completed, total },
+        status: event.status === "done" ? "active" : event.status,
+      });
+  const repairProgress: ProgressCallback = (event) =>
+    onProgress?.({
+      ...event,
+      stage: "guardrail",
+      percent: 90,
+      status: event.status === "done" ? "active" : event.status,
+    });
   const read = async (source: string, depth = 0): Promise<void> => {
     const first = parts[0]?.result.document;
     const globalContext = first
@@ -490,7 +540,7 @@ async function generatePartitionedPrototype(
         `Konteks proyek (bukan fitur tambahan): ${globalContext}\nSusun hanya layar/komponen yang didukung bagian sumber ini; bagian lain digabung secara lokal.\nBagian sumber BRD:\n${source}`,
         fileName,
         model,
-        onProgress,
+        scopedProgress("generation", generationIndex, sources.length),
         provider,
         "generate",
         reuseCache,
@@ -503,7 +553,11 @@ async function generatePartitionedPrototype(
         source.length > 512 &&
         depth < 4
       ) {
-        onProgress?.({
+        scopedProgress(
+          "generation",
+          generationIndex,
+          sources.length,
+        )({
           stage: "generate",
           percent: 55,
           label: "Mengecilkan bagian yang melebihi anggaran",
@@ -520,9 +574,11 @@ async function generatePartitionedPrototype(
     }
   };
   for (const [i, source] of sources.entries()) {
+    generationIndex = i;
     onProgress?.({
       stage: "generate",
-      percent: 42 + Math.floor((i / sources.length) * 25),
+      percent: 40 + Math.floor((i / sources.length) * 30),
+      work: { phase: "generation", completed: i, total: sources.length },
       label: `Menyusun bagian ${i + 1} dari ${sources.length}`,
       detail:
         "Bagian dikirim bergiliran; hasil digabung lokal tanpa permintaan sintesis AI tambahan.",
@@ -577,7 +633,12 @@ async function generatePartitionedPrototype(
           };
         onProgress({
           stage: "generate",
-          percent: 42 + Math.floor(((i + 1) / sources.length) * 25),
+          percent: 40 + Math.floor(((i + 1) / sources.length) * 30),
+          work: {
+            phase: "generation",
+            completed: i + 1,
+            total: sources.length,
+          },
           label: `Pratinjau sementara bagian ${i + 1}`,
           detail:
             "Bagian yang selesai dapat ditinjau sambil menunggu proses berikutnya.",
@@ -611,7 +672,8 @@ async function generatePartitionedPrototype(
       for (const [index, part] of parts.entries()) {
         onProgress?.({
           stage: "guardrail",
-          percent: 76,
+          percent: 72 + Math.floor((index / parts.length) * 16),
+          work: { phase: "audit", completed: index, total: parts.length },
           label: `Audit awal bagian ${index + 1} dari ${parts.length}`,
           detail:
             "Membandingkan teks bagian dengan draft bagian terkait agar konteks tetap kecil.",
@@ -650,7 +712,7 @@ async function generatePartitionedPrototype(
                 },
                 provider,
                 "validate",
-                onProgress,
+                scopedProgress("audit", index, parts.length),
               );
               try {
                 return parseJson(raw);
@@ -671,6 +733,13 @@ async function generatePartitionedPrototype(
               : undefined,
           );
           checked += report.chunksChecked;
+          onProgress?.({
+            stage: "guardrail",
+            percent: 72 + Math.floor(((index + 1) / parts.length) * 16),
+            label: `Audit awal bagian ${index + 1} selesai`,
+            work: { phase: "audit", completed: index + 1, total: parts.length },
+            status: "active",
+          });
           requirements.push(
             ...report.requirements.map((row) => {
               const targets = row.target_ids
@@ -723,7 +792,7 @@ async function generatePartitionedPrototype(
             repair.text,
             fileName,
             parts[0].result.model,
-            onProgress,
+            repairProgress,
             provider,
             "repair",
             reuseCache,

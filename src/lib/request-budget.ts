@@ -83,7 +83,7 @@ export class MinuteGate {
     });
     await previous;
     try {
-      let announced = false;
+      let announcedUntil = 0;
       for (;;) {
         this.records = this.records.filter((r) => r.at + 60000 > this.now());
         if (
@@ -92,10 +92,18 @@ export class MinuteGate {
             this.capacity
         )
           break;
-        const wait = Math.max(1, this.records[0].at + 60000 - this.now());
-        if (!announced) {
+        // Find the expiry that releases enough capacity, not just the oldest one.
+        let used = this.records.reduce((n, r) => n + r.tokens, 0);
+        let until = this.now();
+        for (const record of this.records) {
+          used -= record.tokens;
+          until = record.at + 60000;
+          if (used + tokens <= this.capacity) break;
+        }
+        const wait = Math.max(1, until - this.now());
+        if (announcedUntil !== until) {
           onWait(Math.ceil(wait / 1000));
-          announced = true;
+          announcedUntil = until;
         }
         await this.sleep(Math.min(wait, 1000));
       }
