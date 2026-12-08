@@ -134,4 +134,7 @@ Event progress opsional membawa `work: { phase, completed, total }` dan `wait: {
 `GenerationProgressPanel` memakai metadata `work` sebagai judul jumlah bagian, tanpa subtitle dan riwayat event pada UI. Countdown kuota memakai copy singkat dan tombol pembatalan memakai varian danger (merah/putih). Error detail tetap ditampilkan sebagai alert ketika proses berhenti; frontend hanya menyimpan event progres terakhir untuk tampilan, sedangkan kontrak streaming backend tetap sama.
 
 
-Layout awal desktop memakai `lg:items-stretch` pada grid ketika belum ada proses, hasil, atau error. Panel input dan empty state dapat grow pada kolom flex masing-masing sehingga batas bawah sejajar. Minimum desktop 710px pada empty state dihapus; hasil/progres tetap memakai tinggi alami, dan accordion mobile tetap independen.
+Grid desktop memakai `lg:items-stretch` agar ruang pratinjau mengikuti tinggi baris. Panel input hanya grow pada tampilan awal sehingga tepi card input dan workspace sejajar; card hasil/progres di dalam workspace tetap memakai tinggi alami, dan accordion mobile tetap independen.
+
+
+Section `preview-workspace` menjadi satu shell `kin-card bg-surface-secondary` untuk seluruh state panel kanan. `PreviewEmptyState` hanya menyediakan isi tanpa card tambahan, sehingga transisi ke progres, hasil sementara, hasil akhir, kode, atau error tidak mengganti background/border luar. Padding responsif memberi ruang bagi card bagian dan canvas di dalam shell; minimum workspace 520px dan tinggi bertambah mengikuti konten.

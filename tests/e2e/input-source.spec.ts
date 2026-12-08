@@ -616,6 +616,22 @@ test("a streamed partial preview is visible while generation is still running", 
     name: "Buat pratinjau",
     exact: true,
   });
+  const workspace = page.getByTestId("preview-workspace");
+  const workspaceStyle = () =>
+    workspace.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return [
+        style.backgroundColor,
+        style.borderTopColor,
+        style.borderTopWidth,
+        style.borderRadius,
+        style.boxShadow,
+      ];
+    });
+  const initialWorkspaceStyle = await workspaceStyle();
+  await workspace.evaluate((element) =>
+    element.setAttribute("data-original-workspace", "true"),
+  );
   await generate.click();
   await expect(
     page.getByRole("heading", {
@@ -624,6 +640,12 @@ test("a streamed partial preview is visible while generation is still running", 
     }),
   ).toBeVisible();
   await expect(page.getByTestId("mobile-canvas")).toBeVisible();
+  await expect(workspace).toHaveAttribute("data-original-workspace", "true");
+  expect(await workspaceStyle()).toEqual(initialWorkspaceStyle);
+  await expect(workspace.getByTestId("mobile-canvas")).toBeVisible();
+  await expect(workspace.getByTestId("analysis-accordion")).toBeVisible();
+  await expect(workspace.getByRole("progressbar")).toBeVisible();
+
   const analysis = page.getByTestId("analysis-accordion");
   const analysisToggle = analysis.locator(":scope > summary");
   await expect(analysis).not.toHaveAttribute("open", "");
@@ -737,6 +759,8 @@ test("a streamed partial preview is visible while generation is still running", 
     page.getByRole("heading", { name: "Ruang Kita selesai", exact: true }),
   ).toBeVisible();
   await expect(generate).toBeEnabled();
+  await expect(workspace).toHaveAttribute("data-original-workspace", "true");
+  expect(await workspaceStyle()).toEqual(initialWorkspaceStyle);
   await expect(analysis).toHaveAttribute("open", "");
   await expect(page.getByRole("heading", { name: /Revisi Cepat/ })).toHaveCount(
     0,

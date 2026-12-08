@@ -491,9 +491,7 @@ export default function HomePage() {
           showActionPanel ? "max-w-7xl" : "max-w-[1600px]",
         ].join(" ")}
       >
-        <div
-          className={`grid grid-cols-1 lg:grid-cols-12 gap-6 items-start ${showInitialState ? "lg:items-stretch" : ""}`}
-        >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start lg:items-stretch">
           {/* Left Panel (Action Section — collapsible) */}
           {showActionPanel && (
             <div className="lg:col-span-4 min-w-0 flex flex-col gap-5">
@@ -616,7 +614,7 @@ export default function HomePage() {
                       <div className="flex flex-col gap-2">
                         <div
                           data-testid="upload-card"
-                          className="kin-card bg-surface-secondary px-4 py-5 text-center hover:bg-surface-info transition-colors"
+                          className="kin-card bg-surface-secondary px-4 py-5 text-center hover:bg-surface-info transition-[background-color]"
                         >
                           <label className="relative flex w-full flex-col items-center justify-center gap-2 rounded-kin-md cursor-pointer focus-within:outline-2 focus-within:outline-brand-secondary focus-within:outline-offset-2">
                             <FileText className="w-6 h-6 text-text-secondary shrink-0" />
@@ -833,9 +831,11 @@ export default function HomePage() {
           )}
 
           {/* Right Panel */}
-          <div
+          <section
+            data-testid="preview-workspace"
+            aria-label="Ruang pratinjau"
             className={[
-              "flex min-w-0 flex-col gap-4 transition-all",
+              "kin-card bg-surface-secondary flex min-w-0 min-h-[520px] flex-col gap-4 p-3 sm:p-5 transition-all",
               showActionPanel ? "lg:col-span-8" : "lg:col-span-12",
             ].join(" ")}
           >
@@ -1049,7 +1049,7 @@ export default function HomePage() {
                 disabled={isBusy}
               />
             )}
-          </div>
+          </section>
         </div>
       </main>
 

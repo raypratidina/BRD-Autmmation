@@ -194,3 +194,6 @@ Panel progres menampilkan jumlah bagian pada judul `Proses: X dari Y bagian sele
 
 
 Pada tampilan awal desktop, card input dan empty state memakai tinggi yang sama mengikuti card dengan isi tertinggi. Layout tetap menyesuaikan pertambahan isi tanpa mengunci tinggi piksel; pada layar kecil kedua panel ditumpuk dan mengikuti isi masing-masing.
+
+
+Empty state, progres, hasil analisis, toolbar, canvas, kode, dan pesan kegagalan berada dalam satu card ruang pratinjau yang sama. Background, border #C4C4C4 1px, radius, dan padding pembungkus tetap konsisten ketika isi berubah dari tampilan awal ke hasil generasi.
