@@ -11,7 +11,6 @@ export interface ModelOption {
   provider: AiProvider;
   label: string;
   description: string;
-  supportsVision?: boolean;
   costTier?: "free" | "paid";
 }
 export const AVAILABLE_MODELS: ModelOption[] = [
@@ -25,8 +24,7 @@ export const AVAILABLE_MODELS: ModelOption[] = [
     id: "qwen/qwen3.8-27b",
     provider: "groq",
     label: "Groq • Qwen 3.8 27B",
-    description: "Teks dan wireframe",
-    supportsVision: true,
+    description: "Ekstraksi teks dokumen",
   },
   {
     id: "openai/gpt-oss-20b",
@@ -38,25 +36,21 @@ export const AVAILABLE_MODELS: ModelOption[] = [
     id: "openrouter/free",
     provider: "openrouter",
     label: "OpenRouter • Gratis (otomatis)",
-    description: "Model gratis otomatis untuk teks, wireframe, dan JSON Schema",
-    supportsVision: true,
+    description: "Model gratis otomatis untuk teks dan JSON Schema",
     costTier: "free",
   },
   {
     id: "nvidia/nemotron-3.5-super-vl:free",
     provider: "openrouter",
     label: "OpenRouter • Nemotron 3.5 Super VL (gratis)",
-    description: "Alternatif gratis untuk teks dan wireframe",
-    supportsVision: true,
+    description: "Alternatif gratis untuk teks dokumen",
     costTier: "free",
   },
   {
     id: "deepseek/deepseek-v4.1-flash-1017",
     provider: "openrouter",
     label: "OpenRouter • DeepSeek V4.1 Flash 1017 (berbayar)",
-    description:
-      "Teks, wireframe, dan JSON Schema; dipakai jika dipilih langsung",
-    supportsVision: true,
+    description: "Teks dan JSON Schema; dipakai jika dipilih langsung",
     costTier: "paid",
   },
 ];

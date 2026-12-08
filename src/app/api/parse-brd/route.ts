@@ -76,8 +76,8 @@ export async function POST(req: Request) {
         fileBuffer || Buffer.from(pastedText),
         fileBuffer ? fileName : "pasted.md",
       );
-      const { text, pageCount, visuals, warnings } = parsed;
-      if (!text && !visuals.length)
+      const { text, pageCount, warnings } = parsed;
+      if (!text)
         return NextResponse.json({ error: "Isi BRD kosong." }, { status: 400 });
       const result = await generateDynamicPrototype(
         text,
@@ -85,7 +85,6 @@ export async function POST(req: Request) {
         model,
         pageCount,
         undefined,
-        visuals,
         warnings,
         provider,
       );
@@ -151,16 +150,16 @@ export async function POST(req: Request) {
             ? `Membaca file ${fileName}`
             : "Membaca teks Document",
           detail: fileBuffer
-            ? "Mengekstrak teks dan struktur halaman dari dokumen..."
+            ? "Mengekstrak teks dokumen tanpa membaca gambar..."
             : "Menganalisis teks requirement dari editor...",
           status: "active",
         });
 
-        const { text, pageCount, visuals, warnings } = await parseBrdFile(
+        const { text, pageCount, warnings } = await parseBrdFile(
           fileBuffer || Buffer.from(pastedText),
           fileBuffer ? fileName : "pasted.md",
         );
-        if (!text && !visuals.length) {
+        if (!text) {
           sendLine({
             type: "error",
             statusCode: 400,
@@ -173,7 +172,7 @@ export async function POST(req: Request) {
           stage: "parse",
           percent: 20,
           label: "Document berhasil dibaca",
-          detail: `${text.length.toLocaleString("id-ID")} karakter • ${pageCount} halaman • ${visuals.length} visual dari "${fileName}".`,
+          detail: `${text.length.toLocaleString("id-ID")} karakter • ${pageCount} halaman • mode teks saja dari "${fileName}".`,
           status: "done",
         });
 
@@ -183,7 +182,6 @@ export async function POST(req: Request) {
           model,
           pageCount,
           emitProgress,
-          visuals,
           warnings,
           provider,
         );

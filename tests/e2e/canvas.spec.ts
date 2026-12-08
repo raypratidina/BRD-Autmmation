@@ -44,6 +44,13 @@ test("mobile autoselect, unknown component fallback, search, details, navigation
   expect((await canvas.boundingBox())?.width).toBe(390);
   await expect(page.getByTestId("desktop-canvas")).toHaveCount(0);
   await expect(canvas.getByText("Data contoh untuk pratinjau")).toBeVisible();
+  await expect(
+    page.getByText("Mode baca: teks saja", { exact: true }),
+  ).toBeVisible();
+  await expect(page.locator('input[type="file"]')).toHaveAttribute(
+    "accept",
+    ".pdf,.docx,.md,.txt",
+  );
   await canvas.getByRole("button", { name: /Kabar komunitas 1/ }).click();
   await expect(
     page.getByRole("dialog", { name: "Kabar komunitas 1" }),
@@ -169,13 +176,13 @@ test("topbar metadata and form stepper actions navigate to the next screen", asy
   ).toBeVisible();
 });
 
-test("production server reads PDF and DOCX native visual parsers before requesting an API key", async ({
+test("production server extracts PDF and DOCX text before requesting an API key", async ({
   request,
 }) => {
   const { PDFDocument } = await import("pdf-lib");
   const { createDocxFixture } = await import("../docx-fixture");
   const pdf = await PDFDocument.create();
-  pdf.addPage([390, 800]);
+  pdf.addPage([390, 800]).drawText("BRD Aplikasi Android dengan formulir");
   for (const file of [
     {
       name: "wireframe.pdf",
@@ -277,4 +284,30 @@ test("OpenRouter can be selected, its key verified, and generation uses the sele
   await expect(page.getByTestId("mobile-canvas")).toBeVisible();
   expect(generationProvider).toBe("openrouter");
   expect(generationModel).toBe("deepseek/deepseek-v4.1-flash-1017");
+});
+
+test("production upload rejects image files and PDFs without readable text", async ({
+  request,
+}) => {
+  const { PDFDocument } = await import("pdf-lib");
+  const pdf = await PDFDocument.create();
+  pdf.addPage([390, 800]);
+  for (const file of [
+    {
+      name: "image.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("not-decoded"),
+    },
+    {
+      name: "scan.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await pdf.save()),
+    },
+  ]) {
+    const response = await request.post("/api/parse-brd", {
+      multipart: { file },
+    });
+    expect(response.status()).toBe(400);
+    expect((await response.json()).error).toMatch(/teks|gambar/i);
+  }
 });

@@ -41,9 +41,3 @@ export interface BrdDocument {
   layout_pattern: LayoutPattern;
   screens: PrototypeScreen[];
 }
-export interface BrdVisual {
-  source: string;
-  dataUrl: string;
-  width: number;
-  height: number;
-}

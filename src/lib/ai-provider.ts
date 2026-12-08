@@ -8,14 +8,12 @@ const CONFIG = {
   groq: {
     keyEnv: "GROQ_API_KEY",
     modelEnv: "GROQ_MODEL",
-    visionEnv: "GROQ_VISION_MODEL",
     baseUrl: "https://api.groq.com/openai/v1",
     verifyUrl: "https://api.groq.com/openai/v1/models",
   },
   openrouter: {
     keyEnv: "OPENROUTER_API_KEY",
     modelEnv: "OPENROUTER_MODEL",
-    visionEnv: "OPENROUTER_VISION_MODEL",
     baseUrl: "https://openrouter.ai/api/v1",
     verifyUrl: "https://openrouter.ai/api/v1/key",
   },

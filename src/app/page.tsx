@@ -514,7 +514,7 @@ export default function HomePage() {
             </div>
             <p className="text-xs text-text-secondary">
               Portal Bisnis & PM — Buat pratinjau Dinamis (React + Tailwind)
-              dari Document (PDF, DOCX, Markdown, atau gambar)
+              dari dokumen teks (PDF, DOCX, Markdown, atau TXT)
             </p>
           </div>
         </div>
@@ -682,7 +682,7 @@ export default function HomePage() {
             <div className="lg:col-span-4 min-w-0 flex flex-col gap-5">
               <Card
                 title="Dokumen kebutuhan"
-                subtitle="Unggah BRD atau wireframe. Target mobile dan desktop dikenali otomatis."
+                subtitle="Hanya teks dokumen yang dibaca. Target mobile dan desktop mengikuti kebutuhan tertulis."
                 elevated
                 action={
                   <Button
@@ -697,16 +697,20 @@ export default function HomePage() {
                 }
               >
                 <div className="flex flex-col gap-3.5">
+                  <p className="text-xs text-text-secondary">
+                    Gambar diabaikan. PDF hasil scan tanpa lapisan teks tidak
+                    dapat diproses.
+                  </p>
                   <label className="flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-border-default rounded-kin-md bg-surface-secondary hover:border-brand-secondary cursor-pointer transition-colors">
                     <Upload className="w-4 h-4 text-text-secondary" />
                     <span className="text-xs font-semibold text-text-default">
                       {selectedFile
                         ? selectedFile.name
-                        : "Pilih file Document (PDF, DOCX, Markdown, atau gambar)"}
+                        : "Pilih dokumen teks (PDF, DOCX, Markdown, atau TXT)"}
                     </span>
                     <input
                       type="file"
-                      accept=".pdf,.docx,.md,.txt,.png,.jpg,.jpeg,.webp"
+                      accept=".pdf,.docx,.md,.txt"
                       className="hidden"
                       onChange={(e) =>
                         setSelectedFile(e.target.files?.[0] || null)
@@ -823,13 +827,7 @@ export default function HomePage() {
                         · {prototype.project_metadata?.viewport_width || 390}px
                       </Badge>
                     </div>
-                    {Boolean(prototype.documentMetrics?.visualCount) && (
-                      <p className="text-text-secondary">
-                        {prototype.documentMetrics?.visualsAnalyzed}/
-                        {prototype.documentMetrics?.visualCount} visual telah
-                        dibaca Vision
-                      </p>
-                    )}
+                    <p className="text-text-secondary">Mode baca: teks saja</p>
                     {prototype.documentMetrics?.warnings?.map((warning, i) => (
                       <Alert
                         key={i}
@@ -1311,9 +1309,9 @@ export default function HomePage() {
                           Upload / Tulis Document
                         </p>
                         <p className="text-xs text-text-secondary mt-0.5 leading-4">
-                          Unggah <strong>BRD atau gambar wireframe</strong> di
-                          panel kiri atau langsung edit teks Document contoh di
-                          editor Markdown.
+                          Unggah <strong>BRD berisi teks</strong> di panel kiri
+                          atau langsung edit teks Document contoh di editor
+                          Markdown.
                         </p>
                       </div>
                     </div>
@@ -1329,7 +1327,7 @@ export default function HomePage() {
                         <p className="text-xs text-text-secondary mt-0.5 leading-4">
                           Pilih model AI lalu klik{" "}
                           <strong>Buat pratinjau</strong>. Sistem membaca teks
-                          serta wireframe dan menyusun layar sesuai perangkat.
+                          dan menyusun layar sesuai perangkat.
                         </p>
                       </div>
                     </div>

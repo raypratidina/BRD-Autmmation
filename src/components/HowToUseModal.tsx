@@ -38,10 +38,10 @@ const USAGE_STEPS = [
   },
   {
     step: "02",
-    title: "Masukkan BRD atau wireframe",
+    title: "Masukkan dokumen BRD berisi teks",
     icon: Upload,
     description:
-      'Di panel kiri ("Dokumen kebutuhan"), unggah file Document berformat PDF, DOCX, Markdown, TXT, PNG, JPG, atau WebP — atau langsung tulis/edit requirement pada editor teks Markdown yang tersedia.',
+      'Di panel kiri ("Dokumen kebutuhan"), unggah file Document berformat PDF, DOCX, Markdown, atau TXT — atau langsung tulis/edit requirement pada editor teks Markdown yang tersedia.',
   },
   {
     step: "03",
@@ -70,11 +70,11 @@ const PIPELINE_STAGES = [
   {
     stage: "1",
     title: "Pembacaan Document Penuh (Document Parser)",
-    badge: "Teks dan visual",
+    badge: "Teks saja",
     badgeVariant: "success" as const,
     icon: FileText,
     detail:
-      "Parser mengambil teks serta merender halaman PDF menjadi gambar. Gambar DOCX dan wireframe unggahan diteruskan ke Vision untuk membaca hierarki layar. PDF maksimal 30 halaman, file maksimal 20 MB.",
+      "Parser mengambil teks dari PDF, DOCX, Markdown, dan TXT. Gambar diabaikan, tanpa rendering halaman atau OCR. PDF hasil scan tanpa teks ditolak. PDF maksimal 30 halaman dan file maksimal 20 MB.",
   },
   {
     stage: "2",
@@ -83,7 +83,7 @@ const PIPELINE_STAGES = [
     badgeVariant: "info" as const,
     icon: Cpu,
     detail:
-      "Provider AI menggabungkan teks BRD dan analisis Vision menjadi JSON: metadata perangkat, pola layout, serta layar dan komponen. Hasil divalidasi dengan JSON Schema sebelum memilih canvas mobile 390px atau desktop.",
+      "Provider AI mengubah hanya teks BRD menjadi JSON: metadata perangkat, pola layout, serta layar dan komponen. Hasil divalidasi dengan JSON Schema sebelum memilih canvas mobile 390px atau desktop.",
   },
   {
     stage: "3",
@@ -228,7 +228,7 @@ export function HowToUseModal({
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 text-brand-primary" />
                 <span className="px-2.5 py-1 rounded-kin-sm bg-brand-navy-900">
-                  Teks & Vision
+                  Ekstraksi teks
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 text-brand-primary" />
                 <span className="px-2.5 py-1 rounded-kin-sm bg-brand-navy-900">

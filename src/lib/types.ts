@@ -44,9 +44,7 @@ export interface DocumentReadMetrics {
     | "two-stage-deep-read"
     | "chunked-synthesis"
     | "local-fallback";
-  visualCount?: number;
-  visualsAnalyzed?: number;
-  visionModel?: string;
+  readSource?: "text_only";
   warnings?: string[];
   extractedContext?: {
     businessGoal: string;

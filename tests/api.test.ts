@@ -1,41 +1,32 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createCanvas } from "@napi-rs/canvas";
+import { PDFDocument } from "pdf-lib";
 import { POST } from "../src/app/api/parse-brd/route";
+import { createDocxFixture } from "./docx-fixture";
 import { mobileDocument } from "./fixtures";
 
-test("JSON and streamed APIs accept image-only BRDs and expose visual metrics", async () => {
+test("JSON and streamed APIs send only extracted DOCX text to the provider", async () => {
   const oldFetch = global.fetch;
   const oldKey = process.env.GROQ_API_KEY;
-  process.env.GROQ_API_KEY = "test-only";
+  process.env.GROQ_API_KEY = "test";
   const calls: any[] = [];
   global.fetch = async (_url, options) => {
     const body = JSON.parse(String(options?.body));
     calls.push(body);
     return new Response(
       JSON.stringify({
-        choices: [
-          {
-            message: {
-              content: Array.isArray(body.messages[1].content)
-                ? "Wireframe Android, daftar pesan dan navigasi bawah"
-                : JSON.stringify(mobileDocument),
-            },
-          },
-        ],
+        choices: [{ message: { content: JSON.stringify(mobileDocument) } }],
       }),
     );
   };
   try {
     for (const stream of [false, true]) {
-      const canvas = createCanvas(390, 800);
       const form = new FormData();
       form.append(
         "file",
-        new File([new Uint8Array(canvas.toBuffer("image/png"))], "scan.png", {
-          type: "image/png",
-        }),
+        new File([new Uint8Array(await createDocxFixture())], "brd.docx"),
       );
+      form.append("provider", "groq");
       const response = await POST(
         new Request("http://localhost/api/parse-brd", {
           method: "POST",
@@ -53,14 +44,26 @@ test("JSON and streamed APIs accept image-only BRDs and expose visual metrics", 
             .find((line) => line.type === "done")
         : JSON.parse(raw);
       assert.ok(result?.prototype);
-      assert.equal(result.prototype.project_metadata.device_target, "mobile");
-      assert.equal(result.prototype.documentMetrics.visualsAnalyzed, 1);
+      assert.equal(result.prototype.documentMetrics.readSource, "text_only");
+      assert.equal(
+        Object.hasOwn(result.prototype.documentMetrics, "visualsAnalyzed"),
+        false,
+      );
       assert.ok(result.guardrail.passed);
       assert.doesNotMatch(raw, /data:image/);
     }
-    assert.equal(
-      calls.filter((call) => Array.isArray(call.messages[1].content)).length,
-      2,
+    assert.equal(calls.length, 2);
+    assert.ok(
+      calls.every((call) =>
+        call.messages.every(
+          (message: any) => typeof message.content === "string",
+        ),
+      ),
+    );
+    assert.match(calls[0].messages[1].content, /BRD Aplikasi Android/);
+    assert.doesNotMatch(
+      JSON.stringify(calls),
+      /image_url|data:image|IMAGE_ONLY_SECRET/,
     );
   } finally {
     global.fetch = oldFetch;
@@ -68,36 +71,77 @@ test("JSON and streamed APIs accept image-only BRDs and expose visual metrics", 
     else process.env.GROQ_API_KEY = oldKey;
   }
 });
-test("empty input, invalid files, and unconfigured provider return clear errors", async () => {
+test("image uploads and scan-only PDFs fail before any provider call", async () => {
+  const oldFetch = global.fetch;
+  let calls = 0;
+  global.fetch = async () => {
+    calls++;
+    throw new Error("Provider must not be called");
+  };
+  try {
+    const pdf = await PDFDocument.create();
+    pdf.addPage([390, 800]);
+    for (const stream of [false, true])
+      for (const file of [
+        { name: "image.png", bytes: Buffer.from("image") },
+        { name: "scan.pdf", bytes: Buffer.from(await pdf.save()) },
+      ]) {
+        const form = new FormData();
+        form.append("file", new File([new Uint8Array(file.bytes)], file.name));
+        const response = await POST(
+          new Request("http://localhost/api/parse-brd", {
+            method: "POST",
+            headers: stream ? { "x-stream-progress": "1" } : {},
+            body: form,
+          }),
+        );
+        if (stream) {
+          const events = (await response.text())
+            .trim()
+            .split("\n")
+            .map((line) => JSON.parse(line));
+          assert.equal(
+            events.find((event) => event.type === "error").statusCode,
+            400,
+          );
+          assert.ok(!events.some((event) => event.type === "done"));
+        } else {
+          assert.equal(response.status, 400);
+          assert.match((await response.json()).error, /teks|gambar/i);
+        }
+      }
+    assert.equal(calls, 0);
+  } finally {
+    global.fetch = oldFetch;
+  }
+});
+test("empty input, unsupported documents and missing provider configuration have clear errors", async () => {
   const oldKey = process.env.GROQ_API_KEY;
   delete process.env.GROQ_API_KEY;
   try {
-    const empty = await POST(
+    const request = (text: string) =>
       new Request("http://localhost/api/parse-brd", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text: "" }),
-      }),
-    );
-    assert.equal(empty.status, 400);
-    const missingKey = await POST(
-      new Request("http://localhost/api/parse-brd", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text: "Aplikasi Android" }),
-      }),
-    );
-    assert.match((await missingKey.json()).error, /API Key/);
-    assert.notEqual(missingKey.status, 429);
+        body: JSON.stringify({ text, provider: "groq" }),
+      });
+    assert.equal((await POST(request(""))).status, 400);
+    const missing = await POST(request("Aplikasi Android"));
+    assert.match((await missing.json()).error, /API Key/);
+    assert.notEqual(missing.status, 429);
     const form = new FormData();
     form.append("file", new File(["test"], "legacy.doc"));
-    const unsupported = await POST(
-      new Request("http://localhost/api/parse-brd", {
-        method: "POST",
-        body: form,
-      }),
+    assert.equal(
+      (
+        await POST(
+          new Request("http://localhost/api/parse-brd", {
+            method: "POST",
+            body: form,
+          }),
+        )
+      ).status,
+      400,
     );
-    assert.equal(unsupported.status, 400);
   } finally {
     if (oldKey !== undefined) process.env.GROQ_API_KEY = oldKey;
   }

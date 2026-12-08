@@ -5,80 +5,66 @@ import {
   iterateDynamicPrototype,
 } from "../src/lib/codegen-generator";
 import { mobileDocument } from "./fixtures";
-import type { BrdVisual } from "../src/lib/engine/types";
 
-test("pipeline forwards all images in batches, extracts JSON and preserves metadata on iteration", async () => {
+test("pipeline extracts JSON from plain text only and retains metadata during revision", async () => {
   const oldFetch = global.fetch;
   const oldKey = process.env.GROQ_API_KEY;
-  const calls: Record<string, any>[] = [];
-  process.env.GROQ_API_KEY = "test-key-never-sent";
+  process.env.GROQ_API_KEY = "test";
+  const calls: any[] = [];
   global.fetch = async (_url, options) => {
     const body = JSON.parse(String(options?.body));
     calls.push(body);
-    const vision = Array.isArray(body.messages[1].content);
     return new Response(
       JSON.stringify({
         choices: [
           {
             finish_reason: "stop",
-            message: {
-              content: vision
-                ? "Wireframe Android: frame 390x844, app bar, feed, bottom navigation."
-                : JSON.stringify(mobileDocument),
-            },
+            message: { content: JSON.stringify(mobileDocument) },
           },
         ],
       }),
     );
   };
   try {
-    const visuals: BrdVisual[] = Array.from({ length: 4 }, (_, i) => ({
-      source: `Halaman ${i + 1}`,
-      dataUrl: "data:image/png;base64,fixture",
-      width: 595,
-      height: 842,
-    }));
     const generated = await generateDynamicPrototype(
-      "Aplikasi Android",
-      "brd.pdf",
+      "Aplikasi Android\n![gambar](data:image/png;base64,SECRETIMAGE)",
+      "brd.md",
       undefined,
-      4,
+      1,
       undefined,
-      visuals,
+      [],
+      "groq",
     );
     assert.equal(generated.status, "ok");
     if (generated.status !== "ok") return;
-    assert.equal(calls.length, 3);
-    assert.equal(calls[0].model, "qwen/qwen3.8-27b");
-    assert.equal(
-      calls[0].messages[1].content.filter((p: any) => p.type === "image_url")
-        .length,
-      3,
-    );
-    assert.equal(
-      calls[1].messages[1].content.filter((p: any) => p.type === "image_url")
-        .length,
-      1,
-    );
-    assert.equal(calls[2].response_format.type, "json_schema");
-    assert.match(calls[2].messages[1].content, /frame 390x844/);
-    assert.equal(generated.prototype.project_metadata?.device_target, "mobile");
-    assert.equal(generated.prototype.documentMetrics?.visualsAnalyzed, 4);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].response_format.type, "json_schema");
+    assert.equal(generated.prototype.documentMetrics?.readSource, "text_only");
     const revised = await iterateDynamicPrototype(
       generated.prototype,
-      "Ubah judul menjadi Ruang Kita",
+      "Perjelas judul\n<img src='data:image/png;base64,SECRETREVISION'>",
     );
     assert.equal(revised.status, "ok");
-    if (revised.status === "ok")
-      assert.equal(revised.prototype.project_metadata?.device_target, "mobile");
-    assert.match(calls[3].messages[1].content, /"device_target":"mobile"/);
+    assert.equal(calls.length, 2);
+    assert.ok(
+      calls.every((call) =>
+        call.messages.every(
+          (message: any) => typeof message.content === "string",
+        ),
+      ),
+    );
+    assert.doesNotMatch(
+      JSON.stringify(calls),
+      /image_url|data:image|SECRETIMAGE|SECRETREVISION|BUKTI VISION/,
+    );
+    assert.match(calls[1].messages[1].content, /"device_target":"mobile"/);
   } finally {
     global.fetch = oldFetch;
     if (oldKey === undefined) delete process.env.GROQ_API_KEY;
     else process.env.GROQ_API_KEY = oldKey;
   }
 });
-test("schema-invalid model output retries, quota and authentication errors remain distinguishable", async () => {
+test("schema errors retry while quota and authentication errors stay distinguishable", async () => {
   const oldFetch = global.fetch;
   const oldKey = process.env.GROQ_API_KEY;
   process.env.GROQ_API_KEY = "test";
@@ -121,26 +107,21 @@ test("schema-invalid model output retries, quota and authentication errors remai
     else process.env.GROQ_API_KEY = oldKey;
   }
 });
-test("failed Vision is surfaced instead of claiming images were analyzed", async () => {
+test("empty and image-only text never starts model inference", async () => {
   const oldFetch = global.fetch;
-  const oldKey = process.env.GROQ_API_KEY;
-  process.env.GROQ_API_KEY = "test";
-  global.fetch = async () => new Response("failed", { status: 503 });
+  let calls = 0;
+  global.fetch = async () => {
+    calls++;
+    throw new Error("Must not run");
+  };
   try {
-    await assert.rejects(
-      generateDynamicPrototype("", "scan.pdf", undefined, 1, undefined, [
-        {
-          source: "Scan",
-          dataUrl: "data:image/png;base64,test",
-          width: 390,
-          height: 800,
-        },
-      ]),
-      /503/,
-    );
+    for (const text of ["", "   ", "![gambar](data:image/png;base64,SECRET)"])
+      await assert.rejects(
+        generateDynamicPrototype(text, "image.md"),
+        /tidak memiliki teks/,
+      );
+    assert.equal(calls, 0);
   } finally {
     global.fetch = oldFetch;
-    if (oldKey === undefined) delete process.env.GROQ_API_KEY;
-    else process.env.GROQ_API_KEY = oldKey;
   }
 });
