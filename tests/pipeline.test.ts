@@ -40,12 +40,23 @@ test("pipeline extracts JSON from plain text only and retains metadata during re
     assert.equal(calls.length, 1);
     assert.equal(calls[0].response_format.type, "json_schema");
     assert.equal(generated.prototype.documentMetrics?.readSource, "text_only");
+    assert.equal(generated.prototype.designGuidance?.skill, "ui-ux-pro-max");
+    assert.ok(generated.prototype.designGuidance?.ruleIds.length);
     const revised = await iterateDynamicPrototype(
       generated.prototype,
       "Perjelas judul\n<img src='data:image/png;base64,SECRETREVISION'>",
     );
     assert.equal(revised.status, "ok");
+    if (revised.status === "ok")
+      assert.equal(revised.prototype.designGuidance?.skill, "ui-ux-pro-max");
     assert.equal(calls.length, 2);
+    assert.ok(
+      calls.every((call) =>
+        call.messages[0].content.includes(
+          "UI UX Pro Max — panduan desain aktif",
+        ),
+      ),
+    );
     assert.ok(
       calls.every((call) =>
         call.messages.every(

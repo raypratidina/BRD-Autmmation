@@ -65,6 +65,14 @@ export interface TokenLimitInfo {
   events: TokenLimitEvent[];
 }
 
+export interface DesignGuidanceInfo {
+  skill: "ui-ux-pro-max";
+  snapshotDate: string;
+  datasetSha256: string;
+  ruleIds: string[];
+  matchedRules: number;
+}
+
 export interface GeneratedPrototype {
   document?: BrdDocument;
   project_metadata?: ProjectMetadata;
@@ -79,6 +87,7 @@ export interface GeneratedPrototype {
   usedComponents: DesignSystemComponentId[];
   tsxCode: string;
   documentMetrics?: DocumentReadMetrics;
+  designGuidance?: DesignGuidanceInfo;
   tokenLimit?: TokenLimitInfo;
 }
 

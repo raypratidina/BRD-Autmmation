@@ -108,8 +108,16 @@ test("OpenRouter sends text-only schema requests and retains the provider for re
     if (result.status !== "ok") return;
     assert.equal(result.prototype.generatedBy, "openrouter");
     assert.equal(result.prototype.documentMetrics?.readSource, "text_only");
+    assert.equal(result.prototype.designGuidance?.skill, "ui-ux-pro-max");
     await iterateDynamicPrototype(result.prototype, "Perjelas judul");
     assert.equal(calls.length, 2);
+    assert.ok(
+      calls.every((call) =>
+        call.body.messages[0].content.includes(
+          "UI UX Pro Max — panduan desain aktif",
+        ),
+      ),
+    );
     assert.ok(
       calls.every(
         (call) =>

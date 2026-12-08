@@ -36,6 +36,9 @@ test("homepage shows provider, model, then an explicit source choice without ope
   await expect(provider).toBeVisible();
   await expect(model).toBeVisible();
   await expect(source).toBeVisible();
+  await expect(
+    page.getByText("Panduan desain UI UX Pro Max aktif", { exact: true }),
+  ).toBeVisible();
   expect((await provider.boundingBox())!.y).toBeLessThan(
     (await model.boundingBox())!.y,
   );

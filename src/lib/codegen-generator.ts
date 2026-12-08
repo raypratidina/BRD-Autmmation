@@ -9,10 +9,12 @@ import {
 } from "./ai-provider";
 import { BRD_JSON_SCHEMA, EXTRACTOR_SYSTEM_PROMPT } from "./engine/prompt";
 import { normalizeDocument } from "./engine/normalize";
+import { buildUiUxGuidance } from "./engine/ui-ux-pro-max";
 import { validateBrdDocument } from "./engine/validate";
 import type { BrdDocument } from "./engine/types";
 import type {
   CodegenResult,
+  DesignGuidanceInfo,
   DocumentReadMetrics,
   GeneratedPrototype,
   GenerationProgressEvent,
@@ -147,6 +149,7 @@ function makePrototype(
   model: string,
   metrics?: DocumentReadMetrics,
   provider: AiProvider = getActiveProvider(),
+  guidance?: DesignGuidanceInfo,
 ): GeneratedPrototype {
   return {
     projectTitle: document.project_title,
@@ -162,6 +165,7 @@ function makePrototype(
     project_metadata: document.project_metadata,
     layout_pattern: document.layout_pattern,
     documentMetrics: metrics,
+    designGuidance: guidance,
     tokenLimit: { hit: false, events: [] },
   };
 }
@@ -175,6 +179,7 @@ async function extractDocument(
   document: BrdDocument;
   model: string;
   events: TokenLimitEvent[];
+  guidance: DesignGuidanceInfo;
 }> {
   const config = getProviderConfig(provider);
   const key = config.apiKey;
@@ -187,6 +192,7 @@ async function extractDocument(
   if (!candidates.length)
     throw new Error("Aktifkan minimal satu model AI melalui Pengaturan.");
   const events: TokenLimitEvent[] = [];
+  const guidance = buildUiUxGuidance(text);
   let lastError: unknown;
   for (const [index, model] of candidates.entries()) {
     try {
@@ -194,7 +200,7 @@ async function extractDocument(
         stage: "generate",
         percent: 55 + index * 6,
         label: "Mengekstrak metadata perangkat dan layar",
-        detail: `Model ${model} menghasilkan JSON terstruktur sesuai schema.`,
+        detail: `Model ${model} menyusun JSON dengan panduan UI UX Pro Max (${guidance.info.ruleIds.length} rekomendasi).`,
         status: "active",
       });
       const raw = await complete(
@@ -217,7 +223,7 @@ async function extractDocument(
           messages: [
             {
               role: "system",
-              content: `${EXTRACTOR_SYSTEM_PROMPT}\nJSON Schema:\n${JSON.stringify(BRD_JSON_SCHEMA)}`,
+              content: `${EXTRACTOR_SYSTEM_PROMPT}\n\n${guidance.context}\n\nJSON Schema:\n${JSON.stringify(BRD_JSON_SCHEMA)}`,
             },
             { role: "user", content: `File: ${fileName}\n\n${text}` },
           ],
@@ -228,7 +234,7 @@ async function extractDocument(
       validateBrdDocument(parsed);
       const document = normalizeDocument(parsed, text);
       validateBrdDocument(document);
-      return { document, model, events };
+      return { document, model, events, guidance: guidance.info };
     } catch (error) {
       lastError = error;
       if (error instanceof ProviderError && [429, 413].includes(error.status))
@@ -320,6 +326,7 @@ export async function generateDynamicPrototype(
         },
       },
       provider,
+      result.guidance,
     );
     prototype.tokenLimit = {
       hit: result.events.length > 0,
@@ -389,6 +396,7 @@ export async function iterateDynamicPrototype(
       result.model,
       current.documentMetrics,
       provider,
+      result.guidance,
     );
     prototype.tokenLimit = {
       hit: result.events.length > 0,

@@ -32,6 +32,20 @@ Klik **Buat pratinjau** setelah sumber terisi dan model dipilih. Dokumen dan pro
 
 Panel analisis menampilkan **Mode baca: teks saja**. Metrik menggunakan `documentMetrics.readSource = "text_only"`.
 
+## UI UX Pro Max dalam aplikasi
+
+Skill [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) dibundel di `.agents/skills/ui-ux-pro-max/` bersama instruksi, referensi, skrip, data, lisensi MIT, dan manifest sumber `UPSTREAM.json`. Skill tersedia di proyek, bukan hanya pada instalasi Codex komputer pengembang.
+
+Engine aplikasi memakai indeks lokal **173 panduan UX dan antarmuka aplikasi** dari dataset tersebut. Saat membuat atau merevisi pratinjau, engine mencocokkan kebutuhan teks (termasuk istilah Indonesia), memilih maksimal sepuluh panduan untuk konteks terbatas, lalu menyertakannya pada **system prompt** ekstraksi JSON. Panduan mencakup label, formulir, navigasi, feedback, aksesibilitas, dan layout. Jika tidak ada kecocokan khusus, panduan dasar tetap digunakan dan ditandai sebagai fallback.
+
+Integrasi aktif untuk **Groq maupun OpenRouter**, baik **unggah dokumen maupun prompt langsung**. Pencocokan berjalan lokal tanpa permintaan AI tambahan, tanpa Vision/OCR, dan tanpa Python pada runtime aplikasi. JSON indeks telah dibundel ke kode server. Aplikasi tetap berjalan pada komputer lain setelah diunduh; tidak membaca direktori skill global Codex.
+
+Kebutuhan BRD, target perangkat, JSON Schema, dan token KIN tetap menjadi acuan. Katalog skill lengkap tersedia untuk pekerjaan desain, sementara engine saat ini menggunakan panduan UX/interaksi yang sesuai dengan schema canvas; katalog palette/font tidak mengganti tema KIN. Integrasi mengirim panduan, bukan menjamin kepatuhan visual setiap hasil model.
+
+Halaman awal menampilkan **Panduan desain UI UX Pro Max aktif**. Hasil generasi/revisi menyertakan `prototype.designGuidance` berisi snapshot, checksum dataset, serta ID panduan yang dikirim. Panel hasil menampilkan jumlah panduan tersebut. Prototype lama tanpa metadata ini tetap dapat dibuka dan direvisi.
+
+Untuk pemeliharaan setelah memperbarui dataset vendored, jalankan `npm run sync:ui-ux` (memerlukan Python 3), lalu build kembali. Penggunaan aplikasi normal hanya memerlukan Node.js. Penyesuaian anotasi Python 3.9 pada skrip skill dicatat di `UPSTREAM.json`.
+
 ## Struktur engine
 
 - `src/lib/brd-parser.ts`: ekstraksi teks PDF/DOCX/Markdown/TXT.
@@ -73,4 +87,4 @@ npm run test:e2e
 
 Pengujian fungsi/integrasi mencakup ekstraksi teks, gambar yang diabaikan, penolakan scan tanpa teks, payload AI hanya teks, JSON/NDJSON, schema, mock data, canvas dan provider. E2E menguji urutan field halaman awal, daftar model berdasarkan provider, pilihan sumber, pengiriman sumber aktif, validasi input kosong/model nonaktif, upload serta interaksi browser dengan respons AI tiruan, tanpa biaya inference. Ketepatan interpretasi AI terhadap BRD pengguna tetap perlu diuji dengan key dan dokumen pengguna.
 
-Hasil pemeriksaan 8 Desember 2026: 24 pengujian fungsi/integrasi, 11 pengujian browser, TypeScript, dan build produksi lulus.
+Hasil pemeriksaan 8 Desember 2026: 28 pengujian fungsi/integrasi, 11 pengujian browser, TypeScript, dan build produksi lulus.

@@ -82,7 +82,7 @@ const PIPELINE_STAGES = [
     badgeVariant: "info" as const,
     icon: Cpu,
     detail:
-      "Provider AI mengubah hanya teks BRD menjadi JSON: metadata perangkat, pola layout, serta layar dan komponen. Hasil divalidasi dengan JSON Schema sebelum memilih canvas mobile 390px atau desktop.",
+      "Provider AI mengubah teks BRD menjadi JSON dengan panduan UI UX Pro Max untuk label, formulir, navigasi, dan feedback. Panduan dipilih dari data lokal dan juga digunakan saat revisi. Kebutuhan tertulis dan token KIN tetap menjadi acuan. JSON divalidasi sebelum memilih canvas mobile 390px atau desktop.",
   },
   {
     stage: "3",

@@ -705,6 +705,10 @@ export default function HomePage() {
                 }
               >
                 <div className="flex flex-col gap-5">
+                  <p className="flex items-center gap-2 text-xs text-text-info">
+                    <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    Panduan desain UI UX Pro Max aktif
+                  </p>
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="generation-provider"
@@ -919,6 +923,20 @@ export default function HomePage() {
                       </Badge>
                     </div>
                     <p className="text-text-secondary">Mode baca: teks saja</p>
+                    {prototype.designGuidance?.skill === "ui-ux-pro-max" && (
+                      <div className="flex flex-col gap-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-text-secondary">
+                            Panduan desain
+                          </span>
+                          <Badge variant="success">UI UX Pro Max</Badge>
+                        </div>
+                        <p className="text-text-secondary">
+                          {prototype.designGuidance.ruleIds.length} panduan UX
+                          disertakan saat menyusun desain ini.
+                        </p>
+                      </div>
+                    )}
                     {prototype.documentMetrics?.warnings?.map((warning, i) => (
                       <Alert
                         key={i}

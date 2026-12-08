@@ -45,6 +45,8 @@ test("JSON and streamed APIs send only extracted DOCX text to the provider", asy
         : JSON.parse(raw);
       assert.ok(result?.prototype);
       assert.equal(result.prototype.documentMetrics.readSource, "text_only");
+      assert.equal(result.prototype.designGuidance.skill, "ui-ux-pro-max");
+      assert.ok(result.prototype.designGuidance.ruleIds.length > 0);
       assert.equal(
         Object.hasOwn(result.prototype.documentMetrics, "visualsAnalyzed"),
         false,
@@ -53,6 +55,13 @@ test("JSON and streamed APIs send only extracted DOCX text to the provider", asy
       assert.doesNotMatch(raw, /data:image/);
     }
     assert.equal(calls.length, 2);
+    assert.ok(
+      calls.every((call) =>
+        call.messages[0].content.includes(
+          "UI UX Pro Max — panduan desain aktif",
+        ),
+      ),
+    );
     assert.ok(
       calls.every((call) =>
         call.messages.every(

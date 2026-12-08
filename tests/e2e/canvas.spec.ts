@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { mobileDocument, desktopDocument } from "../fixtures";
 import { exportPrototypeTsx } from "../../src/lib/codegen-generator";
 import type { BrdDocument } from "../../src/lib/engine/types";
+import { buildUiUxGuidance } from "../../src/lib/engine/ui-ux-pro-max";
 async function generate(page: Page, document: BrdDocument) {
   await page.route("**/api/parse-brd", (route) =>
     route.fulfill({
@@ -22,6 +23,7 @@ async function generate(page: Page, document: BrdDocument) {
             document,
             project_metadata: document.project_metadata,
             layout_pattern: document.layout_pattern,
+            designGuidance: buildUiUxGuidance(document.summary).info,
           },
           guardrail: { passed: true, checkedImports: 2, violations: [] },
         }) + "\n",
@@ -54,6 +56,7 @@ test("mobile autoselect, unknown component fallback, search, details, navigation
   await expect(
     page.getByText("Mode baca: teks saja", { exact: true }),
   ).toBeVisible();
+  await expect(page.getByText("UI UX Pro Max", { exact: true })).toBeVisible();
   await page
     .getByRole("group", { name: "Sumber input", exact: true })
     .getByText("Unggah dokumen", { exact: true })
