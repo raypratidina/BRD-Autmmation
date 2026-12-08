@@ -808,6 +808,18 @@ export default function HomePage() {
                       </Badge>
                     </div>
                     <p className="text-text-secondary">Mode baca: teks saja</p>
+                    {prototype.documentMetrics?.parser && (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-text-secondary">
+                          Pembaca dokumen
+                        </span>
+                        <Badge variant="info">
+                          {prototype.documentMetrics.parser === "docling"
+                            ? `Docling ${prototype.documentMetrics.parserVersion || ""}`.trim()
+                            : "Parser teks bawaan"}
+                        </Badge>
+                      </div>
+                    )}
                     {prototype.designGuidance?.skill === "ui-ux-pro-max" && (
                       <div className="flex flex-col gap-1.5">
                         <div className="flex items-center justify-between gap-2">

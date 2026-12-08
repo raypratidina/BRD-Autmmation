@@ -45,6 +45,15 @@ test("JSON and streamed APIs send only extracted DOCX text to the provider", asy
         : JSON.parse(raw);
       assert.ok(result?.prototype);
       assert.equal(result.prototype.documentMetrics.readSource, "text_only");
+      assert.ok(
+        ["docling", "builtin"].includes(
+          result.prototype.documentMetrics.parser,
+        ),
+      );
+      if (process.env.BRD_PARSER === "docling") {
+        assert.equal(result.prototype.documentMetrics.parser, "docling");
+        assert.equal(result.prototype.documentMetrics.parserVersion, "2.156.0");
+      }
       assert.equal(result.prototype.designGuidance.skill, "ui-ux-pro-max");
       assert.ok(result.prototype.designGuidance.ruleIds.length > 0);
       assert.equal(

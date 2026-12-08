@@ -18,6 +18,9 @@ tsconfig.tsbuildinfo
 *.log
 npm-debug.log*
 .vercel
+.venv-docling/
+__pycache__/
+*.pyc
 
 # Browser verification artifacts
 /test-results/

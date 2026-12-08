@@ -2,7 +2,11 @@
 
 Alur: `parseBrdFile → stripImageContent → pencocokan panduan UI UX Pro Max → ekstraksi JSON → validasi schema → normalisasi → PrototypeCanvas`.
 
-Parser membaca lapisan teks PDF menggunakan `getTextContent()` dan teks DOCX menggunakan `extractRawText()`. Gambar tidak diekstrak, halaman tidak dirender, dan tidak ada OCR atau permintaan Vision. Markdown/TXT dibersihkan dari markup serta data gambar. Dokumen tanpa teks, termasuk PDF scan tanpa lapisan teks, ditolak sebelum inference.
+Parser memilih Docling bila runtime tersedia. PDF dibaca melalui backend PDFium `get_text_cells()` tanpa pipeline pengenalan visual. DOCX dibersihkan dari bagian media dan elemen visual sebelum `MsWordDocumentBackend.convert()` membaca struktur teks dan tabel. Gambar tidak dibuka atau didekompresi, halaman tidak dirender, dan tidak ada OCR atau permintaan Vision. Parser cadangan menggunakan PDF.js `getTextContent()` dan Mammoth `extractRawText()`. Markdown/TXT dibersihkan dari markup serta data gambar. Dokumen tanpa teks, termasuk PDF scan tanpa lapisan teks, ditolak sebelum inference.
+
+`BRD_PARSER=auto` memakai Docling lalu fallback hanya jika runtime tidak tersedia; hasil fallback diberi catatan dan nama parser yang benar. Mode `docling` mewajibkan runtime, sedangkan `builtin` memilih parser Node. `DOCLING_PYTHON` atau `.venv-docling` menentukan runtime aplikasi. `src/lib/docling-client.ts` memakai spawn tanpa shell, stdin biner, batas 60 detik (maksimal konfigurasi 120 detik), batas output 8 MB, serta environment tanpa API key provider. Worker disertakan dalam output tracing Next.js. Runtime Python tidak dibundel ke ZIP; pemasangan di komputer lain memakai `npm run setup:docling` dengan Python 3.12+.
+
+Skill `.agents/skills/docling` membungkus backend yang sama untuk Codex. Pengujian nyata menonaktifkan rendering PDF, decoding gambar, pembacaan anggota media DOCX, serta jaringan sambil memeriksa ekstraksi teks/tabel dan penolakan scan. `documentMetrics.parser` dan `parserVersion` mencatat pembaca yang dipakai, sementara `readSource` tetap `text_only`.
 
 ## Metadata dan layout
 

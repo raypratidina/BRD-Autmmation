@@ -73,7 +73,7 @@ const PIPELINE_STAGES = [
     badgeVariant: "success" as const,
     icon: FileText,
     detail:
-      "Parser mengambil teks dari PDF, DOCX, Markdown, dan TXT. Gambar diabaikan, tanpa rendering halaman atau OCR. PDF hasil scan tanpa teks ditolak. PDF maksimal 30 halaman dan file maksimal 20 MB.",
+      "Docling mengambil teks PDF serta struktur teks dan tabel DOCX. Gambar diabaikan, tanpa rendering halaman atau OCR. Parser teks bawaan digunakan jika runtime Docling belum tersedia. Markdown, TXT, dan prompt langsung tetap dibaca sebagai teks. PDF hasil scan tanpa teks ditolak. PDF maksimal 30 halaman dan file maksimal 20 MB.",
   },
   {
     stage: "2",

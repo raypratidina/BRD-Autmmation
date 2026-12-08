@@ -76,7 +76,7 @@ export async function POST(req: Request) {
         fileBuffer || Buffer.from(pastedText),
         fileBuffer ? fileName : "pasted.md",
       );
-      const { text, pageCount, warnings } = parsed;
+      const { text, pageCount, warnings, parser, parserVersion } = parsed;
       if (!text)
         return NextResponse.json({ error: "Isi BRD kosong." }, { status: 400 });
       const result = await generateDynamicPrototype(
@@ -87,6 +87,8 @@ export async function POST(req: Request) {
         undefined,
         warnings,
         provider,
+        parser,
+        parserVersion,
       );
       if (result.status === "token_limit") {
         return NextResponse.json(
@@ -155,10 +157,11 @@ export async function POST(req: Request) {
           status: "active",
         });
 
-        const { text, pageCount, warnings } = await parseBrdFile(
-          fileBuffer || Buffer.from(pastedText),
-          fileBuffer ? fileName : "pasted.md",
-        );
+        const { text, pageCount, warnings, parser, parserVersion } =
+          await parseBrdFile(
+            fileBuffer || Buffer.from(pastedText),
+            fileBuffer ? fileName : "pasted.md",
+          );
         if (!text) {
           sendLine({
             type: "error",
@@ -172,7 +175,7 @@ export async function POST(req: Request) {
           stage: "parse",
           percent: 20,
           label: "Document berhasil dibaca",
-          detail: `${text.length.toLocaleString("id-ID")} karakter • ${pageCount} halaman • mode teks saja dari "${fileName}".`,
+          detail: `${text.length.toLocaleString("id-ID")} karakter • ${pageCount} halaman • ${parser === "docling" ? "Docling" : "parser teks bawaan"} • mode teks saja dari "${fileName}".`,
           status: "done",
         });
 
@@ -184,6 +187,8 @@ export async function POST(req: Request) {
           emitProgress,
           warnings,
           provider,
+          parser,
+          parserVersion,
         );
 
         if (result.status === "token_limit") {

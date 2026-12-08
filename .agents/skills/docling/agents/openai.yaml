@@ -1,0 +1,4 @@
+interface:
+  display_name: "Docling Text Documents"
+  short_description: "Ekstraksi teks PDF dan DOCX dengan Docling"
+  default_prompt: "Gunakan $docling untuk mengekstrak teks dokumen lokal tanpa OCR atau analisis gambar."

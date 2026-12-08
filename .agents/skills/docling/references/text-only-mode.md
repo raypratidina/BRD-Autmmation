@@ -1,0 +1,13 @@
+# Runtime and API
+
+Upstream: https://github.com/docling-project/docling (MIT). Runtime dependencies are pinned in `scripts/requirements.txt`.
+
+The application uses `PyPdfiumDocumentBackend.get_text_cells()` through Docling's `InputDocument` for PDF text. It does not use `DocumentConverter` or `StandardPdfPipeline`, which can invoke visual layout models even with OCR disabled. Each PDF page is unloaded after extracting text. Text is exported using a `DoclingDocument`.
+
+DOCX is sanitized in memory before `MsWordDocumentBackend.convert()`: media/binary members are not read, visual XML nodes are removed, and references to discarded parts are removed. The XML parser disables entities, DTD loading, and network access. Archive member counts and uncompressed XML sizes are bounded. Backend local/remote fetching and chart rendering are disabled. Conversion fails if pictures remain.
+
+`convert_text.py --name file.pdf` reads binary document bytes from stdin and emits one JSON object. `--input path` reads a local file. `--check` verifies imports and returns runtime versions. A nonzero exit with `code=invalid_input` indicates unreadable/unsupported/no-text input; `code=unavailable` indicates a missing dependency. The Node bridge enforces a process timeout and output bounds and does not pass AI API keys to the worker.
+
+BRD-to-UI supports `BRD_PARSER=auto` (default: prefer Docling, fall back only if unavailable), `docling` (require Docling), and `builtin` (Node text parser). `DOCLING_PYTHON` selects an installed Python environment; otherwise the application checks its own `.venv-docling`. Plain Markdown/TXT and manual prompts keep using the Node text sanitizer.
+
+For a fresh project checkout, run `npm run setup:docling -- --python /path/to/python3.12`. This creates a project-local environment. `npm run check:docling` checks the Codex launcher; application status is recorded in each result's parser metadata. An explicit `DOCLING_PYTHON` overrides automatic discovery, so keep it consistent with the project runtime.

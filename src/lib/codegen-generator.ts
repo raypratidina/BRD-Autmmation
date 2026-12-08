@@ -272,6 +272,8 @@ export async function generateDynamicPrototype(
   onProgress?: ProgressCallback,
   warnings: string[] = [],
   provider: AiProvider = getActiveProvider(),
+  parser: "docling" | "builtin" = "builtin",
+  parserVersion?: string,
 ): Promise<CodegenResult> {
   text = stripImageContent(text);
   if (!text.trim()) throw new Error(NO_READABLE_TEXT);
@@ -318,6 +320,8 @@ export async function generateDynamicPrototype(
         chunksProcessed: prepared.chunks,
         readMode: prepared.chunks > 1 ? "chunked-synthesis" : "full-context",
         readSource: "text_only",
+        parser,
+        parserVersion,
         warnings,
         extractedContext: {
           businessGoal: result.document.summary,

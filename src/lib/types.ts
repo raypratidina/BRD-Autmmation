@@ -45,6 +45,8 @@ export interface DocumentReadMetrics {
     | "chunked-synthesis"
     | "local-fallback";
   readSource?: "text_only";
+  parser?: "docling" | "builtin";
+  parserVersion?: string;
   warnings?: string[];
   extractedContext?: {
     businessGoal: string;

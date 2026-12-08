@@ -29,8 +29,8 @@ Area pratinjau awal menampilkan empty state dengan ilustrasi dan tombol **Gunaka
 
 ## Pembacaan dokumen: teks saja
 
-- **PDF:** mengambil lapisan teks dengan PDF.js `getTextContent()`. Halaman tidak dirender menjadi gambar. Tidak ada OCR atau analisis gambar. PDF hasil scan tanpa lapisan teks ditolak dengan pesan yang jelas.
-- **DOCX:** memakai Mammoth `extractRawText()`. Gambar tertanam tidak dibuka atau diekstrak.
+- **PDF:** Docling mengambil lapisan teks melalui backend PDFium `get_text_cells()`. Parser cadangan memakai PDF.js `getTextContent()`. Halaman tidak dirender menjadi gambar. Tidak ada OCR atau analisis gambar. PDF hasil scan tanpa lapisan teks ditolak dengan pesan yang jelas.
+- **DOCX:** Docling membaca teks, judul, daftar, dan tabel setelah elemen visual/media dihapus dari paket DOCX dalam memori. Media tidak dibuka atau didekompresi. Parser cadangan memakai Mammoth `extractRawText()`.
 - **Markdown/TXT:** mengambil teks dan membuang markup gambar, gambar referensi, HTML gambar, SVG, serta data URI gambar sebelum mengirim konteks ke AI. Tautan dokumen biasa dipertahankan.
 - **PNG/JPG/JPEG/WebP:** unggahan tidak diterima.
 - Maksimal **20 MB per file** dan **30 halaman per PDF**. Dokumen kosong atau tanpa teks ditolak sebelum permintaan AI dibuat.
@@ -38,13 +38,34 @@ Area pratinjau awal menampilkan empty state dengan ilustrasi dan tombol **Gunaka
 
 Panel analisis menampilkan **Mode baca: teks saja**. Metrik menggunakan `documentMetrics.readSource = "text_only"`.
 
+## Docling di Codex dan BRD-to-UI
+
+[Docling](https://github.com/docling-project/docling) adalah pustaka pemrosesan dokumen Python. Proyek ini menyediakan **skill adapter lokal** `.agents/skills/docling/`, bukan skill penggunaan resmi dari upstream. Adapter yang sama dapat dipasang pada `~/.codex/skills/docling` untuk Codex.
+
+Integrasi memakai **Docling Slim 2.156.0**, Docling Core 2.110.0, dan backend PDF/DOCX dalam lingkungan Python terisolasi. Pipeline OCR, VLM, pengenalan layout visual, dan model unduhan tidak dijalankan. Pemrosesan hanya mengambil teks dan struktur teks. Gambar tertanam, file gambar mandiri, serta dokumen scan tanpa teks tidak diproses.
+
+Untuk komputer baru atau hasil unduh ZIP, siapkan Python **3.12+**, lalu:
+
+```sh
+npm run setup:docling -- --python /path/to/python3.12
+npm run check:docling
+```
+
+Setup membuat `.venv-docling` di proyek; lingkungan dan paket Python tidak disertakan dalam ZIP/GitHub. Jika runtime berada di tempat lain, isi `DOCLING_PYTHON=/path/to/environment/bin/python` pada `.env.local` (Windows: `Scripts/python.exe`) dan restart server. Key Groq/OpenRouter tidak perlu diubah.
+
+`BRD_PARSER=auto` memilih Docling bila tersedia. Jika runtime tidak tersedia, fallback ke parser teks bawaan diberi catatan dan nama parser yang sebenarnya. `BRD_PARSER=docling` mewajibkan Docling; `BRD_PARSER=builtin` memilih parser Node. Kesalahan dokumen/scan tanpa teks tidak disamarkan sebagai fallback. Markdown/TXT dan prompt manual tetap memakai sanitizer Node sehingga tidak memerlukan proses Python.
+
+Hasil menyertakan `documentMetrics.parser` (`docling` / `builtin`) dan `parserVersion`. Panel analisis menampilkan pembaca dokumen yang benar-benar digunakan. Bridge mengirim byte melalui stdin tanpa shell atau file temporer, membatasi waktu/output, dan tidak meneruskan API key AI ke Python. Worker disertakan dalam tracing build Next.js.
+
+Skill Codex dapat diperiksa dengan `python3 /path/to/docling/scripts/run.py --check` dan digunakan dengan `--input /path/to/file.pdf`. Launcher mencari runtime yang dikonfigurasi, `.venv-docling` pada proyek aktif, atau runtime bersama Codex. Konfigurasi dan kontrak ada pada referensi skill.
+
 ## UI UX Pro Max dalam aplikasi
 
 Skill [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) dibundel di `.agents/skills/ui-ux-pro-max/` bersama instruksi, referensi, skrip, data, lisensi MIT, dan manifest sumber `UPSTREAM.json`. Skill tersedia di proyek, bukan hanya pada instalasi Codex komputer pengembang.
 
 Engine aplikasi memakai indeks lokal **173 panduan UX dan antarmuka aplikasi** dari dataset tersebut. Saat membuat atau merevisi pratinjau, engine mencocokkan kebutuhan teks (termasuk istilah Indonesia), memilih maksimal sepuluh panduan untuk konteks terbatas, lalu menyertakannya pada **system prompt** ekstraksi JSON. Panduan mencakup label, formulir, navigasi, feedback, aksesibilitas, dan layout. Jika tidak ada kecocokan khusus, panduan dasar tetap digunakan dan ditandai sebagai fallback.
 
-Integrasi aktif untuk **Groq maupun OpenRouter**, baik **unggah dokumen maupun prompt langsung**. Pencocokan berjalan lokal tanpa permintaan AI tambahan, tanpa Vision/OCR, dan tanpa Python pada runtime aplikasi. JSON indeks telah dibundel ke kode server. Aplikasi tetap berjalan pada komputer lain setelah diunduh; tidak membaca direktori skill global Codex.
+Integrasi aktif untuk **Groq maupun OpenRouter**, baik **unggah dokumen maupun prompt langsung**. Pencocokan panduan UI UX Pro Max berjalan lokal tanpa permintaan AI tambahan, tanpa Vision/OCR, dan tidak memerlukan Python; runtime Python hanya dipakai untuk Docling. JSON indeks telah dibundel ke kode server. Pencocokan panduan tetap berjalan pada komputer lain setelah aplikasi diunduh dan tidak membaca direktori skill global Codex.
 
 Kebutuhan BRD, target perangkat, JSON Schema, dan token KIN tetap menjadi acuan. Katalog skill lengkap tersedia untuk pekerjaan desain, sementara engine saat ini menggunakan panduan UX/interaksi yang sesuai dengan schema canvas; katalog palette/font tidak mengganti tema KIN. Integrasi mengirim panduan, bukan menjamin kepatuhan visual setiap hasil model.
 
@@ -54,7 +75,8 @@ Untuk pemeliharaan setelah memperbarui dataset vendored, jalankan `npm run sync:
 
 ## Struktur engine
 
-- `src/lib/brd-parser.ts`: ekstraksi teks PDF/DOCX/Markdown/TXT.
+- `src/lib/brd-parser.ts`: pemilihan Docling/parser bawaan dan ekstraksi teks PDF/DOCX/Markdown/TXT.
+- `src/lib/docling-client.ts`: bridge proses Docling dengan batas waktu/output dan metadata parser.
 - `src/lib/engine/text-only.ts`: pembuangan konten gambar dan pesan untuk dokumen tanpa teks.
 - `src/lib/engine/brd-schema.json` dan `prompt.ts`: kontrak metadata perangkat, layout, layar, komponen, field, aksi dan contoh data berdasarkan kebutuhan tertulis.
 - `src/lib/codegen-generator.ts`: pengiriman teks, validasi JSON Schema, failover model, revisi, dan ekspor TSX.
@@ -93,4 +115,4 @@ npm run test:e2e
 
 Pengujian fungsi/integrasi mencakup ekstraksi teks, gambar yang diabaikan, penolakan scan tanpa teks, payload AI hanya teks, JSON/NDJSON, schema, mock data, canvas dan provider. E2E menguji urutan field halaman awal, daftar model berdasarkan provider, pilihan sumber, pengiriman sumber aktif, validasi input kosong/model nonaktif, upload serta interaksi browser dengan respons AI tiruan, tanpa biaya inference. Ketepatan interpretasi AI terhadap BRD pengguna tetap perlu diuji dengan key dan dokumen pengguna.
 
-Hasil pemeriksaan 8 Desember 2026: 28 pengujian fungsi/integrasi, 16 pengujian browser, TypeScript, dan build produksi lulus.
+Hasil pemeriksaan 8 Desember 2026: 32 pengujian fungsi/integrasi, 16 pengujian browser, TypeScript, dan build produksi lulus.

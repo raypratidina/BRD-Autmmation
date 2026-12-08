@@ -23,6 +23,18 @@ async function generate(page: Page, document: BrdDocument) {
             document,
             project_metadata: document.project_metadata,
             layout_pattern: document.layout_pattern,
+            documentMetrics: {
+              totalChars: 120,
+              totalWords: 20,
+              pageCount: 1,
+              charsReadByModel: 120,
+              coveragePercent: 100,
+              chunksProcessed: 1,
+              readMode: "full-context",
+              readSource: "text_only",
+              parser: "docling",
+              parserVersion: "2.156.0",
+            },
             designGuidance: buildUiUxGuidance(document.summary).info,
           },
           guardrail: { passed: true, checkedImports: 2, violations: [] },
@@ -57,6 +69,9 @@ test("mobile autoselect, unknown component fallback, search, details, navigation
     page.getByText("Mode baca: teks saja", { exact: true }),
   ).toBeVisible();
   await expect(page.getByText("UI UX Pro Max", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Docling 2.156.0", { exact: true }),
+  ).toBeVisible();
   await page
     .getByRole("group", { name: "Sumber input", exact: true })
     .getByText("Unggah dokumen", { exact: true })
