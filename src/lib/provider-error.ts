@@ -7,6 +7,7 @@ export class ProviderError extends Error {
   events: TokenLimitEvent[];
   retryAfterSeconds?: number;
   retryable = false;
+  requestTooLarge = false;
   constructor(
     public status: number,
     message: string,
@@ -94,6 +95,7 @@ export async function providerError(
     provider,
   );
   error.retryAfterSeconds = retry;
+  error.requestTooLarge = oversized;
   error.retryable =
     response.status === 429 &&
     !oversized &&

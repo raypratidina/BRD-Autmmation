@@ -69,6 +69,8 @@ test("JSON and streamed APIs send only extracted DOCX text to the provider", asy
         : JSON.parse(raw);
       assert.ok(result?.prototype);
       assert.equal(result.prototype.documentValidation.status, "passed");
+      assert.equal(result.prototype.tokenUsage.requests, stream ? 0 : 2);
+      assert.equal(result.prototype.tokenUsage.cacheHits, stream ? 2 : 0);
       assert.equal(result.prototype.documentMetrics.readSource, "text_only");
       assert.ok(
         ["docling", "builtin"].includes(
@@ -88,7 +90,7 @@ test("JSON and streamed APIs send only extracted DOCX text to the provider", asy
       assert.ok(result.guardrail.passed);
       assert.doesNotMatch(raw, /data:image/);
     }
-    assert.equal(calls.length, 4);
+    assert.equal(calls.length, 2);
     assert.ok(
       calls
         .filter(

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTokenUsage } from "@/lib/token-usage";
 import { parseBrdFile, BrdInputError, MAX_FILE_BYTES } from "@/lib/brd-parser";
 import { generateDynamicPrototype } from "@/lib/codegen-generator";
 import { validateGeneratedCode } from "@/lib/guardrails";
@@ -91,6 +92,7 @@ export async function POST(req: Request) {
         parser,
         parserVersion,
         Boolean(fileBuffer),
+        true,
       );
       if (result.status === "token_limit") {
         return NextResponse.json(
@@ -113,6 +115,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           error: message,
+          tokenUsage: getTokenUsage(err),
           documentValidation:
             err instanceof DocumentCoverageError ? err.report : undefined,
         },
@@ -206,6 +209,7 @@ export async function POST(req: Request) {
           parser,
           parserVersion,
           Boolean(fileBuffer),
+          true,
         );
 
         if (result.status === "token_limit") {
@@ -263,6 +267,7 @@ export async function POST(req: Request) {
           documentValidation:
             err instanceof DocumentCoverageError ? err.report : undefined,
           error: message,
+          tokenUsage: getTokenUsage(err),
         });
       } finally {
         closeSafe();

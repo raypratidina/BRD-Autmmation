@@ -367,6 +367,26 @@ test("rate limits identify the failed validation stage without claiming all mode
           tokenLimit: {
             hit: true,
             retryAfterSeconds: 55,
+            tokenUsage: {
+              requests: 1,
+              inputTokens: 3198,
+              outputTokens: 1536,
+              totalTokens: 4734,
+              reasoningTokens: 1000,
+              cacheHits: 0,
+              unreportedRequests: 0,
+              stages: [
+                {
+                  stage: "generate",
+                  requests: 1,
+                  inputTokens: 3198,
+                  outputTokens: 1536,
+                  reasoningTokens: 1000,
+                  cacheHits: 0,
+                  unreportedRequests: 0,
+                },
+              ],
+            },
             events: [
               {
                 provider: "groq",
@@ -381,13 +401,11 @@ test("rate limits identify the failed validation stage without claiming all mode
     }),
   );
   await page.goto("/");
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles({
-      name: "synthetic.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("Aplikasi Android"),
-    });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "synthetic.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Aplikasi Android"),
+  });
   await page
     .getByRole("button", { name: "Buat pratinjau", exact: true })
     .click();
@@ -397,6 +415,10 @@ test("rate limits identify the failed validation stage without claiming all mode
     }),
   ).toBeVisible();
   await expect(page.getByText(/Tahap: Validasi kebutuhan/)).toBeVisible();
+  await page
+    .getByText("Token dilaporkan: 4.734 · 1 permintaan", { exact: true })
+    .click();
+  await expect(page.getByText(/Input 3.198 · Output 1.536/)).toBeVisible();
   await expect(page.getByText(/Coba lagi setelah 55 detik/)).toBeVisible();
   await expect(page.getByText(/Sistem sudah mencoba semua model/)).toHaveCount(
     0,

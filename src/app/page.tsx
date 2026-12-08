@@ -21,6 +21,7 @@ import {
 import { Alert, Badge, Button, Card, Input, Modal } from "@/components/ds";
 import { DocumentValidationReport } from "@/components/DocumentValidationReport";
 import type { DocumentCoverage } from "@/lib/engine/document-coverage";
+import { TokenUsageReport } from "@/components/TokenUsageReport";
 import { SettingsMenu } from "@/components/SettingsMenu";
 import { PreviewEmptyState } from "@/components/PreviewEmptyState";
 import { ResponsiveInputPanel } from "@/components/ResponsiveInputPanel";
@@ -42,6 +43,7 @@ import type {
   GenerationProgressEvent,
   GuardrailReport,
   TokenLimitInfo,
+  TokenUsageInfo,
 } from "@/lib/types";
 
 const SAMPLE_BRD = `# Flow Registrasi & Verifikasi OTP Nasabah
@@ -65,6 +67,7 @@ export default function HomePage() {
     AVAILABLE_MODELS[0].id,
   );
   const [loading, setLoading] = useState(false);
+  const [failedUsage, setFailedUsage] = useState<TokenUsageInfo | null>(null);
   const [failedValidation, setFailedValidation] =
     useState<DocumentCoverage | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -310,6 +313,7 @@ export default function HomePage() {
           error: string;
           tokenLimit?: TokenLimitInfo;
           documentValidation?: DocumentCoverage;
+          tokenUsage?: TokenUsageInfo;
         }
       | null = null;
 
@@ -357,6 +361,7 @@ export default function HomePage() {
     setLoading(true);
     setError(null);
     setFailedValidation(null);
+    setFailedUsage(null);
     setPrototype(null);
     setGuardrail(null);
     setTokenLimitFailure(null);
@@ -412,6 +417,9 @@ export default function HomePage() {
       }
 
       if (payload.type === "error") {
+        setFailedUsage(
+          payload.tokenUsage || payload.tokenLimit?.tokenUsage || null,
+        );
         setFailedValidation(payload.documentValidation || null);
         if (payload.tokenLimit) {
           setPrototype(null);
@@ -426,6 +434,7 @@ export default function HomePage() {
       }
 
       setDisplayPercent(100);
+      setFailedUsage(null);
       setPrototype(payload.prototype);
       setViewport("auto");
       setGuardrail(payload.guardrail);
@@ -478,6 +487,9 @@ export default function HomePage() {
       }
 
       if (payload.type === "error") {
+        setFailedUsage(
+          payload.tokenUsage || payload.tokenLimit?.tokenUsage || null,
+        );
         if (payload.tokenLimit) {
           setTokenLimitFailure({
             message:
@@ -490,6 +502,7 @@ export default function HomePage() {
       }
 
       setDisplayPercent(100);
+      setFailedUsage(null);
       setPrototype(payload.prototype);
       setViewport("auto");
       setGuardrail(payload.guardrail);
@@ -799,6 +812,11 @@ export default function HomePage() {
                 </div>
               </ResponsiveInputPanel>
 
+              {failedUsage && (
+                <Card title="Pemakaian token percobaan ini">
+                  <TokenUsageReport usage={failedUsage} />
+                </Card>
+              )}
               {failedValidation && (
                 <Card
                   title="Hasil validasi dokumen"
@@ -824,6 +842,9 @@ export default function HomePage() {
                       </Badge>
                     </div>
                     <p className="text-text-secondary">Mode baca: teks saja</p>
+                    {prototype.tokenUsage && (
+                      <TokenUsageReport usage={prototype.tokenUsage} />
+                    )}
                     {prototype.documentValidation && (
                       <DocumentValidationReport
                         report={prototype.documentValidation}

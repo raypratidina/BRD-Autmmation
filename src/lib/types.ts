@@ -67,6 +67,21 @@ export interface TokenLimitInfo {
   hit: boolean;
   events: TokenLimitEvent[];
   retryAfterSeconds?: number;
+  tokenUsage?: TokenUsageInfo;
+}
+
+export interface TokenUsageStage {
+  stage: "prepare" | "generate" | "validate" | "repair" | "revise";
+  requests: number;
+  inputTokens: number;
+  outputTokens: number;
+  reasoningTokens: number;
+  cacheHits: number;
+  unreportedRequests: number;
+}
+export interface TokenUsageInfo extends Omit<TokenUsageStage, "stage"> {
+  totalTokens: number;
+  stages: TokenUsageStage[];
 }
 
 export interface DesignGuidanceInfo {
@@ -78,6 +93,7 @@ export interface DesignGuidanceInfo {
 }
 
 export interface GeneratedPrototype {
+  tokenUsage?: TokenUsageInfo;
   documentValidation?: import("./engine/document-coverage").DocumentCoverage;
   document?: BrdDocument;
   project_metadata?: ProjectMetadata;

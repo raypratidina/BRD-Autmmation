@@ -75,7 +75,7 @@ Validasi menambah panggilan ke provider/model yang dipakai untuk ekstraksi: satu
 
 Skill [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) dibundel di `.agents/skills/ui-ux-pro-max/` bersama instruksi, referensi, skrip, data, lisensi MIT, dan manifest sumber `UPSTREAM.json`. Skill tersedia di proyek, bukan hanya pada instalasi Codex komputer pengembang.
 
-Engine aplikasi memakai indeks lokal **173 panduan UX dan antarmuka aplikasi** dari dataset tersebut. Saat membuat atau merevisi pratinjau, engine mencocokkan kebutuhan teks (termasuk istilah Indonesia), memilih maksimal sepuluh panduan untuk konteks terbatas, lalu menyertakannya pada **system prompt** ekstraksi JSON. Panduan mencakup label, formulir, navigasi, feedback, aksesibilitas, dan layout. Jika tidak ada kecocokan khusus, panduan dasar tetap digunakan dan ditandai sebagai fallback.
+Engine aplikasi memakai indeks lokal **173 panduan UX dan antarmuka aplikasi** dari dataset tersebut. Saat membuat atau merevisi pratinjau, engine mencocokkan kebutuhan teks (termasuk istilah Indonesia), memilih maksimal empat panduan ringkas pada Groq atau sepuluh panduan pada OpenRouter untuk konteks terbatas, lalu menyertakannya pada **system prompt** ekstraksi JSON. Panduan mencakup label, formulir, navigasi, feedback, aksesibilitas, dan layout. Jika tidak ada kecocokan khusus, panduan dasar tetap digunakan dan ditandai sebagai fallback.
 
 Integrasi aktif untuk **Groq maupun OpenRouter**, baik **unggah dokumen maupun prompt langsung**. Pencocokan panduan UI UX Pro Max berjalan lokal tanpa permintaan AI tambahan, tanpa Vision/OCR, dan tidak memerlukan Python; runtime Python hanya dipakai untuk Docling. JSON indeks telah dibundel ke kode server. Pencocokan panduan tetap berjalan pada komputer lain setelah aplikasi diunduh dan tidak membaca direktori skill global Codex.
 
@@ -127,7 +127,7 @@ npm run test:e2e
 
 Pengujian fungsi/integrasi mencakup ekstraksi teks, gambar yang diabaikan, penolakan scan tanpa teks, payload AI hanya teks, JSON/NDJSON, schema, mock data, canvas dan provider. E2E menguji urutan field halaman awal, daftar model berdasarkan provider, pilihan sumber, pengiriman sumber aktif, validasi input kosong/model nonaktif, upload serta interaksi browser dengan respons AI tiruan, tanpa biaya inference. Ketepatan interpretasi AI terhadap BRD pengguna tetap perlu diuji dengan key dan dokumen pengguna.
 
-Hasil pemeriksaan 8 Desember 2026: 45 pengujian fungsi/integrasi, 18 pengujian browser, TypeScript, dan build produksi lulus.
+Hasil pemeriksaan 8 Desember 2026: 51 pengujian fungsi/integrasi, 18 pengujian browser, TypeScript, dan build produksi lulus.
 
 
 ## Jika generate dibatasi Groq (429)
@@ -136,6 +136,17 @@ Gratis berarti tersedia dalam kuota paket gratis akun, bukan tanpa batas token/p
 
 Aplikasi mencatat tahap serta model yang benar-benar dibatasi, angka Limit/Used/Requested bila tersedia, dan waktu tunggu dari `retry-after` atau pesan provider. Batas per menit, kuota harian, serta permintaan yang terlalu besar dibedakan. Pesan provider tidak diteruskan mentah agar identitas organisasi dan isi privat tidak muncul pada UI. Tidak ada klaim semua model telah dicoba hanya karena satu tahap gagal.
 
-Groq memakai batas output maksimal 4.096 token (persiapan teks 1.536), JSON ringkas, tanpa mengulang schema pada pesan sistem untuk model structured output. Dokumen panjang dipersiapkan per 10.000 karakter, dan audit membaca seluruh teks asli per 6.000 karakter. Ini mengurangi beban; batas kuota akun dan kebutuhan output besar tetap dapat menghentikan permintaan. Teks sumber tidak dipotong diam-diam.
+Groq memakai batas output maksimal 4.096 token, JSON ringkas, tanpa mengulang schema pada pesan sistem untuk model structured output. Persiapan teks berjalan lokal tanpa ringkasan AI, hanya merapikan baris/spasi kosong; seluruh kebutuhan tetap dikirim. Audit membaca seluruh teks asli per 6.000 karakter. Batas kuota akun dan kebutuhan output besar tetap dapat menghentikan permintaan; dokumen besar mungkin perlu dipisahkan. Teks sumber tidak dipotong diam-diam.
 
 Untuk 429 sementara dengan waktu tunggu maksimal 60 detik, aplikasi menunggu sesuai provider lalu mencoba ulang satu kali. Jika masih gagal, model aktif lain pada provider yang sama dicoba sesuai kebijakan fallback gratis. Persiapan dan audit juga mendukung fallback tersebut. Error key/saldo menghentikan percobaan langsung. Kuota harian dan permintaan terlalu besar tidak dicoba ulang pada model yang sama. Ketika kuota belum pulih, tunggu sesuai pesan; untuk permintaan terlalu besar, pisahkan dokumen. Provider lain dapat dipilih manual.
+
+
+## Penghematan token dan laporan pemakaian
+
+- Persiapan lokal menghapus tahap ringkasan AI yang sebelumnya bisa diulang pada tiga model ketika output berhenti di batas 1.536 token. HTTP 200 dengan `finish_reason=length` kini menghentikan pengulangan; respons terpotong tidak dianggap hasil valid.
+- Groq GPT-OSS memakai `reasoning_effort=low`; Qwen 3.8 memakai `none` sesuai dukungan provider. Menyembunyikan reasoning saja tidak dianggap penghematan komputasi. Groq menerima maksimal empat panduan UX ringkas (1.600 karakter), dengan ID panduan yang benar-benar dikirim.
+- Audit tidak membuat bagian akhir hanya berisi overlap jika sumber sudah tercakup. Audit ulang mengembalikan id/status/target saja; server tetap memeriksa seluruh inventaris dan mempertahankan kutipan asli. Validasi kebutuhan tetap wajib untuk upload.
+- API mengaktifkan cache sementara untuk rancangan tervalidasi schema dan pemeriksaan kebutuhan yang lolos. Identitas cache bergantung pada fingerprint API key, provider/model aktif, konfigurasi, teks, dan draft. Cache hanya berada di RAM server dan dapat dipakai ulang selama lima menit, dengan batas 16 entri/8 MB; tidak disimpan ke berkas atau dibagikan ke akun lain. Permintaan bersamaan yang identik digabung. Perubahan sumber, model, akun, atau draft memicu pemeriksaan baru. Pemeriksaan kebutuhan yang gagal tidak disimpan sebagai kelulusan.
+- Hasil dan error membawa `tokenUsage`: input/output/reasoning yang dilaporkan provider, jumlah permintaan, cache hits, serta rincian per tahap. Reasoning sudah merupakan bagian output dan tidak ditambahkan lagi ke total. Respons tanpa metadata usage ditandai belum lengkap, bukan diasumsikan gratis/0 token. Laporan muncul di halaman hasil atau percobaan gagal.
+
+Unggahan singkat yang lolos biasanya memakai satu panggilan rancangan dan satu audit. Dokumen panjang, retry kuota, fallback, dan perbaikan dapat menambah panggilan. Pengujian cache pada dokumen identik membuktikan pengulangan tidak mengirim panggilan baru untuk tahap yang sama dan masih valid. Tidak ada persentase penghematan tetap yang dijanjikan untuk semua BRD.

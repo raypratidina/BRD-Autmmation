@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getTokenUsage } from "@/lib/token-usage";
 import { iterateDynamicPrototype } from "@/lib/codegen-generator";
 import { validateGeneratedCode } from "@/lib/guardrails";
 import { isAiProvider } from "@/lib/models";
@@ -57,6 +58,7 @@ export async function POST(req: Request) {
         model,
         undefined,
         provider,
+        true,
       );
       if (result.status === "token_limit") {
         return NextResponse.json(
@@ -72,7 +74,10 @@ export async function POST(req: Request) {
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Gagal menerapkan revisi.";
-      return NextResponse.json({ error: message }, { status: 500 });
+      return NextResponse.json(
+        { error: message, tokenUsage: getTokenUsage(err) },
+        { status: 500 },
+      );
     }
   }
 
@@ -123,6 +128,7 @@ export async function POST(req: Request) {
           model,
           emitProgress,
           provider,
+          true,
         );
 
         if (result.status === "token_limit") {
@@ -168,7 +174,12 @@ export async function POST(req: Request) {
           detail: message,
           status: "error",
         });
-        sendLine({ type: "error", statusCode: 500, error: message });
+        sendLine({
+          type: "error",
+          statusCode: 500,
+          error: message,
+          tokenUsage: getTokenUsage(err),
+        });
       } finally {
         closeSafe();
       }

@@ -71,7 +71,10 @@ const catalog = data.rules
     ),
   }));
 
-export function buildUiUxGuidance(source: string): {
+export function buildUiUxGuidance(
+  source: string,
+  options: { compact?: boolean } = {},
+): {
   context: string;
   info: DesignGuidanceInfo;
 } {
@@ -106,23 +109,25 @@ export function buildUiUxGuidance(source: string): {
   ]
     .map((id) => eligible.find(({ rule }) => rule.id === id)?.rule)
     .filter((rule): rule is (typeof data.rules)[number] => Boolean(rule))
-    .slice(0, MAX_GUIDANCE_RULES);
+    .slice(0, options.compact ? 4 : MAX_GUIDANCE_RULES);
 
-  const header = `UI UX Pro Max — panduan desain aktif (snapshot ${data.snapshotDate}).
+  const header = options.compact
+    ? `UI UX Pro Max — panduan desain aktif. Prioritaskan kebutuhan BRD, schema, perangkat, dan token KIN. Renderer menangani styling; jangan tambah fitur untuk memenuhi panduan. Rekomendasi lokal:\n`
+    : `UI UX Pro Max — panduan desain aktif (snapshot ${data.snapshotDate}).
 Panduan ini adalah rekomendasi UX, bukan kebutuhan bisnis atau data BRD. Kebutuhan eksplisit pengguna, kontrak JSON, perangkat/navigasi tertulis, dan Design System KIN tetap menjadi acuan. Jangan menambah layar, fitur, field schema, atau data bisnis hanya untuk memenuhi panduan.
 Gunakan rekomendasi yang relevan untuk hierarki konten, label Bahasa Indonesia, formulir, navigasi, feedback, dan empty state. Terjemahkan prinsip native ke canvas React; jangan menghasilkan API native atau mengganti token KIN dengan palette/font lain. Jangan mengubah target perangkat untuk mengikuti panduan. Renderer menangani ukuran, warna, ikon, safe area dan interaksi; jangan menambah properti styling di luar schema.
 Pencarian lokal: ${ranked.length ? "panduan relevan ditemukan" : "tidak ada kecocokan spesifik; gunakan panduan dasar"}.
 Rekomendasi dari dataset UI UX Pro Max:\n`;
   const rows = rules.map((rule) => ({
     id: rule.id,
-    issue: rule.title,
+    ...(options.compact ? {} : { issue: rule.title, avoid: rule.avoid }),
     recommend: rule.recommendation,
-    avoid: rule.avoid,
   }));
   // Keep instructions intact: drop lower-ranked rows rather than truncate text.
   while (
     rows.length &&
-    header.length + JSON.stringify(rows).length > MAX_GUIDANCE_CONTEXT_CHARS
+    header.length + JSON.stringify(rows).length >
+      (options.compact ? 1600 : MAX_GUIDANCE_CONTEXT_CHARS)
   )
     rows.pop();
   return {

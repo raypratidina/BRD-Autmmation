@@ -221,7 +221,7 @@ test("JSON and NDJSON preserve oversized-request status 413", async () => {
             .find((e) => e.type === "error")
         : JSON.parse(raw);
       assert.equal(stream ? data.statusCode : res.status, 413);
-      assert.equal(data.tokenLimit.events.length, 3);
+      assert.equal(data.tokenLimit.events.length, 1);
       assert.ok(data.tokenLimit.events.every((e: any) => e.statusCode === 413));
       assert.match(data.error, /Bagi dokumen/);
       assert.equal(data.prototype, undefined);
