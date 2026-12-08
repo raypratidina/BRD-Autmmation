@@ -19,6 +19,8 @@ import {
   Upload,
 } from "lucide-react";
 import { Alert, Badge, Button, Card, Input, Modal } from "@/components/ds";
+import { DocumentValidationReport } from "@/components/DocumentValidationReport";
+import type { DocumentCoverage } from "@/lib/engine/document-coverage";
 import { SettingsMenu } from "@/components/SettingsMenu";
 import { PreviewEmptyState } from "@/components/PreviewEmptyState";
 import { ResponsiveInputPanel } from "@/components/ResponsiveInputPanel";
@@ -63,6 +65,8 @@ export default function HomePage() {
     AVAILABLE_MODELS[0].id,
   );
   const [loading, setLoading] = useState(false);
+  const [failedValidation, setFailedValidation] =
+    useState<DocumentCoverage | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const [prototype, setPrototype] = useState<GeneratedPrototype | null>(null);
@@ -305,6 +309,7 @@ export default function HomePage() {
           statusCode?: number;
           error: string;
           tokenLimit?: TokenLimitInfo;
+          documentValidation?: DocumentCoverage;
         }
       | null = null;
 
@@ -351,6 +356,9 @@ export default function HomePage() {
     const activeFile = inputSource === "upload" ? selectedFile : null;
     setLoading(true);
     setError(null);
+    setFailedValidation(null);
+    setPrototype(null);
+    setGuardrail(null);
     setTokenLimitFailure(null);
     setProgressMode("generate");
     setElapsedSeconds(0);
@@ -404,6 +412,7 @@ export default function HomePage() {
       }
 
       if (payload.type === "error") {
+        setFailedValidation(payload.documentValidation || null);
         if (payload.tokenLimit) {
           setPrototype(null);
           setGuardrail(null);
@@ -791,6 +800,14 @@ export default function HomePage() {
                 </div>
               </ResponsiveInputPanel>
 
+              {failedValidation && (
+                <Card
+                  title="Hasil validasi dokumen"
+                  subtitle="Pratinjau ditahan sampai kebutuhan yang teridentifikasi terpenuhi."
+                >
+                  <DocumentValidationReport report={failedValidation} />
+                </Card>
+              )}
               {prototype && guardrail && (
                 <Card title="Hasil analisis" subtitle={prototype.summary}>
                   <div className="flex flex-col gap-3 text-xs">
@@ -808,6 +825,11 @@ export default function HomePage() {
                       </Badge>
                     </div>
                     <p className="text-text-secondary">Mode baca: teks saja</p>
+                    {prototype.documentValidation && (
+                      <DocumentValidationReport
+                        report={prototype.documentValidation}
+                      />
+                    )}
                     {prototype.documentMetrics?.parser && (
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-text-secondary">

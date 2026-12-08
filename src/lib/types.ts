@@ -76,6 +76,7 @@ export interface DesignGuidanceInfo {
 }
 
 export interface GeneratedPrototype {
+  documentValidation?: import("./engine/document-coverage").DocumentCoverage;
   document?: BrdDocument;
   project_metadata?: ProjectMetadata;
   layout_pattern?: LayoutPattern;

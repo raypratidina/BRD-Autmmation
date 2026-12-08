@@ -1,6 +1,6 @@
 # Kontrak BRD-to-UI: teks saja
 
-Alur: `parseBrdFile → stripImageContent → pencocokan panduan UI UX Pro Max → ekstraksi JSON → validasi schema → normalisasi → PrototypeCanvas`.
+Alur: `parseBrdFile → stripImageContent → pencocokan panduan UI UX Pro Max → ekstraksi JSON → validasi schema → normalisasi → audit kebutuhan upload → perbaikan/audit ulang → PrototypeCanvas`.
 
 Parser memilih Docling bila runtime tersedia. PDF dibaca melalui backend PDFium `get_text_cells()` tanpa pipeline pengenalan visual. DOCX dibersihkan dari bagian media dan elemen visual sebelum `MsWordDocumentBackend.convert()` membaca struktur teks dan tabel. Gambar tidak dibuka atau didekompresi, halaman tidak dirender, dan tidak ada OCR atau permintaan Vision. Parser cadangan menggunakan PDF.js `getTextContent()` dan Mammoth `extractRawText()`. Markdown/TXT dibersihkan dari markup serta data gambar. Dokumen tanpa teks, termasuk PDF scan tanpa lapisan teks, ditolak sebelum inference.
 
@@ -67,3 +67,12 @@ Hasil memuat `prototype.document`, metadata toolbar, ekspor `tsxCode`, serta met
 `POST /api/iterate` menerima prototype, instruksi teks, provider dan model. JSON prototype sebelumnya menjadi konteks revisi. Gambar pada instruksi juga dibuang.
 
 Pengujian memeriksa parser dan payload dengan fixture dokumen bergambar serta respons AI tiruan. Ini memverifikasi kebijakan teks saja, bukan ketepatan interpretasi model terhadap BRD asli.
+
+
+## Gate kelengkapan upload
+
+`src/lib/engine/document-coverage.ts` menyediakan JSON Schema audit dan pemeriksaan bukti. `generateDynamicPrototype(..., validateUpload=true)` mengaudit seluruh teks asli tersanitasi per bagian, termasuk bagian akhir dokumen panjang. AI mengidentifikasi kebutuhan atomik pada sembilan aspek; server memeriksa kutipan sumber persis, ID target yang ada, dan inventaris tetap pada audit kedua. Penilaian semantik tetap dilakukan model, bukan Docling.
+
+Satu perbaikan draft diizinkan jika ada kebutuhan kurang. Setelah itu seluruh inventaris diaudit ulang dengan kutipan dan ID kebutuhan tetap. Hasil `passed` disimpan pada `prototype.documentValidation`. Hasil belum lengkap melempar `DocumentCoverageError`; API JSON mengembalikan HTTP 422 dan `documentValidation`, sedangkan NDJSON mengirim event `error` dengan `statusCode: 422`, tanpa event `done` atau prototype. Laporan malformed juga menahan output, dan error provider tetap dibedakan.
+
+Upload seluruh format memakai gate ini. Prompt manual dan revisi tidak mengklaim kelulusan terhadap dokumen asli. Frontend menghapus canvas lama ketika generasi baru dimulai dan menampilkan bukti kebutuhan kurang maupun lolos melalui `DocumentValidationReport`. Metrik pembacaan teks bukan skor kelengkapan. Keterbatasan AI, schema, serta teks yang tidak terbaca tetap perlu ditinjau pengguna; tidak ada jaminan otomatis 100% kebutuhan tertangkap.

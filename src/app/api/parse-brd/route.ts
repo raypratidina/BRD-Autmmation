@@ -3,6 +3,7 @@ import { parseBrdFile, BrdInputError, MAX_FILE_BYTES } from "@/lib/brd-parser";
 import { generateDynamicPrototype } from "@/lib/codegen-generator";
 import { validateGeneratedCode } from "@/lib/guardrails";
 import { isAiProvider, type AiProvider } from "@/lib/models";
+import { DocumentCoverageError } from "@/lib/engine/document-coverage";
 import type { GenerationProgressEvent } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -89,6 +90,7 @@ export async function POST(req: Request) {
         provider,
         parser,
         parserVersion,
+        Boolean(fileBuffer),
       );
       if (result.status === "token_limit") {
         return NextResponse.json(
@@ -106,8 +108,19 @@ export async function POST(req: Request) {
       const message =
         err instanceof Error ? err.message : "Gagal memproses Document.";
       return NextResponse.json(
-        { error: message },
-        { status: err instanceof BrdInputError ? 400 : 500 },
+        {
+          error: message,
+          documentValidation:
+            err instanceof DocumentCoverageError ? err.report : undefined,
+        },
+        {
+          status:
+            err instanceof DocumentCoverageError
+              ? 422
+              : err instanceof BrdInputError
+                ? 400
+                : 500,
+        },
       );
     }
   }
@@ -189,6 +202,7 @@ export async function POST(req: Request) {
           provider,
           parser,
           parserVersion,
+          Boolean(fileBuffer),
         );
 
         if (result.status === "token_limit") {
@@ -236,7 +250,14 @@ export async function POST(req: Request) {
         });
         sendLine({
           type: "error",
-          statusCode: err instanceof BrdInputError ? 400 : 500,
+          statusCode:
+            err instanceof DocumentCoverageError
+              ? 422
+              : err instanceof BrdInputError
+                ? 400
+                : 500,
+          documentValidation:
+            err instanceof DocumentCoverageError ? err.report : undefined,
           error: message,
         });
       } finally {

@@ -11,3 +11,6 @@ DOCX is sanitized in memory before `MsWordDocumentBackend.convert()`: media/bina
 BRD-to-UI supports `BRD_PARSER=auto` (default: prefer Docling, fall back only if unavailable), `docling` (require Docling), and `builtin` (Node text parser). `DOCLING_PYTHON` selects an installed Python environment; otherwise the application checks its own `.venv-docling`. Plain Markdown/TXT and manual prompts keep using the Node text sanitizer.
 
 For a fresh project checkout, run `npm run setup:docling -- --python /path/to/python3.12`. This creates a project-local environment. `npm run check:docling` checks the Codex launcher; application status is recorded in each result's parser metadata. An explicit `DOCLING_PYTHON` overrides automatic discovery, so keep it consistent with the project runtime.
+
+
+BRD-to-UI upload coverage is implemented separately in `src/lib/engine/document-coverage.ts` and the generator. Every uploaded document draft is compared with original extracted/sanitized text before output, with one bounded repair and a frozen-inventory re-audit. The AI-selected requirements must carry exact source quotes and valid draft target IDs. Incomplete or invalid audits block output; provider failures never imply success. This is semantic AI assistance, not a Docling guarantee of completeness. Manual prompts and revisions do not carry an upload audit claim.

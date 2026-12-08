@@ -11,6 +11,12 @@ import { BRD_JSON_SCHEMA, EXTRACTOR_SYSTEM_PROMPT } from "./engine/prompt";
 import { normalizeDocument } from "./engine/normalize";
 import { buildUiUxGuidance } from "./engine/ui-ux-pro-max";
 import { validateBrdDocument } from "./engine/validate";
+import {
+  auditDocument,
+  COVERAGE_PROMPT,
+  COVERAGE_SCHEMA,
+  DocumentCoverageError,
+} from "./engine/document-coverage";
 import type { BrdDocument } from "./engine/types";
 import type {
   CodegenResult,
@@ -274,6 +280,7 @@ export async function generateDynamicPrototype(
   provider: AiProvider = getActiveProvider(),
   parser: "docling" | "builtin" = "builtin",
   parserVersion?: string,
+  validateUpload = false,
 ): Promise<CodegenResult> {
   text = stripImageContent(text);
   if (!text.trim()) throw new Error(NO_READABLE_TEXT);
@@ -300,13 +307,105 @@ export async function generateDynamicPrototype(
       provider,
     );
     const context = prepared.text;
-    const result = await extractDocument(
+    let result = await extractDocument(
       context,
       fileName,
       model,
       onProgress,
       provider,
     );
+    let documentValidation;
+    if (validateUpload) {
+      const audit = (
+        source: string,
+        document: BrdDocument,
+        fixed?: import("./engine/document-coverage").CoverageRequirement[],
+      ) =>
+        complete(
+          key,
+          {
+            model: result.model,
+            temperature: 0,
+            max_completion_tokens: 12000,
+            response_format: {
+              type: "json_schema",
+              json_schema: {
+                name: "brd_document_coverage",
+                strict: true,
+                schema: COVERAGE_SCHEMA,
+              },
+            },
+            messages: [
+              {
+                role: "system",
+                content:
+                  COVERAGE_PROMPT +
+                  "\nJSON Schema:\n" +
+                  JSON.stringify(COVERAGE_SCHEMA),
+              },
+              {
+                role: "user",
+                content: JSON.stringify({
+                  source_text: source,
+                  draft: document,
+                  fixed_inventory: fixed || null,
+                }),
+              },
+            ],
+          },
+          provider,
+        ).then((raw) => {
+          try {
+            return parseJson(raw);
+          } catch {
+            throw new DocumentCoverageError();
+          }
+        });
+      onProgress?.({
+        stage: "guardrail",
+        percent: 78,
+        label: "Memvalidasi kelengkapan kebutuhan dokumen",
+        detail:
+          "Membandingkan teks asli hasil ekstraksi dengan rancangan sebelum ditampilkan.",
+        status: "active",
+      });
+      documentValidation = await auditDocument(text, result.document, audit);
+      if (documentValidation.status !== "passed") {
+        const missing = documentValidation.requirements.filter(
+          (r) => r.status !== "covered",
+        );
+        onProgress?.({
+          stage: "guardrail",
+          percent: 84,
+          label: "Melengkapi kebutuhan yang belum terpenuhi",
+          detail: `${missing.length} kebutuhan diperbaiki, lalu inventaris yang sama diperiksa kembali.`,
+          status: "warning",
+        });
+        const originalEvents = result.events;
+        result = await extractDocument(
+          `${context}\n\nRancangan sebelumnya:\n${JSON.stringify(result.document)}\nLengkapi kebutuhan berikut berdasarkan sumber, tanpa membuang kebutuhan yang sudah ada:\n${JSON.stringify(missing)}`,
+          fileName,
+          result.model,
+          undefined,
+          provider,
+        );
+        result.events = [...originalEvents, ...result.events];
+        documentValidation = await auditDocument(
+          text,
+          result.document,
+          audit,
+          documentValidation,
+        );
+      }
+      if (documentValidation.status !== "passed")
+        throw new DocumentCoverageError(
+          documentValidation,
+          `Pratinjau ditahan. Kebutuhan belum lengkap: ${documentValidation.requirements
+            .filter((r) => r.status !== "covered")
+            .map((r) => r.requirement)
+            .join("; ")}`,
+        );
+    }
     const prototype = makePrototype(
       result.document,
       fileName,
@@ -332,6 +431,7 @@ export async function generateDynamicPrototype(
       provider,
       result.guidance,
     );
+    prototype.documentValidation = documentValidation;
     prototype.tokenLimit = {
       hit: result.events.length > 0,
       events: result.events,

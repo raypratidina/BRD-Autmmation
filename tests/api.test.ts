@@ -4,6 +4,7 @@ import { PDFDocument } from "pdf-lib";
 import { POST } from "../src/app/api/parse-brd/route";
 import { createDocxFixture } from "./docx-fixture";
 import { mobileDocument } from "./fixtures";
+import { ASPECTS } from "../src/lib/engine/document-coverage";
 
 test("JSON and streamed APIs send only extracted DOCX text to the provider", async () => {
   const oldFetch = global.fetch;
@@ -15,7 +16,30 @@ test("JSON and streamed APIs send only extracted DOCX text to the provider", asy
     calls.push(body);
     return new Response(
       JSON.stringify({
-        choices: [{ message: { content: JSON.stringify(mobileDocument) } }],
+        choices: [
+          {
+            message: {
+              content: JSON.stringify(
+                body.response_format?.json_schema?.name ===
+                  "brd_document_coverage"
+                  ? {
+                      assessed_aspects: ASPECTS,
+                      requirements: [
+                        {
+                          id: "r1",
+                          aspect: "device",
+                          requirement: "Aplikasi Android",
+                          source_quote: "BRD Aplikasi Android",
+                          status: "covered",
+                          target_ids: [mobileDocument.screens[0].id],
+                        },
+                      ],
+                    }
+                  : mobileDocument,
+              ),
+            },
+          },
+        ],
       }),
     );
   };
@@ -44,6 +68,7 @@ test("JSON and streamed APIs send only extracted DOCX text to the provider", asy
             .find((line) => line.type === "done")
         : JSON.parse(raw);
       assert.ok(result?.prototype);
+      assert.equal(result.prototype.documentValidation.status, "passed");
       assert.equal(result.prototype.documentMetrics.readSource, "text_only");
       assert.ok(
         ["docling", "builtin"].includes(
@@ -63,13 +88,18 @@ test("JSON and streamed APIs send only extracted DOCX text to the provider", asy
       assert.ok(result.guardrail.passed);
       assert.doesNotMatch(raw, /data:image/);
     }
-    assert.equal(calls.length, 2);
+    assert.equal(calls.length, 4);
     assert.ok(
-      calls.every((call) =>
-        call.messages[0].content.includes(
-          "UI UX Pro Max — panduan desain aktif",
+      calls
+        .filter(
+          (call) =>
+            call.response_format?.json_schema?.name !== "brd_document_coverage",
+        )
+        .every((call) =>
+          call.messages[0].content.includes(
+            "UI UX Pro Max — panduan desain aktif",
+          ),
         ),
-      ),
     );
     assert.ok(
       calls.every((call) =>
@@ -162,5 +192,75 @@ test("empty input, unsupported documents and missing provider configuration have
     );
   } finally {
     if (oldKey !== undefined) process.env.GROQ_API_KEY = oldKey;
+  }
+});
+
+test("incomplete uploads return a blocked report and never publish a JSON or streamed prototype", async () => {
+  const oldFetch = global.fetch;
+  const oldKey = process.env.GROQ_API_KEY;
+  process.env.GROQ_API_KEY = "test";
+  global.fetch = async (_url, options) => {
+    const body = JSON.parse(String(options?.body));
+    let result: unknown = mobileDocument;
+    if (body.response_format?.json_schema?.name === "brd_document_coverage") {
+      const fixed = JSON.parse(body.messages[1].content).fixed_inventory;
+      result = {
+        assessed_aspects: ASPECTS,
+        requirements: fixed || [
+          {
+            id: "r1",
+            aspect: "fields",
+            requirement: "Formulir registrasi",
+            source_quote: "formulir registrasi",
+            status: "missing",
+            target_ids: [],
+          },
+        ],
+      };
+    }
+    return new Response(
+      JSON.stringify({
+        choices: [{ message: { content: JSON.stringify(result) } }],
+      }),
+    );
+  };
+  try {
+    for (const stream of [false, true]) {
+      const form = new FormData();
+      form.append(
+        "file",
+        new File(["Aplikasi Android memiliki formulir registrasi."], "brd.txt"),
+      );
+      form.append("provider", "groq");
+      const res = await POST(
+        new Request("http://localhost/api/parse-brd", {
+          method: "POST",
+          headers: stream ? { "x-stream-progress": "1" } : {},
+          body: form,
+        }),
+      );
+      const raw = await res.text();
+      const events = stream
+        ? raw
+            .trim()
+            .split("\n")
+            .map((line) => JSON.parse(line))
+        : [JSON.parse(raw)];
+      const failure = stream
+        ? events.find((e) => e.type === "error")
+        : events[0];
+      assert.equal(stream ? failure.statusCode : res.status, 422);
+      assert.equal(failure.documentValidation.status, "blocked");
+      assert.equal(failure.documentValidation.repairAttempts, 1);
+      assert.equal(
+        failure.documentValidation.requirements[0].source_quote,
+        "formulir registrasi",
+      );
+      assert.ok(events.every((e) => e.type !== "done" && !e.prototype));
+    }
+  } finally {
+    global.fetch = oldFetch;
+    if (oldKey === undefined) delete process.env.GROQ_API_KEY;
+    else process.env.GROQ_API_KEY = oldKey;
   }
 });

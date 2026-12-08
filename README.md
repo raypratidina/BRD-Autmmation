@@ -59,6 +59,18 @@ Hasil menyertakan `documentMetrics.parser` (`docling` / `builtin`) dan `parserVe
 
 Skill Codex dapat diperiksa dengan `python3 /path/to/docling/scripts/run.py --check` dan digunakan dengan `--input /path/to/file.pdf`. Launcher mencari runtime yang dikonfigurasi, `.venv-docling` pada proyek aktif, atau runtime bersama Codex. Konfigurasi dan kontrak ada pada referensi skill.
 
+## Validasi kebutuhan sebelum pratinjau
+
+Setiap unggahan PDF/DOCX/MD/TXT melewati pemeriksaan sebelum canvas ditampilkan. Docling menjadi sumber teks untuk PDF/DOCX; Markdown/TXT tetap memakai parser teks bawaan. **Docling mengekstrak teks, sedangkan model AI yang dipilih memeriksa kelengkapan rancangan.**
+
+Validator membandingkan rancangan JSON dengan teks sumber asli setelah pembersihan konten gambar, bukan hanya ringkasan. Aspek yang diperiksa: perangkat, navigasi, layar, field, aksi, validasi, data, peran, dan aturan bisnis. Setiap kebutuhan yang teridentifikasi membawa kutipan persis dari sumber dan ID layar/komponen. Kutipan yang tidak ada atau ID bukti yang tidak sah tidak dapat meloloskan hasil.
+
+Jika ada kebutuhan `partial`/`missing`, engine mencoba satu kali perbaikan lalu memeriksa ulang inventaris yang sama. Kebutuhan tidak boleh dihapus atau ditulis ulang pada audit kedua. Bila masih kurang atau laporan validator tidak sah, pratinjau ditahan. Panel **Hasil validasi dokumen** menampilkan kebutuhan dan bukti yang tersedia; hasil lolos tersedia di **Hasil analisis → Validasi kebutuhan**. Generasi baru mengosongkan canvas lama agar tidak tertukar dengan hasil dokumen baru.
+
+Validasi menambah panggilan ke provider/model yang dipakai untuk ekstraksi: satu per bagian teks (maksimal 12.000 karakter dengan overlap 400), dan audit kedua bila perlu perbaikan. Model gratis tetap memakai kebijakan gratis. Maksimal 60 bagian; teks lebih panjang ditolak secara eksplisit. Kegagalan provider tidak dianggap sebagai kelulusan. Prompt manual dan revisi belum diaudit ulang terhadap dokumen asli dan tidak diberi laporan kelulusan dokumen.
+
+**Batas pemeriksaan:** model AI dapat melewatkan atau salah menafsirkan kebutuhan. Laporan mencatat pemeriksaan kebutuhan yang teridentifikasi, bukan jaminan semua aspek dokumen terambil. Gambar/scan tanpa teks tidak termasuk. Kebutuhan backend/aturan bisnis yang belum dapat direpresentasikan schema tetap ditandai kurang. Metrik cakupan pembacaan teks terpisah dari kelengkapan kebutuhan.
+
 ## UI UX Pro Max dalam aplikasi
 
 Skill [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) dibundel di `.agents/skills/ui-ux-pro-max/` bersama instruksi, referensi, skrip, data, lisensi MIT, dan manifest sumber `UPSTREAM.json`. Skill tersedia di proyek, bukan hanya pada instalasi Codex komputer pengembang.
@@ -115,4 +127,4 @@ npm run test:e2e
 
 Pengujian fungsi/integrasi mencakup ekstraksi teks, gambar yang diabaikan, penolakan scan tanpa teks, payload AI hanya teks, JSON/NDJSON, schema, mock data, canvas dan provider. E2E menguji urutan field halaman awal, daftar model berdasarkan provider, pilihan sumber, pengiriman sumber aktif, validasi input kosong/model nonaktif, upload serta interaksi browser dengan respons AI tiruan, tanpa biaya inference. Ketepatan interpretasi AI terhadap BRD pengguna tetap perlu diuji dengan key dan dokumen pengguna.
 
-Hasil pemeriksaan 8 Desember 2026: 32 pengujian fungsi/integrasi, 16 pengujian browser, TypeScript, dan build produksi lulus.
+Hasil pemeriksaan 8 Desember 2026: 38 pengujian fungsi/integrasi, 17 pengujian browser, TypeScript, dan build produksi lulus.
