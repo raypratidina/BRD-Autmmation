@@ -417,8 +417,7 @@ export default function HomePage() {
           setPrototype(null);
           setGuardrail(null);
           setTokenLimitFailure({
-            message:
-              payload.error || "Token limit tercapai pada seluruh model AI.",
+            message: payload.error || "Batas penggunaan AI tercapai.",
             tokenLimit: payload.tokenLimit,
           });
           return;
@@ -1244,20 +1243,20 @@ export default function HomePage() {
               </>
             ) : tokenLimitFailure ? (
               <Card
-                title="Token Limit Tercapai — Design Tidak Di-generate"
-                subtitle="Sistem sudah mencoba semua model AI yang tersedia namun seluruhnya mencapai batas token/kuota."
+                title="Batas Penggunaan AI — Pratinjau Belum Dibuat"
+                subtitle="Provider menolak permintaan pada tahap yang tercantum di bawah. Kuota gratis memiliki batas penggunaan."
                 elevated
               >
                 <div className="flex flex-col gap-4">
                   <Alert
                     variant="danger"
-                    title="Automation Dihentikan (Token Limit)"
+                    title="Permintaan AI Dibatasi"
                     description={tokenLimitFailure.message}
                   />
                   {tokenLimitFailure.tokenLimit?.events?.length ? (
                     <div className="flex flex-col gap-2 text-xs">
                       <p className="font-semibold text-text-secondary">
-                        Riwayat Percobaan Model:
+                        Riwayat Permintaan Gagal:
                       </p>
                       <div className="flex flex-col gap-1.5">
                         {tokenLimitFailure.tokenLimit.events.map((ev, i) => (
@@ -1269,6 +1268,8 @@ export default function HomePage() {
                               {ev.provider.toUpperCase()} • {ev.modelId}
                             </Badge>
                             <span className="text-text-secondary text-right">
+                              {ev.stage &&
+                                `Tahap: ${{ prepare: "Persiapan teks", generate: "Pembuatan rancangan", validate: "Validasi kebutuhan", repair: "Perbaikan rancangan", revise: "Revisi" }[ev.stage]}. `}
                               {ev.reason}
                             </span>
                           </div>

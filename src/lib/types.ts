@@ -60,11 +60,13 @@ export interface TokenLimitEvent {
   modelId: string;
   statusCode?: number;
   reason: string;
+  stage?: "prepare" | "generate" | "validate" | "repair" | "revise";
 }
 
 export interface TokenLimitInfo {
   hit: boolean;
   events: TokenLimitEvent[];
+  retryAfterSeconds?: number;
 }
 
 export interface DesignGuidanceInfo {

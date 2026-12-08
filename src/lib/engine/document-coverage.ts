@@ -72,10 +72,12 @@ Periksa seluruh aspek: device, navigation, screens, fields, actions, validation,
 Untuk setiap kebutuhan atomik, berikan kutipan source_quote PERSIS dari teks sumber, requirement, aspect, status covered/partial/missing, dan target_ids ID layar/komponen yang membuktikan pemenuhannya. Jangan menganggap menyebut kebutuhan pada summary/description sudah mengimplementasikannya; periksa field, tipe, required, aksi dan navigasi yang sesuai. Kebutuhan yang tidak dapat direpresentasikan schema harus partial atau missing. Jangan menyatakan covered tanpa target_ids yang sah.
 Jika inventaris tetap disediakan, periksa SEMUA barisnya; pertahankan id, aspect, requirement dan source_quote persis. Jangan menghapus kebutuhan agar lolos. Keluarkan hanya JSON sesuai schema.`;
 
-export function sourceChunks(text: string): string[] {
+export function sourceChunks(text: string, chunkSize = 12000): string[] {
+  if (!Number.isInteger(chunkSize) || chunkSize <= 400)
+    throw new DocumentCoverageError();
   const chunks: string[] = [];
-  for (let offset = 0; offset < text.length; offset += 11600)
-    chunks.push(text.slice(offset, offset + 12000));
+  for (let offset = 0; offset < text.length; offset += chunkSize - 400)
+    chunks.push(text.slice(offset, offset + chunkSize));
   if (chunks.length > 60)
     throw new DocumentCoverageError(
       undefined,
@@ -168,8 +170,9 @@ export async function auditDocument(
     fixed?: CoverageRequirement[],
   ) => Promise<unknown>,
   previous?: DocumentCoverage,
+  chunkSize = 12000,
 ): Promise<DocumentCoverage> {
-  const chunks = sourceChunks(source);
+  const chunks = sourceChunks(source, chunkSize);
   const requirements: CoverageRequirement[] = [];
   for (const [index, chunk] of chunks.entries()) {
     const fixed = previous?.requirements.filter((r) =>

@@ -76,3 +76,12 @@ Pengujian memeriksa parser dan payload dengan fixture dokumen bergambar serta re
 Satu perbaikan draft diizinkan jika ada kebutuhan kurang. Setelah itu seluruh inventaris diaudit ulang dengan kutipan dan ID kebutuhan tetap. Hasil `passed` disimpan pada `prototype.documentValidation`. Hasil belum lengkap melempar `DocumentCoverageError`; API JSON mengembalikan HTTP 422 dan `documentValidation`, sedangkan NDJSON mengirim event `error` dengan `statusCode: 422`, tanpa event `done` atau prototype. Laporan malformed juga menahan output, dan error provider tetap dibedakan.
 
 Upload seluruh format memakai gate ini. Prompt manual dan revisi tidak mengklaim kelulusan terhadap dokumen asli. Frontend menghapus canvas lama ketika generasi baru dimulai dan menampilkan bukti kebutuhan kurang maupun lolos melalui `DocumentValidationReport`. Metrik pembacaan teks bukan skor kelengkapan. Keterbatasan AI, schema, serta teks yang tidak terbaca tetap perlu ditinjau pengguna; tidak ada jaminan otomatis 100% kebutuhan tertangkap.
+
+
+## Diagnosis dan penanganan rate limit
+
+`src/lib/provider-error.ts` memetakan error provider ke pesan aman dan metadata `modelId`, `stage`, `retryAfterSeconds`, serta riwayat percobaan aktual. Tahap: prepare/generate/validate/repair/revise. Detail angka dan waktu tunggu diambil dari respons tanpa menampilkan pesan mentah, key, atau ID organisasi. Retry dibatasi satu kali untuk 429 sementara dengan jeda <=60 detik; request terlalu besar dan kuota harian tidak masuk jalur retry. Error 401/403/402 tidak diulang ke model lain.
+
+Fallback model tetap mengikuti daftar model aktif dan kebijakan gratis, termasuk persiapan teks dan audit. Seluruh model yang dibatasi pada tahap gagal tetap tercatat; kegagalan audit tidak diganti menjadi satu event model ekstraksi. API sinkron/NDJSON mempertahankan 413 untuk permintaan terlalu besar dan 429 untuk rate limit.
+
+Untuk Groq, output maksimal 4.096 token dan ringkasan 1.536; schema structured output tidak diduplikasi pada pesan sistem. Persiapan teks memakai bagian 10.000 karakter saat panjang sumber >12.000, audit memakai bagian 6.000 dengan overlap 400; OpenRouter mempertahankan ukuran sebelumnya. Semua teks audit tetap dibaca dan inventaris tetap dipertahankan saat audit ulang. Angka ini pengaturan beban aplikasi, bukan jaminan sesuai semua kuota akun atau semua ukuran rancangan.

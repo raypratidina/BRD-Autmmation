@@ -350,3 +350,60 @@ test("upload audit shows source evidence and blocks an incomplete replacement", 
     fullPage: true,
   });
 });
+
+test("rate limits identify the failed validation stage without claiming all models were exhausted", async ({
+  page,
+}) => {
+  await configureProviders(page);
+  await page.route("**/api/parse-brd", (route) =>
+    route.fulfill({
+      contentType: "application/x-ndjson",
+      body:
+        JSON.stringify({
+          type: "error",
+          statusCode: 429,
+          error:
+            "Batas token per menit Groq tercapai (429). Batas: 8.000. Coba lagi setelah 55 detik.",
+          tokenLimit: {
+            hit: true,
+            retryAfterSeconds: 55,
+            events: [
+              {
+                provider: "groq",
+                modelId: "openai/gpt-oss-120b",
+                stage: "validate",
+                statusCode: 429,
+                reason: "Batas token per menit Groq tercapai (429).",
+              },
+            ],
+          },
+        }) + "\n",
+    }),
+  );
+  await page.goto("/");
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({
+      name: "synthetic.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("Aplikasi Android"),
+    });
+  await page
+    .getByRole("button", { name: "Buat pratinjau", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Batas Penggunaan AI — Pratinjau Belum Dibuat",
+    }),
+  ).toBeVisible();
+  await expect(page.getByText(/Tahap: Validasi kebutuhan/)).toBeVisible();
+  await expect(page.getByText(/Coba lagi setelah 55 detik/)).toBeVisible();
+  await expect(page.getByText(/Sistem sudah mencoba semua model/)).toHaveCount(
+    0,
+  );
+  await expect(page.getByTestId("mobile-canvas")).toHaveCount(0);
+  await page.screenshot({
+    path: "test-results/rate-limit-stage.png",
+    fullPage: true,
+  });
+});

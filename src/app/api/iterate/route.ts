@@ -61,7 +61,10 @@ export async function POST(req: Request) {
       if (result.status === "token_limit") {
         return NextResponse.json(
           { error: result.error, tokenLimit: result.tokenLimit },
-          { status: 429 },
+          {
+            status:
+              result.tokenLimit.events.at(-1)?.statusCode === 413 ? 413 : 429,
+          },
         );
       }
       const guardrail = validateGeneratedCode(result.prototype.tsxCode);
@@ -126,13 +129,14 @@ export async function POST(req: Request) {
           emitProgress({
             stage: "generate",
             percent: 100,
-            label: "Revisi dihentikan (Token Limit)",
+            label: "Provider membatasi revisi",
             detail: result.error,
             status: "error",
           });
           sendLine({
             type: "error",
-            statusCode: 429,
+            statusCode:
+              result.tokenLimit.events.at(-1)?.statusCode === 413 ? 413 : 429,
             error: result.error,
             tokenLimit: result.tokenLimit,
           });

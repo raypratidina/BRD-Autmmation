@@ -67,7 +67,7 @@ Validator membandingkan rancangan JSON dengan teks sumber asli setelah pembersih
 
 Jika ada kebutuhan `partial`/`missing`, engine mencoba satu kali perbaikan lalu memeriksa ulang inventaris yang sama. Kebutuhan tidak boleh dihapus atau ditulis ulang pada audit kedua. Bila masih kurang atau laporan validator tidak sah, pratinjau ditahan. Panel **Hasil validasi dokumen** menampilkan kebutuhan dan bukti yang tersedia; hasil lolos tersedia di **Hasil analisis → Validasi kebutuhan**. Generasi baru mengosongkan canvas lama agar tidak tertukar dengan hasil dokumen baru.
 
-Validasi menambah panggilan ke provider/model yang dipakai untuk ekstraksi: satu per bagian teks (maksimal 12.000 karakter dengan overlap 400), dan audit kedua bila perlu perbaikan. Model gratis tetap memakai kebijakan gratis. Maksimal 60 bagian; teks lebih panjang ditolak secara eksplisit. Kegagalan provider tidak dianggap sebagai kelulusan. Prompt manual dan revisi belum diaudit ulang terhadap dokumen asli dan tidak diberi laporan kelulusan dokumen.
+Validasi menambah panggilan ke provider/model yang dipakai untuk ekstraksi: satu per bagian teks (maksimal 6.000 karakter pada Groq, 12.000 pada OpenRouter, dengan overlap 400), dan audit kedua bila perlu perbaikan. Model gratis tetap memakai kebijakan gratis. Maksimal 60 bagian; teks lebih panjang ditolak secara eksplisit. Kegagalan provider tidak dianggap sebagai kelulusan. Prompt manual dan revisi belum diaudit ulang terhadap dokumen asli dan tidak diberi laporan kelulusan dokumen.
 
 **Batas pemeriksaan:** model AI dapat melewatkan atau salah menafsirkan kebutuhan. Laporan mencatat pemeriksaan kebutuhan yang teridentifikasi, bukan jaminan semua aspek dokumen terambil. Gambar/scan tanpa teks tidak termasuk. Kebutuhan backend/aturan bisnis yang belum dapat direpresentasikan schema tetap ditandai kurang. Metrik cakupan pembacaan teks terpisah dari kelengkapan kebutuhan.
 
@@ -127,4 +127,15 @@ npm run test:e2e
 
 Pengujian fungsi/integrasi mencakup ekstraksi teks, gambar yang diabaikan, penolakan scan tanpa teks, payload AI hanya teks, JSON/NDJSON, schema, mock data, canvas dan provider. E2E menguji urutan field halaman awal, daftar model berdasarkan provider, pilihan sumber, pengiriman sumber aktif, validasi input kosong/model nonaktif, upload serta interaksi browser dengan respons AI tiruan, tanpa biaya inference. Ketepatan interpretasi AI terhadap BRD pengguna tetap perlu diuji dengan key dan dokumen pengguna.
 
-Hasil pemeriksaan 8 Desember 2026: 38 pengujian fungsi/integrasi, 17 pengujian browser, TypeScript, dan build produksi lulus.
+Hasil pemeriksaan 8 Desember 2026: 45 pengujian fungsi/integrasi, 18 pengujian browser, TypeScript, dan build produksi lulus.
+
+
+## Jika generate dibatasi Groq (429)
+
+Gratis berarti tersedia dalam kuota paket gratis akun, bukan tanpa batas token/permintaan. Generasi, persiapan dokumen panjang, audit kebutuhan, dan perbaikan memakai kuota provider. Cek batas aktual di https://console.groq.com/settings/limits.
+
+Aplikasi mencatat tahap serta model yang benar-benar dibatasi, angka Limit/Used/Requested bila tersedia, dan waktu tunggu dari `retry-after` atau pesan provider. Batas per menit, kuota harian, serta permintaan yang terlalu besar dibedakan. Pesan provider tidak diteruskan mentah agar identitas organisasi dan isi privat tidak muncul pada UI. Tidak ada klaim semua model telah dicoba hanya karena satu tahap gagal.
+
+Groq memakai batas output maksimal 4.096 token (persiapan teks 1.536), JSON ringkas, tanpa mengulang schema pada pesan sistem untuk model structured output. Dokumen panjang dipersiapkan per 10.000 karakter, dan audit membaca seluruh teks asli per 6.000 karakter. Ini mengurangi beban; batas kuota akun dan kebutuhan output besar tetap dapat menghentikan permintaan. Teks sumber tidak dipotong diam-diam.
+
+Untuk 429 sementara dengan waktu tunggu maksimal 60 detik, aplikasi menunggu sesuai provider lalu mencoba ulang satu kali. Jika masih gagal, model aktif lain pada provider yang sama dicoba sesuai kebijakan fallback gratis. Persiapan dan audit juga mendukung fallback tersebut. Error key/saldo menghentikan percobaan langsung. Kuota harian dan permintaan terlalu besar tidak dicoba ulang pada model yang sama. Ketika kuota belum pulih, tunggu sesuai pesan; untuk permintaan terlalu besar, pisahkan dokumen. Provider lain dapat dipilih manual.
