@@ -100,7 +100,7 @@
       "category": "actions",
       "whenToUse": "Primary CTA, submit form, atau trigger aksi/modal.",
       "props": {
-        "variant": ["primary", "secondary", "tertiary", "danger"],
+        "variant": ["primary", "secondary", "tertiary", "danger", "danger-outline"],
         "size": ["sm", "md", "lg"],
         "disabled": "boolean"
       }

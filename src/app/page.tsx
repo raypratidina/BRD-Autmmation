@@ -642,7 +642,7 @@ export default function HomePage() {
                           </label>
                           {selectedFile && (
                             <Button
-                              variant="danger"
+                              variant="danger-outline"
                               size="sm"
                               style={{ height: 32, minHeight: 32 }}
                               className="mt-3"

@@ -3,7 +3,7 @@
 import React from "react";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "tertiary" | "danger";
+  variant?: "primary" | "secondary" | "tertiary" | "danger" | "danger-outline";
   size?: "sm" | "md" | "lg";
   icon?: React.ReactNode | React.ComponentType<{ className?: string }>;
 }
@@ -17,6 +17,8 @@ const variantClasses: Record<NonNullable<ButtonProps["variant"]>, string> = {
     "bg-surface-default text-text-default border border-border-secondary hover:bg-surface-secondary focus-visible:ring-2 focus-visible:ring-brand-secondary",
   danger:
     "bg-fill-danger text-text-inverse hover:brightness-95 focus-visible:ring-2 focus-visible:ring-fill-danger",
+  "danger-outline":
+    "bg-transparent text-text-danger border border-border-danger hover:bg-surface-danger focus-visible:ring-2 focus-visible:ring-fill-danger",
 };
 
 const sizeClasses: Record<NonNullable<ButtonProps["size"]>, string> = {
@@ -25,12 +27,17 @@ const sizeClasses: Record<NonNullable<ButtonProps["size"]>, string> = {
   lg: "h-kin-control-lg px-kin-20 text-kin-button rounded-kin-md",
 };
 
-function renderIconNode(icon?: React.ReactNode | React.ComponentType<{ className?: string }>) {
+function renderIconNode(
+  icon?: React.ReactNode | React.ComponentType<{ className?: string }>,
+) {
   if (!icon) return null;
   if (React.isValidElement(icon)) return icon;
   if (
     typeof icon === "function" ||
-    (typeof icon === "object" && icon !== null && "$$typeof" in icon && "render" in icon)
+    (typeof icon === "object" &&
+      icon !== null &&
+      "$$typeof" in icon &&
+      "render" in icon)
   ) {
     const IconComp = icon as React.ComponentType<{ className?: string }>;
     return <IconComp className="w-4 h-4 shrink-0" />;

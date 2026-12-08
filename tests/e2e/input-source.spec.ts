@@ -218,8 +218,10 @@ test("generation uses only the selected source and preserves drafts when switchi
     exact: true,
   });
   await expect(removeFile).toHaveCSS("height", "32px");
-  await expect(removeFile).toHaveCSS("background-color", "rgb(225, 28, 35)");
-  await expect(removeFile).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(removeFile).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(removeFile).toHaveCSS("color", "rgb(225, 28, 35)");
+  await expect(removeFile).toHaveCSS("border-top-color", "rgb(225, 28, 35)");
+  await expect(removeFile).toHaveCSS("border-top-width", "1px");
   const formatBox = await uploadCard
     .getByText("PDF, DOCX, Markdown, atau TXT · Maks. 20 MB", { exact: true })
     .boundingBox();
