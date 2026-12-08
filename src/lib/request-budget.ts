@@ -1,6 +1,7 @@
 import { cacheKey } from "./generation-cache";
 import { ProviderError, type RequestStage } from "./provider-error";
 import type { AiProvider } from "./models";
+import { checkGeneration } from "./generation-control";
 
 const positive = (value: string | undefined, fallback: number) =>
   Number.isFinite(Number(value)) && Number(value) >= 1000
@@ -72,7 +73,11 @@ export class MinuteGate {
     private sleep = (ms: number) =>
       new Promise<void>((resolve) => setTimeout(resolve, ms)),
   ) {}
-  async reserve(tokens: number, onWait: (seconds: number) => void = () => {}) {
+  async reserve(
+    tokens: number,
+    onWait: (seconds: number) => void = () => {},
+    signal?: AbortSignal,
+  ) {
     if (!Number.isFinite(tokens) || tokens <= 0 || tokens > this.capacity)
       throw new Error("Reservasi token melebihi anggaran per menit.");
     this.pending++;
@@ -85,6 +90,7 @@ export class MinuteGate {
     try {
       let announcedUntil = 0;
       for (;;) {
+        signal?.throwIfAborted();
         this.records = this.records.filter((r) => r.at + 60000 > this.now());
         if (
           !this.records.length ||
@@ -124,7 +130,9 @@ export async function reserveGroq(
   model: string,
   tokens: number,
   onWait: (seconds: number) => void,
+  signal?: AbortSignal,
 ) {
+  checkGeneration();
   if (process.env.BRD_RATE_LIMIT_PACING === "off")
     return (_actual?: number) => {};
   const id = cacheKey(key, model, groqMinuteBudget());
@@ -139,5 +147,5 @@ export async function reserveGroq(
     gates.set(id, item);
   }
   item.at = Date.now();
-  return item.gate.reserve(tokens, onWait);
+  return item.gate.reserve(tokens, onWait, signal);
 }

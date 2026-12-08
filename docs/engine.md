@@ -118,3 +118,10 @@ Mode NDJSON mengirim event `preview` sebelum `done`. Generator membawa snapshot 
 
 
 Event progress opsional membawa `work: { phase, completed, total }` dan `wait: { reason, until }`. Callback generasi/audit per bagian dipetakan ke rentang persentase dokumen dan tahap yang stabil, sehingga event internal satu bagian tidak meloncat ke progres seluruh dokumen. UI tidak menaikkan persentase berdasarkan timer. Timer elapsed dan hitung mundur antrean tetap berjalan; event setelah reservasi menghapus status tunggu saat request benar-benar mulai diproses. Hitung mundur adalah estimasi, bukan deadline hasil akhir. `MinuteGate` memilih waktu kedaluwarsa reservasi yang membebaskan kapasitas cukup, dan memperbarui estimasi bila penggunaan aktual mengubahnya.
+
+
+## Deadline, stream idle, dan pembatalan
+
+`generation-control.ts` membatasi request provider dan pembacaan body selama 60 detik lewat AbortController dan deadline promise. `AiTimeoutError` merupakan error terminal pada loop kandidat model dan dicatat sebagai 504 bila tidak ada hasil valid. Tahap opsional/lanjutan mempertahankan draft yang valid dengan status parsial; request yang tidak melaporkan usage tidak diasumsikan nol token. `runGeneration(req.signal, ...)` meneruskan sinyal request melalui AsyncLocalStorage, sehingga pembatalan menghentikan request provider dan mencegah fallback atau permintaan berikutnya pada antrean. Reservasi yang mungkin sudah dipakai tetap konservatif sampai jendela menit berakhir.
+
+`generation-client.ts` memantau idle 90 detik pada fetch header, body JSON dan pembacaan NDJSON. Hanya event yang dikenali memperbarui deadline; jeda kuota eksplisit mendapat estimasi tunggu plus grace. Terminal `done/error` langsung mengembalikan hasil, membatalkan reader dan membersihkan timer/listener walaupun transport belum ditutup. Error, pembatalan dan stream tanpa terminal mengakhiri loading lewat finally; error progres menghapus countdown dan spinner, snapshot terakhir tetap ditampilkan. Tidak ada retry otomatis dari browser.

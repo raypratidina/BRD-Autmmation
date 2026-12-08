@@ -13,7 +13,7 @@ import {
   Sparkles,
   XCircle,
 } from "lucide-react";
-import { Badge, Card, ProgressBar } from "@/components/ds";
+import { Badge, Button, Card, ProgressBar } from "@/components/ds";
 import type { GenerationProgressEvent, GenerationStageId } from "@/lib/types";
 
 interface GenerationProgressPanelProps {
@@ -25,6 +25,7 @@ interface GenerationProgressPanelProps {
   elapsedSeconds: number;
   compact?: boolean;
   previewAvailable?: boolean;
+  onCancel?: () => void;
 }
 
 const STAGES: Array<{
@@ -94,6 +95,7 @@ export function GenerationProgressPanel({
   elapsedSeconds,
   compact = false,
   previewAvailable = false,
+  onCancel,
 }: GenerationProgressPanelProps) {
   const [now, setNow] = React.useState(() => Date.now());
   const waitUntil = active ? currentEvent?.wait?.until : undefined;
@@ -151,7 +153,17 @@ export function GenerationProgressPanel({
         "Menyiapkan pipeline Foundation Figma KIN + komponen Flowbite-first..."
       }
       action={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {active && onCancel && (
+            <Button
+              variant="secondary"
+              size="sm"
+              className="min-h-11"
+              onClick={onCancel}
+            >
+              Hentikan proses
+            </Button>
+          )}
           <Badge
             variant={
               isError
@@ -182,10 +194,16 @@ export function GenerationProgressPanel({
                 : {work.completed} dari {work.total} bagian selesai.
               </p>
             )}
-            {previewAvailable && (
+            {previewAvailable && active && (
               <p>
                 Pratinjau sementara dapat ditinjau. Hasil akhir menunggu seluruh
                 proses selesai.
+              </p>
+            )}
+            {previewAvailable && !active && isError && (
+              <p>
+                Proses telah berhenti. Pratinjau terakhir tetap tersedia dan
+                belum dinyatakan lengkap.
               </p>
             )}
           </div>

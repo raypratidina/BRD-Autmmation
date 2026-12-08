@@ -127,7 +127,7 @@ npm run test:e2e
 
 Pengujian fungsi/integrasi mencakup ekstraksi teks, gambar yang diabaikan, penolakan scan tanpa teks, payload AI hanya teks, JSON/NDJSON, schema, mock data, canvas dan provider. E2E menguji urutan field halaman awal, daftar model berdasarkan provider, pilihan sumber, pengiriman sumber aktif, validasi input kosong/model nonaktif, upload serta interaksi browser dengan respons AI tiruan, tanpa biaya inference. Ketepatan interpretasi AI terhadap BRD pengguna tetap perlu diuji dengan key dan dokumen pengguna.
 
-Hasil pemeriksaan 8 Desember 2026: 59 pengujian fungsi/integrasi, 19 pengujian browser, TypeScript, dan build produksi lulus.
+Hasil pemeriksaan 8 Desember 2026: 69 pengujian fungsi/integrasi, 24 pengujian browser, TypeScript, dan build produksi lulus.
 
 
 ## Jika generate dibatasi Groq (429)
@@ -173,3 +173,12 @@ Pada mode streaming, event `preview` mengirim draft schema-valid setiap selesai 
 Output awal merupakan pratinjau sementara. Bagian lain, audit awal, dan opsional satu perbaikan masih dapat menunggu jatah token per menit. Jeda hingga 60 detik berlaku untuk satu permintaan, sehingga seluruh dokumen dapat membutuhkan beberapa kali jeda. Waktu menunggu tidak memakai token AI.
 
 Persentase kini mengikuti event pekerjaan, tanpa kenaikan otomatis ke 70%. Generasi dan audit per bagian memiliki bobot tahap yang berbeda; jumlah bagian selesai ditampilkan terpisah. Hitung mundur menunjukkan perkiraan jeda sampai permintaan berikutnya, kemudian berubah menjadi menunggu respons AI. Angka tetap selama satu bagian belum selesai dan 100% hanya ditampilkan saat payload akhir diterima.
+
+
+## Timeout dan proses yang terhenti
+
+Setiap panggilan AI dibatasi 60 detik, termasuk pembacaan body respons. Jika timeout, request upstream dibatalkan dan tidak dicoba ulang otomatis ke model lain. API mengembalikan status 504 bila belum ada rancangan; bila rancangan valid sudah tersedia, kegagalan tahap lanjutan menjadi hasil parsial dengan catatan yang sesuai. Usage yang tidak dilaporkan provider tetap berstatus belum diketahui.
+
+Browser membatasi waktu tanpa pembaruan selama 90 detik, termasuk saat menunggu header respons. Event jeda kuota mendapat toleransi sampai estimasi jeda ditambah 30 detik (maksimal toleransi 150 detik). Batas ini berlaku untuk waktu diam, bukan total durasi BRD. Event akhir `done` atau `error` langsung mengakhiri loading tanpa menunggu koneksi ditutup. Stream yang terputus tanpa hasil akhir juga mengakhiri loading dan mempertahankan snapshot terakhir.
+
+Tombol **Hentikan proses** membatalkan request browser. Sinyal pembatalan diteruskan ke generasi server dan provider; antrean memeriksa sinyal sebelum mengirim permintaan berikutnya. Tombol input/generate/revisi kembali aktif saat proses berakhir atau dihentikan. Pratinjau yang telah diterima tetap tersedia dan tidak diklaim lengkap, sedangkan instruksi revisi tetap disimpan bila revisi gagal. Tidak ada retry otomatis setelah timeout; pengguna dapat mencoba kembali secara manual.

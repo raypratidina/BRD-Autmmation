@@ -43,6 +43,12 @@ import {
 } from "./token-usage";
 import { budgetRequest, reserveGroq } from "./request-budget";
 import { splitSource, mergeDocuments } from "./engine/document-parts";
+import {
+  AiTimeoutError,
+  checkGeneration,
+  generationSignal,
+  providerDeadline,
+} from "./generation-control";
 export class OutputTruncatedError extends Error {}
 export type ProgressCallback = (event: GenerationProgressEvent) => void;
 const STRICT_MODELS = new Set([
@@ -61,6 +67,7 @@ async function complete(
   stage: RequestStage = "generate",
   onProgress?: ProgressCallback,
 ): Promise<string> {
+  checkGeneration();
   const config = getProviderConfig(provider);
   if (
     !Array.isArray(body.messages) ||
@@ -120,6 +127,7 @@ async function complete(
     });
   let settle: (actual?: number) => void = () => {};
   let response: Response;
+  let json: any;
   let previous: ProviderError | undefined;
   for (let attempt = 0; ; attempt++) {
     if (provider === "groq")
@@ -139,6 +147,7 @@ async function complete(
             },
             status: "active",
           }),
+        generationSignal(),
       );
     onProgress?.({
       stage: progressStage,
@@ -149,27 +158,40 @@ async function complete(
       status: "active",
     });
     recordRequest(stage);
-    response = await fetch(`${config.baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
+    const received = await providerDeadline(
+      async (signal) => {
+        const response = await fetch(`${config.baseUrl}/chat/completions`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify(requestBody),
+          signal,
+        });
+        const data = await response.json().catch((error) => {
+          if (signal.aborted) throw error;
+          return null;
+        });
+        return { response, data };
       },
-      body: JSON.stringify(requestBody),
-      signal: AbortSignal.timeout(60000),
-    });
+      provider,
+      stage,
+    );
+    response = received.response;
+    json = received.data;
     if (response.ok) break;
-    const failure = await response
-      .clone()
-      .json()
-      .catch(() => null);
+    const failure = json;
     recordUsage(stage, failure?.usage);
     settle(
       failure?.usage?.total_tokens ??
         ([401, 403, 413, 429].includes(response.status) ? 0 : undefined),
     );
     const error = await providerError(
-      response,
+      new Response(JSON.stringify(failure), {
+        status: response.status,
+        headers: response.headers,
+      }),
       provider,
       String(body.model),
       stage,
@@ -200,7 +222,6 @@ async function complete(
     }
     throw error;
   }
-  const json = await response.json();
   recordUsage(stage, json?.usage);
   settle(
     json?.usage?.total_tokens ??
@@ -249,7 +270,12 @@ async function completeUsingCandidates(
         onProgress,
       );
     } catch (error) {
-      if (error instanceof OutputTruncatedError) throw error;
+      checkGeneration();
+      if (
+        error instanceof OutputTruncatedError ||
+        error instanceof AiTimeoutError
+      )
+        throw error;
       lastError = error;
       if (error instanceof ProviderError) {
         events.push(...error.events);
@@ -385,7 +411,12 @@ async function extractDocumentUncached(
       validateBrdDocument(document);
       return { document, model, events, guidance: guidance.info };
     } catch (error) {
-      if (error instanceof OutputTruncatedError) throw error;
+      checkGeneration();
+      if (
+        error instanceof OutputTruncatedError ||
+        error instanceof AiTimeoutError
+      )
+        throw error;
       lastError = error;
       if (error instanceof ProviderError) {
         events.push(...error.events);
@@ -547,6 +578,7 @@ async function generatePartitionedPrototype(
       );
       parts.push({ source, result });
     } catch (error) {
+      checkGeneration();
       if (
         ((error instanceof ProviderError && error.requestTooLarge) ||
           error instanceof OutputTruncatedError) &&
@@ -647,6 +679,7 @@ async function generatePartitionedPrototype(
         });
       }
     } catch (error) {
+      checkGeneration();
       if (!parts.length) throw error;
       if (error instanceof ProviderError) limitEvents.push(...error.events);
       notes.push(
@@ -757,6 +790,7 @@ async function generatePartitionedPrototype(
             }),
           );
         } catch (error) {
+          checkGeneration();
           unavailable = true;
           if (error instanceof ProviderError) limitEvents.push(...error.events);
           notes.push(
@@ -803,6 +837,7 @@ async function generatePartitionedPrototype(
             `Satu perbaikan berfokus pada ${repair.selected} dari ${missing.length} catatan. Seluruh catatan awal dipertahankan untuk peninjauan; tidak ada audit AI kedua.`,
           );
         } catch (error) {
+          checkGeneration();
           coverage.status = "repair_failed";
           if (error instanceof ProviderError) limitEvents.push(...error.events);
           coverage.notes!.push(
@@ -932,6 +967,7 @@ async function generateDynamicPrototypeCore(
         reuseCache,
       );
     } catch (error) {
+      checkGeneration();
       if (
         provider === "groq" &&
         text.length > 512 &&
@@ -1026,6 +1062,7 @@ async function generateDynamicPrototypeCore(
           auditScope,
         );
       } catch (error) {
+        checkGeneration();
         if (error instanceof ProviderError) result.events.push(...error.events);
         documentValidation = {
           status: "audit_incomplete",
@@ -1086,6 +1123,7 @@ async function generateDynamicPrototypeCore(
               ],
             };
           } catch (error) {
+            checkGeneration();
             if (error instanceof ProviderError)
               result.events.push(...error.events);
             documentValidation = {
@@ -1145,6 +1183,7 @@ async function generateDynamicPrototypeCore(
     });
     return { status: "ok", prototype };
   } catch (error) {
+    checkGeneration();
     if (error instanceof ProviderError && [429, 413].includes(error.status))
       return limitResult(error);
     throw error;
@@ -1206,6 +1245,7 @@ async function iterateDynamicPrototypeCore(
     };
     return { status: "ok", prototype };
   } catch (error) {
+    checkGeneration();
     if (error instanceof ProviderError && [429, 413].includes(error.status))
       return limitResult(error);
     throw error;

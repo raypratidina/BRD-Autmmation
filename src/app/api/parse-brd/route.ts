@@ -1,3 +1,4 @@
+import { AiTimeoutError, runGeneration } from "@/lib/generation-control";
 import { NextResponse } from "next/server";
 import { getTokenUsage } from "@/lib/token-usage";
 import { parseBrdFile, BrdInputError, MAX_FILE_BYTES } from "@/lib/brd-parser";
@@ -81,18 +82,20 @@ export async function POST(req: Request) {
       const { text, pageCount, warnings, parser, parserVersion } = parsed;
       if (!text)
         return NextResponse.json({ error: "Isi BRD kosong." }, { status: 400 });
-      const result = await generateDynamicPrototype(
-        text,
-        fileName,
-        model,
-        pageCount,
-        undefined,
-        warnings,
-        provider,
-        parser,
-        parserVersion,
-        Boolean(fileBuffer),
-        true,
+      const result = await runGeneration(req.signal, () =>
+        generateDynamicPrototype(
+          text,
+          fileName,
+          model,
+          pageCount,
+          undefined,
+          warnings,
+          provider,
+          parser,
+          parserVersion,
+          Boolean(fileBuffer),
+          true,
+        ),
       );
       if (result.status === "token_limit") {
         return NextResponse.json(
@@ -121,11 +124,13 @@ export async function POST(req: Request) {
         },
         {
           status:
-            err instanceof DocumentCoverageError
-              ? 422
-              : err instanceof BrdInputError
-                ? 400
-                : 500,
+            err instanceof AiTimeoutError
+              ? 504
+              : err instanceof DocumentCoverageError
+                ? 422
+                : err instanceof BrdInputError
+                  ? 400
+                  : 500,
         },
       );
     }
@@ -206,18 +211,20 @@ export async function POST(req: Request) {
           status: "done",
         });
 
-        const result = await generateDynamicPrototype(
-          text,
-          fileName,
-          model,
-          pageCount,
-          emitProgress,
-          warnings,
-          provider,
-          parser,
-          parserVersion,
-          Boolean(fileBuffer),
-          true,
+        const result = await runGeneration(req.signal, () =>
+          generateDynamicPrototype(
+            text,
+            fileName,
+            model,
+            pageCount,
+            emitProgress,
+            warnings,
+            provider,
+            parser,
+            parserVersion,
+            Boolean(fileBuffer),
+            true,
+          ),
         );
 
         if (result.status === "token_limit") {
@@ -267,11 +274,13 @@ export async function POST(req: Request) {
         sendLine({
           type: "error",
           statusCode:
-            err instanceof DocumentCoverageError
-              ? 422
-              : err instanceof BrdInputError
-                ? 400
-                : 500,
+            err instanceof AiTimeoutError
+              ? 504
+              : err instanceof DocumentCoverageError
+                ? 422
+                : err instanceof BrdInputError
+                  ? 400
+                  : 500,
           documentValidation:
             err instanceof DocumentCoverageError ? err.report : undefined,
           error: message,

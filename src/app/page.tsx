@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
   ChevronDown,
@@ -45,6 +45,13 @@ import type {
   TokenLimitInfo,
   TokenUsageInfo,
 } from "@/lib/types";
+
+import {
+  GenerationCancelledError,
+  generationErrorMessage,
+  requestGeneration,
+  type GenerationResponse,
+} from "@/lib/generation-client";
 
 const SAMPLE_BRD = `# Flow Registrasi & Verifikasi OTP Nasabah
 
@@ -254,6 +261,25 @@ export default function HomePage() {
     }
   };
 
+  const requestController = useRef<AbortController | null>(null);
+  useEffect(
+    () => () =>
+      requestController.current?.abort(new GenerationCancelledError()),
+    [],
+  );
+  const stopProgress = (message: string) => {
+    setError(message);
+    setCurrentProgress((previous) => ({
+      ...previous,
+      stage: previous?.stage ?? "generate",
+      percent: previous?.percent ?? 0,
+      label: "Proses dihentikan",
+      detail: message,
+      status: "error",
+      wait: undefined,
+      timestamp: Date.now(),
+    }));
+  };
   const isBusy = loading || iterating;
   const hasSourceInput =
     inputSource === "upload" ? Boolean(selectedFile) : Boolean(brdText.trim());
@@ -273,82 +299,27 @@ export default function HomePage() {
     setDisplayPercent((prev) => Math.max(prev, ev.percent));
   };
 
-  const readNdjsonResult = async (res: Response) => {
-    const contentType = res.headers.get("content-type") || "";
-    if (!contentType.includes("application/x-ndjson") || !res.body) {
-      const data = await res.json();
-      if (!res.ok) {
-        return { type: "error" as const, statusCode: res.status, ...data };
-      }
-      return { type: "done" as const, ...data };
-    }
-
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
-    let finalPayload:
-      | {
-          type: "done";
-          prototype: GeneratedPrototype;
-          guardrail: GuardrailReport;
-          extractedPreview?: string;
-        }
-      | {
-          type: "error";
-          statusCode?: number;
-          error: string;
-          tokenLimit?: TokenLimitInfo;
-          documentValidation?: DocumentCoverage;
-          tokenUsage?: TokenUsageInfo;
-        }
-      | null = null;
-
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
-      for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (!line) continue;
-        try {
-          const parsed = JSON.parse(line);
-          if (
-            parsed.type === "preview" &&
-            parsed.prototype &&
-            parsed.guardrail
-          ) {
-            setPrototype(parsed.prototype);
-            setGuardrail(parsed.guardrail);
-          } else if (parsed.type === "progress" && parsed.event) {
-            pushProgressEvent(parsed.event as GenerationProgressEvent);
-          } else if (parsed.type === "done" || parsed.type === "error") {
-            finalPayload = parsed;
+  const requestWithProgress = async (url: string, init: RequestInit) => {
+    const control = new AbortController();
+    requestController.current = control;
+    try {
+      return await requestGeneration(
+        url,
+        init,
+        (event) => {
+          if (event.type === "preview" && event.prototype && event.guardrail) {
+            setPrototype(event.prototype);
+            setGuardrail(event.guardrail);
+          } else if (event.type === "progress" && event.event) {
+            pushProgressEvent(event.event);
           }
-        } catch {
-          // ignore malformed chunk
-        }
-      }
+        },
+        { signal: control.signal },
+      );
+    } finally {
+      if (requestController.current === control)
+        requestController.current = null;
     }
-
-    if (buffer.trim()) {
-      try {
-        const parsed = JSON.parse(buffer.trim());
-        if (parsed.type === "preview" && parsed.prototype && parsed.guardrail) {
-          setPrototype(parsed.prototype);
-          setGuardrail(parsed.guardrail);
-        } else if (parsed.type === "progress" && parsed.event) {
-          pushProgressEvent(parsed.event as GenerationProgressEvent);
-        } else if (parsed.type === "done" || parsed.type === "error") {
-          finalPayload = parsed;
-        }
-      } catch {
-        // ignore trailing partial chunk
-      }
-    }
-
-    return finalPayload;
   };
 
   const handleGenerate = async () => {
@@ -379,19 +350,19 @@ export default function HomePage() {
     setCurrentProgress(initialEv);
 
     try {
-      let res: Response;
+      let payload: GenerationResponse;
       if (activeFile) {
         const formData = new FormData();
         formData.append("file", activeFile);
         formData.append("model", selectedModel);
         formData.append("provider", selectedProvider);
-        res = await fetch("/api/parse-brd", {
+        payload = await requestWithProgress("/api/parse-brd", {
           method: "POST",
           headers: { "x-stream-progress": "1", Accept: "application/x-ndjson" },
           body: formData,
         });
       } else {
-        res = await fetch("/api/parse-brd", {
+        payload = await requestWithProgress("/api/parse-brd", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -407,7 +378,6 @@ export default function HomePage() {
         });
       }
 
-      const payload = await readNdjsonResult(res);
       if (!payload) {
         throw new Error("Tidak ada respon akhir dari server.");
       }
@@ -418,8 +388,7 @@ export default function HomePage() {
         );
         setFailedValidation(payload.documentValidation || null);
         if (payload.tokenLimit) {
-          setPrototype(null);
-          setGuardrail(null);
+          stopProgress(payload.error || "Batas penggunaan AI tercapai.");
           setTokenLimitFailure({
             message: payload.error || "Batas penggunaan AI tercapai.",
             tokenLimit: payload.tokenLimit,
@@ -436,7 +405,7 @@ export default function HomePage() {
       setGuardrail(payload.guardrail);
       setViewMode("preview");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Terjadi kesalahan");
+      stopProgress(generationErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -444,7 +413,7 @@ export default function HomePage() {
 
   const handleIterate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!prototype || !iterationInput.trim()) return;
+    if (!prototype || !iterationInput.trim() || isBusy) return;
     setIterating(true);
     setError(null);
     setProgressMode("iterate");
@@ -462,7 +431,7 @@ export default function HomePage() {
     setCurrentProgress(initialEv);
 
     try {
-      const res = await fetch("/api/iterate", {
+      const payload = await requestWithProgress("/api/iterate", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -477,7 +446,6 @@ export default function HomePage() {
         }),
       });
 
-      const payload = await readNdjsonResult(res);
       if (!payload) {
         throw new Error("Tidak ada respon akhir dari server.");
       }
@@ -487,6 +455,7 @@ export default function HomePage() {
           payload.tokenUsage || payload.tokenLimit?.tokenUsage || null,
         );
         if (payload.tokenLimit) {
+          stopProgress(payload.error || "Batas penggunaan AI tercapai.");
           setTokenLimitFailure({
             message:
               payload.error || "Token limit tercapai saat menerapkan revisi.",
@@ -504,7 +473,7 @@ export default function HomePage() {
       setGuardrail(payload.guardrail);
       setIterationInput("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal revisi");
+      stopProgress(generationErrorMessage(err));
     } finally {
       setIterating(false);
     }
@@ -789,10 +758,6 @@ export default function HomePage() {
                     )}
                   </fieldset>
 
-                  {error && (
-                    <Alert variant="danger" title="Error" description={error} />
-                  )}
-
                   <Button
                     variant="primary"
                     size="lg"
@@ -1062,7 +1027,12 @@ export default function HomePage() {
               showActionPanel ? "lg:col-span-8" : "lg:col-span-12",
             ].join(" ")}
           >
-            {loading && !prototype ? (
+            {(loading ||
+              (error &&
+                !tokenLimitFailure &&
+                currentProgress?.status === "error" &&
+                progressMode === "generate")) &&
+            !prototype ? (
               <GenerationProgressPanel
                 mode="generate"
                 active={loading}
@@ -1070,10 +1040,18 @@ export default function HomePage() {
                 currentEvent={currentProgress}
                 events={progressEvents}
                 elapsedSeconds={elapsedSeconds}
+                onCancel={() =>
+                  requestController.current?.abort(
+                    new GenerationCancelledError(),
+                  )
+                }
               />
             ) : prototype ? (
               <>
-                {loading && (
+                {(loading ||
+                  (error &&
+                    currentProgress?.status === "error" &&
+                    progressMode === "generate")) && (
                   <GenerationProgressPanel
                     mode="generate"
                     active={loading}
@@ -1081,11 +1059,19 @@ export default function HomePage() {
                     currentEvent={currentProgress}
                     events={progressEvents}
                     elapsedSeconds={elapsedSeconds}
+                    onCancel={() =>
+                      requestController.current?.abort(
+                        new GenerationCancelledError(),
+                      )
+                    }
                     previewAvailable
                     compact
                   />
                 )}
-                {iterating && (
+                {(iterating ||
+                  (error &&
+                    currentProgress?.status === "error" &&
+                    progressMode === "iterate")) && (
                   <GenerationProgressPanel
                     mode="iterate"
                     active={iterating}
@@ -1093,6 +1079,11 @@ export default function HomePage() {
                     currentEvent={currentProgress}
                     events={progressEvents}
                     elapsedSeconds={elapsedSeconds}
+                    onCancel={() =>
+                      requestController.current?.abort(
+                        new GenerationCancelledError(),
+                      )
+                    }
                     compact
                   />
                 )}

@@ -1,3 +1,4 @@
+import { AiTimeoutError, runGeneration } from "@/lib/generation-control";
 import { NextResponse } from "next/server";
 import { getTokenUsage } from "@/lib/token-usage";
 import { iterateDynamicPrototype } from "@/lib/codegen-generator";
@@ -52,13 +53,15 @@ export async function POST(req: Request) {
 
   if (!wantsStream) {
     try {
-      const result = await iterateDynamicPrototype(
-        prototype,
-        instruction,
-        model,
-        undefined,
-        provider,
-        true,
+      const result = await runGeneration(req.signal, () =>
+        iterateDynamicPrototype(
+          prototype,
+          instruction,
+          model,
+          undefined,
+          provider,
+          true,
+        ),
       );
       if (result.status === "token_limit") {
         return NextResponse.json(
@@ -76,7 +79,7 @@ export async function POST(req: Request) {
         err instanceof Error ? err.message : "Gagal menerapkan revisi.";
       return NextResponse.json(
         { error: message, tokenUsage: getTokenUsage(err) },
-        { status: 500 },
+        { status: err instanceof AiTimeoutError ? 504 : 500 },
       );
     }
   }
@@ -122,13 +125,15 @@ export async function POST(req: Request) {
           status: "done",
         });
 
-        const result = await iterateDynamicPrototype(
-          prototype,
-          instruction,
-          model,
-          emitProgress,
-          provider,
-          true,
+        const result = await runGeneration(req.signal, () =>
+          iterateDynamicPrototype(
+            prototype,
+            instruction,
+            model,
+            emitProgress,
+            provider,
+            true,
+          ),
         );
 
         if (result.status === "token_limit") {
@@ -176,7 +181,7 @@ export async function POST(req: Request) {
         });
         sendLine({
           type: "error",
-          statusCode: 500,
+          statusCode: err instanceof AiTimeoutError ? 504 : 500,
           error: message,
           tokenUsage: getTokenUsage(err),
         });
