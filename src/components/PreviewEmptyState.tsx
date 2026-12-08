@@ -234,7 +234,7 @@ export function PreviewEmptyState({
     <section
       data-testid="preview-empty-state"
       aria-labelledby="preview-empty-title"
-      className="flex min-h-[520px] lg:min-h-[710px] flex-col items-center justify-center kin-card bg-surface-secondary px-6 py-12 text-center"
+      className="flex min-h-[520px] lg:grow flex-col items-center justify-center kin-card bg-surface-secondary px-6 py-12 text-center"
     >
       <DesignIllustration />
       <div className="mt-6 max-w-md">

@@ -7,16 +7,18 @@ export function ResponsiveInputPanel({
   expanded,
   onExpandedChange,
   children,
+  className = "",
 }: {
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
   children: React.ReactNode;
+  className?: string;
 }) {
   const contentId = useId();
   return (
     <section
       aria-label="Mulai desain"
-      className="kin-card bg-surface-default p-5"
+      className={`kin-card bg-surface-default p-5 ${className}`}
     >
       <h2 className="md:hidden">
         <button

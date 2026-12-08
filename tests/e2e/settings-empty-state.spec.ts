@@ -47,6 +47,12 @@ test("one settings button opens all five destinations and replaces the old onboa
   ).toHaveCount(0);
   await expect(page.getByRole("menu")).toHaveCount(0);
   await expectFlatCards(page, 5);
+  const inputBox = await page
+    .getByRole("region", { name: "Mulai desain", exact: true })
+    .boundingBox();
+  const emptyBox = await page.getByTestId("preview-empty-state").boundingBox();
+  expect(Math.abs(inputBox!.y - emptyBox!.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(inputBox!.height - emptyBox!.height)).toBeLessThanOrEqual(1);
   await page.screenshot({
     path: "test-results/empty-state-desktop.png",
     fullPage: true,

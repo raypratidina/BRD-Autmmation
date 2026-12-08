@@ -132,3 +132,6 @@ Event progress opsional membawa `work: { phase, completed, total }` dan `wait: {
 
 
 `GenerationProgressPanel` memakai metadata `work` sebagai judul jumlah bagian, tanpa subtitle dan riwayat event pada UI. Countdown kuota memakai copy singkat dan tombol pembatalan memakai varian danger (merah/putih). Error detail tetap ditampilkan sebagai alert ketika proses berhenti; frontend hanya menyimpan event progres terakhir untuk tampilan, sedangkan kontrak streaming backend tetap sama.
+
+
+Layout awal desktop memakai `lg:items-stretch` pada grid ketika belum ada proses, hasil, atau error. Panel input dan empty state dapat grow pada kolom flex masing-masing sehingga batas bawah sejajar. Minimum desktop 710px pada empty state dihapus; hasil/progres tetap memakai tinggi alami, dan accordion mobile tetap independen.

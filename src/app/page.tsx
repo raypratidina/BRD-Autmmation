@@ -269,6 +269,13 @@ export default function HomePage() {
     }));
   };
   const isBusy = loading;
+  const showInitialState =
+    !prototype &&
+    !isBusy &&
+    !error &&
+    !tokenLimitFailure &&
+    !failedUsage &&
+    !failedValidation;
   const hasSourceInput =
     inputSource === "upload" ? Boolean(selectedFile) : Boolean(brdText.trim());
   const canGenerate = !isBusy && hasSourceInput && Boolean(activeModel);
@@ -484,13 +491,16 @@ export default function HomePage() {
           showActionPanel ? "max-w-7xl" : "max-w-[1600px]",
         ].join(" ")}
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div
+          className={`grid grid-cols-1 lg:grid-cols-12 gap-6 items-start ${showInitialState ? "lg:items-stretch" : ""}`}
+        >
           {/* Left Panel (Action Section — collapsible) */}
           {showActionPanel && (
             <div className="lg:col-span-4 min-w-0 flex flex-col gap-5">
               <ResponsiveInputPanel
                 expanded={inputPanelExpanded}
                 onExpandedChange={setInputPanelExpanded}
+                className={showInitialState ? "lg:grow" : ""}
               >
                 <div className="flex flex-col gap-5">
                   <p className="flex items-center gap-2 text-xs text-text-info">
