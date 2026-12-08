@@ -21,6 +21,10 @@ Buka http://localhost:3000. Field pada halaman awal mengikuti urutan:
 
 Klik **Buat pratinjau** setelah sumber terisi dan model dipilih. Dokumen dan prompt disimpan terpisah saat berganti sumber; hanya sumber yang sedang dipilih yang dikirim. Mode Otomatis memilih canvas dari metadata perangkat. Pilihan Mobile/Desktop hanya mengubah pratinjau. Revisi membawa JSON sebelumnya sebagai konteks teks.
 
+Semua bantuan dan konfigurasi tersedia melalui satu tombol **Pengaturan** di kanan atas header: **Cara kerja sistem**, **Panduan lengkap**, **Pengaturan model**, **Pengaturan API**, dan **Daftar design system**. Daftar komponen terbuka dalam dialog. Menu mendukung klik di luar, Escape, serta navigasi keyboard; dialog mengelola fokus dan dapat digulir pada layar kecil.
+
+Area pratinjau awal menampilkan empty state dengan ilustrasi dan tombol **Gunakan contoh prompt**. Tombol ini membuka panel input, memilih prompt langsung, dan mengisi contoh untuk diedit. AI hanya dijalankan setelah pengguna memilih **Buat pratinjau**. Empty state digantikan oleh canvas ketika generasi berhasil.
+
 ## Pembacaan dokumen: teks saja
 
 - **PDF:** mengambil lapisan teks dengan PDF.js `getTextContent()`. Halaman tidak dirender menjadi gambar. Tidak ada OCR atau analisis gambar. PDF hasil scan tanpa lapisan teks ditolak dengan pesan yang jelas.
@@ -62,7 +66,7 @@ Contoh JSON dan BRD tersedia di `examples/`. Kontrak dan alur engine dijelaskan 
 ## OpenRouter dan Groq
 
 1. Buat key di https://openrouter.ai/settings/keys atau gunakan key Groq.
-2. Buka **Pengaturan → API Key**, pilih provider, tempel key, lalu **Verifikasi & Pasang**.
+2. Buka **Pengaturan → Pengaturan API**, pilih provider, tempel key, lalu **Verifikasi & Pasang**.
 3. Pada halaman awal, pilih **Provider AI → Model AI → Sumber input**, isi dokumen atau prompt, lalu klik **Buat pratinjau**.
 
 Default OpenRouter adalah `openrouter/free`. Alternatif gratis: `nvidia/nemotron-3.5-super-vl:free`. DeepSeek V4.1 Flash 1017 tersedia sebagai pilihan berbayar yang harus dipilih langsung; fallback otomatis tidak memakai model berbayar. Semua model digunakan untuk teks saja.
@@ -87,4 +91,4 @@ npm run test:e2e
 
 Pengujian fungsi/integrasi mencakup ekstraksi teks, gambar yang diabaikan, penolakan scan tanpa teks, payload AI hanya teks, JSON/NDJSON, schema, mock data, canvas dan provider. E2E menguji urutan field halaman awal, daftar model berdasarkan provider, pilihan sumber, pengiriman sumber aktif, validasi input kosong/model nonaktif, upload serta interaksi browser dengan respons AI tiruan, tanpa biaya inference. Ketepatan interpretasi AI terhadap BRD pengguna tetap perlu diuji dengan key dan dokumen pengguna.
 
-Hasil pemeriksaan 8 Desember 2026: 28 pengujian fungsi/integrasi, 11 pengujian browser, TypeScript, dan build produksi lulus.
+Hasil pemeriksaan 8 Desember 2026: 28 pengujian fungsi/integrasi, 14 pengujian browser, TypeScript, dan build produksi lulus.

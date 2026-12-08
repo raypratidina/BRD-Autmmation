@@ -2,31 +2,25 @@
 
 import React, { useEffect, useState } from "react";
 import {
-  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Code2,
   Copy,
-  Cpu,
   Eye,
   FileText,
-  KeyRound,
-  Layers,
   MessageSquare,
   Monitor,
-  Palette,
   PanelLeftClose,
   PanelLeftOpen,
   Send,
-  Settings,
-  ShieldCheck,
-  SlidersHorizontal,
   Smartphone,
   Sparkles,
   Upload,
 } from "lucide-react";
 import { Alert, Badge, Button, Card, Input, Modal } from "@/components/ds";
+import { SettingsMenu } from "@/components/SettingsMenu";
+import { PreviewEmptyState } from "@/components/PreviewEmptyState";
 import { PrototypeCanvas } from "@/components/prototype/PrototypeCanvas";
 import { DynamicCodeRenderer } from "@/components/DynamicCodeRenderer";
 import { GenerationProgressPanel } from "@/components/GenerationProgressPanel";
@@ -83,7 +77,6 @@ export default function HomePage() {
 
   const [iterationInput, setIterationInput] = useState("");
   const [iterating, setIterating] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
   const [showRegistry, setShowRegistry] = useState(false);
   const [showActionPanel, setShowActionPanel] = useState(true);
   const [showIteratePanel, setShowIteratePanel] = useState(true);
@@ -498,6 +491,23 @@ export default function HomePage() {
     }
   };
 
+  const handleUseExamplePrompt = () => {
+    if (isBusy) return;
+    setShowActionPanel(true);
+    setInputSource("prompt");
+    setBrdText(SAMPLE_BRD);
+    window.requestAnimationFrame(() => {
+      const editor = document.getElementById("manual-prompt");
+      editor?.focus({ preventScroll: true });
+      editor?.scrollIntoView({
+        block: "center",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+      });
+    });
+  };
+
   const handleCopyCode = async () => {
     if (!prototype?.tsxCode) return;
     await navigator.clipboard.writeText(prototype.tsxCode);
@@ -507,135 +517,54 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Top Portal Bar */}
-      <header className="bg-surface-default border-b border-border-default px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-kin-md bg-brand-primary text-text-default font-bold text-sm flex items-center justify-center shadow-xs">
+      <header className="flex items-center justify-between gap-4 border-b border-border-default bg-surface-default px-4 sm:px-6 py-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-kin-md bg-brand-primary text-sm font-bold text-text-default">
             KIN
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-base font-bold text-text-default">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-sm sm:text-base font-bold leading-5 text-text-default">
                 KIN Design Automator
               </h1>
-              <Badge variant="success">BRD ke UI</Badge>
+              <span className="hidden md:inline-flex">
+                <Badge variant="success">BRD ke UI</Badge>
+              </span>
             </div>
-            <p className="text-xs text-text-secondary">
-              Portal Bisnis & PM — Buat pratinjau Dinamis (React + Tailwind)
-              dari dokumen teks atau prompt langsung
+            <p className="hidden md:block mt-1 text-xs text-text-secondary">
+              Ubah kebutuhan menjadi pratinjau aplikasi.
             </p>
           </div>
         </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          <Button
-            variant={showActionPanel ? "tertiary" : "primary"}
-            size="sm"
-            onClick={() => setShowActionPanel((prev) => !prev)}
-            title={
-              showActionPanel
-                ? "Tutup panel input agar preview lebih luas"
-                : "Buka kembali panel input & aksi"
-            }
-          >
-            {showActionPanel ? (
-              <>
-                <PanelLeftClose className="w-4 h-4" />
-                Tutup Panel Aksi
-              </>
-            ) : (
-              <>
-                <PanelLeftOpen className="w-4 h-4" />
-                Buka Panel Aksi
-              </>
-            )}
-          </Button>
-          {showSettings && (
-            <>
-              <Button
-                variant="tertiary"
-                size="sm"
-                onClick={() => setShowModelsModal(true)}
-              >
-                <SlidersHorizontal className="w-4 h-4" />
-                Model ({enabledModels.length}/
-                {
-                  modelsList.filter((m) => m.provider === selectedProvider)
-                    .length
-                }{" "}
-                On)
-              </Button>
-              <Button
-                variant="tertiary"
-                size="sm"
-                onClick={() => {
-                  setApiKeyFeedback(null);
-                  setShowApiModal(true);
-                }}
-              >
-                <KeyRound className="w-4 h-4" />
-                API Key
-                {keyStatus && (
-                  <Badge
-                    variant={
-                      keyStatus[selectedProvider]?.configured
-                        ? "success"
-                        : "warning"
-                    }
-                  >
-                    {keyStatus[selectedProvider]?.configured
-                      ? `${providerLabel} Aktif`
-                      : "Belum diset"}
-                  </Badge>
-                )}
-              </Button>
-              <Button
-                variant="tertiary"
-                size="sm"
-                onClick={() => setShowRegistry((prev) => !prev)}
-              >
-                <Layers className="w-4 h-4" />
-                {showRegistry
-                  ? "Tutup Registry"
-                  : `Design System (${registry.components.length})`}
-              </Button>
-            </>
+        <div className="flex shrink-0 items-center gap-2">
+          {!showActionPanel && (
+            <Button
+              variant="tertiary"
+              size="sm"
+              onClick={() => setShowActionPanel(true)}
+              aria-label="Buka panel input"
+              title="Buka panel input"
+            >
+              <PanelLeftOpen className="w-4 h-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Buka panel input</span>
+            </Button>
           )}
-          <Button
-            variant={showSettings ? "primary" : "tertiary"}
-            size="sm"
-            onClick={() => {
-              setShowSettings((prev) => {
-                const next = !prev;
-                if (!next) setShowRegistry(false);
-                return next;
-              });
+          <SettingsMenu
+            onOpenSystem={() => {
+              setHowToUseTab("how-it-works");
+              setShowHowToUse(true);
             }}
-            title={
-              showSettings
-                ? "Sembunyikan pengaturan API Key, Model & Design System"
-                : "Tampilkan pengaturan API Key, Model & Design System"
-            }
-          >
-            <Settings className="w-4 h-4" />
-            {showSettings ? "Sembunyikan Pengaturan" : "Pengaturan"}
-            {!showSettings &&
-              keyStatus &&
-              !keyStatus[selectedProvider]?.configured && (
-                <Badge variant="warning">!</Badge>
-              )}
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
+            onOpenGuide={() => {
               setHowToUseTab("how-to-use");
               setShowHowToUse(true);
             }}
-          >
-            <BookOpen className="w-4 h-4" />
-            Panduan
-          </Button>
+            onOpenModels={() => setShowModelsModal(true)}
+            onOpenApi={() => {
+              setApiKeyFeedback(null);
+              setShowApiModal(true);
+            }}
+            onOpenDesignSystem={() => setShowRegistry(true)}
+          />
         </div>
       </header>
 
@@ -646,44 +575,6 @@ export default function HomePage() {
           showActionPanel ? "max-w-7xl" : "max-w-[1600px]",
         ].join(" ")}
       >
-        {showRegistry && (
-          <Card
-            title="Design System KIN Foundation + Flowbite MCP Registry"
-            subtitle={`Foundation Figma KIN (${registry.figmaFileKey}): ${registry.foundation.colorVariables} Color vars, ${registry.foundation.spacingSizingVariables} Spacing/Sizing vars, Fonts (${registry.foundation.fonts.join(" & ")}), ${registry.foundation.textStyles} Text Styles • Komponen: Flowbite-first dengan KIN fallback`}
-            elevated
-          >
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {registry.components.map((comp) => (
-                <div
-                  key={comp.id}
-                  className="p-3 rounded-kin-md border border-border-disable-secondary bg-surface-secondary"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-text-default">
-                      {comp.name}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <Badge
-                        variant={
-                          comp.source === "flowbite-mcp" ? "info" : "warning"
-                        }
-                      >
-                        {comp.source === "flowbite-mcp"
-                          ? "Flowbite"
-                          : "KIN Fallback"}
-                      </Badge>
-                      <Badge variant="primary">{comp.category}</Badge>
-                    </div>
-                  </div>
-                  <p className="text-xs text-text-secondary mt-1.5">
-                    {comp.whenToUse}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </Card>
-        )}
-
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Panel (Action Section — collapsible) */}
           {showActionPanel && (
@@ -747,7 +638,7 @@ export default function HomePage() {
                     >
                       {enabledModels.length === 0 ? (
                         <option value="">
-                          Semua model OFF — nyalakan di menu Model
+                          Aktifkan model melalui Pengaturan
                         </option>
                       ) : (
                         enabledModels.map((m) => (
@@ -1357,170 +1248,73 @@ export default function HomePage() {
                 </div>
               </Card>
             ) : (
-              <Card
-                title="Dari kebutuhan menjadi pratinjau aplikasi"
-                subtitle="Mulai dari panel kiri: pilih provider, model, lalu sumber input."
-                elevated
-                action={
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <Button
-                      variant="tertiary"
-                      size="sm"
-                      onClick={() => {
-                        setHowToUseTab("how-it-works");
-                        setShowHowToUse(true);
-                      }}
-                    >
-                      <Cpu className="w-3.5 h-3.5" />
-                      Cara Kerja Sistem
-                    </Button>
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      onClick={() => {
-                        setHowToUseTab("how-to-use");
-                        setShowHowToUse(true);
-                      }}
-                    >
-                      <BookOpen className="w-3.5 h-3.5" />
-                      Panduan Lengkap
-                    </Button>
-                  </div>
-                }
-              >
-                <div className="flex flex-col gap-5">
-                  {/* 4-Step Quick Start */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div className="p-3.5 rounded-kin-md bg-surface-secondary border border-border-disable-secondary flex items-start gap-3">
-                      <span className="w-7 h-7 rounded-kin-md bg-brand-primary text-text-default font-bold text-xs flex items-center justify-center shrink-0">
-                        1
-                      </span>
-                      <div>
-                        <p className="text-xs font-bold text-text-default">
-                          Pilih provider AI
-                        </p>
-                        <p className="text-xs text-text-secondary mt-0.5 leading-4">
-                          Pilih <strong>Groq</strong> atau{" "}
-                          <strong>OpenRouter</strong> langsung di halaman awal.
-                          Pasang key melalui{" "}
-                          <strong>Pengaturan → API Key</strong> jika diperlukan.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 rounded-kin-md bg-surface-secondary border border-border-disable-secondary flex items-start gap-3">
-                      <span className="w-7 h-7 rounded-kin-md bg-brand-primary text-text-default font-bold text-xs flex items-center justify-center shrink-0">
-                        2
-                      </span>
-                      <div>
-                        <p className="text-xs font-bold text-text-default">
-                          Pilih model AI
-                        </p>
-                        <p className="text-xs text-text-secondary mt-0.5 leading-4">
-                          Daftar model mengikuti provider yang dipilih.
-                          OpenRouter menyediakan pilihan gratis dan berbayar
-                          dengan keterangan pada nama model.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 rounded-kin-md bg-surface-secondary border border-border-disable-secondary flex items-start gap-3">
-                      <span className="w-7 h-7 rounded-kin-md bg-brand-primary text-text-default font-bold text-xs flex items-center justify-center shrink-0">
-                        3
-                      </span>
-                      <div>
-                        <p className="text-xs font-bold text-text-default">
-                          Tentukan sumber input
-                        </p>
-                        <p className="text-xs text-text-secondary mt-0.5 leading-4">
-                          Pilih <strong>Unggah dokumen</strong> untuk BRD berisi
-                          teks, atau <strong>Prompt langsung</strong> untuk
-                          menulis kebutuhan tanpa file.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 rounded-kin-md bg-surface-secondary border border-border-disable-secondary flex items-start gap-3">
-                      <span className="w-7 h-7 rounded-kin-md bg-brand-primary text-text-default font-bold text-xs flex items-center justify-center shrink-0">
-                        4
-                      </span>
-                      <div>
-                        <p className="text-xs font-bold text-text-default">
-                          Buat dan uji pratinjau
-                        </p>
-                        <p className="text-xs text-text-secondary mt-0.5 leading-4">
-                          Klik <strong>Buat pratinjau</strong>, uji tampilan{" "}
-                          <strong>Desktop / Mobile</strong>, revisi lewat chat,
-                          lalu salin kode React.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* How the system works summary */}
-                  <div className="p-4 rounded-kin-md bg-surface-default border border-border-default flex flex-col gap-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-text-default">
-                        Bagaimana Sistem Ini Bekerja di Balik Layar
-                      </span>
-                      <Badge variant="info">
-                        Foundation KIN + Flowbite-First
-                      </Badge>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                      <div className="flex items-start gap-2">
-                        <Palette className="w-4 h-4 text-text-default shrink-0 mt-0.5" />
-                        <div>
-                          <p className="font-semibold text-text-default">
-                            Foundation Figma KIN
-                          </p>
-                          <p className="text-text-secondary mt-0.5 leading-4">
-                            Warna ({registry.foundation.colorVariables} vars),
-                            Spacing/Sizing (
-                            {registry.foundation.spacingSizingVariables} vars),
-                            Font ({registry.foundation.fonts.join(" & ")}),
-                            Radius & Shadow dari token KIN di repositori.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start gap-2">
-                        <Layers className="w-4 h-4 text-text-info shrink-0 mt-0.5" />
-                        <div>
-                          <p className="font-semibold text-text-default">
-                            Komponen Flowbite-First
-                          </p>
-                          <p className="text-text-secondary mt-0.5 leading-4">
-                            Komponen UI mengambil struktur Flowbite bertema KIN,
-                            dengan fallback ke KIN (seperti{" "}
-                            <strong>PageHeader</strong>) jika tidak ada di
-                            Flowbite.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start gap-2">
-                        <ShieldCheck className="w-4 h-4 text-text-success shrink-0 mt-0.5" />
-                        <div>
-                          <p className="font-semibold text-text-default">
-                            Validasi & Fallback
-                          </p>
-                          <p className="text-text-secondary mt-0.5 leading-4">
-                            Metadata dan layar divalidasi dengan schema, lalu
-                            ditampilkan melalui canvas mobile atau desktop
-                            dengan fallback komponen.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </Card>
+              <PreviewEmptyState
+                onUseExample={handleUseExamplePrompt}
+                disabled={isBusy}
+              />
             )}
           </div>
         </div>
       </main>
+
+      <Modal
+        open={showRegistry}
+        onClose={() => setShowRegistry(false)}
+        title="Daftar design system"
+        size="xl"
+      >
+        <div className="flex flex-col gap-5">
+          <div>
+            <p className="text-sm font-semibold text-text-default">
+              Design System KIN
+            </p>
+            <p className="mt-1 text-sm leading-6 text-text-secondary">
+              Komponen dan fondasi visual yang digunakan untuk menyusun
+              pratinjau aplikasi.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Badge variant="primary">
+                {registry.components.length} komponen
+              </Badge>
+              <Badge variant="default">
+                {registry.foundation.colorVariables} token warna
+              </Badge>
+              <Badge variant="default">
+                {registry.foundation.fonts.join(" & ")}
+              </Badge>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {registry.components.map((comp) => (
+              <div
+                key={comp.id}
+                className="p-3 rounded-kin-md border border-border-disable-secondary bg-surface-secondary"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-text-default">
+                    {comp.name}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <Badge
+                      variant={
+                        comp.source === "flowbite-mcp" ? "info" : "warning"
+                      }
+                    >
+                      {comp.source === "flowbite-mcp"
+                        ? "Flowbite"
+                        : "KIN Fallback"}
+                    </Badge>
+                    <Badge variant="primary">{comp.category}</Badge>
+                  </div>
+                </div>
+                <p className="text-xs text-text-secondary mt-1.5">
+                  {comp.whenToUse}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Modal>
 
       <HowToUseModal
         open={showHowToUse}
@@ -1631,7 +1425,7 @@ export default function HomePage() {
       <Modal
         open={showModelsModal}
         onClose={() => setShowModelsModal(false)}
-        title="Kelola Model AI (On / Off)"
+        title="Pengaturan model AI"
         footer={
           <Button
             variant="primary"
@@ -1692,16 +1486,17 @@ export default function HomePage() {
                         </div>
                         <button
                           type="button"
+                          role="switch"
+                          aria-checked={isEnabled}
                           onClick={() => handleToggleModel(m.id, isEnabled)}
-                          className={[
-                            "w-12 h-6 rounded-kin-full transition-colors p-0.5 flex items-center shrink-0 cursor-pointer",
-                            isEnabled
-                              ? "bg-fill-success justify-end"
-                              : "bg-border-default justify-start",
-                          ].join(" ")}
+                          className="w-12 h-11 flex items-center shrink-0 cursor-pointer rounded-kin-md"
                           aria-label={`Toggle ${m.label}`}
                         >
-                          <span className="w-5 h-5 rounded-kin-full bg-surface-default shadow-xs" />
+                          <span
+                            className={`w-12 h-6 rounded-kin-full transition-colors motion-reduce:transition-none p-0.5 flex items-center ${isEnabled ? "bg-fill-success justify-end" : "bg-border-default justify-start"}`}
+                          >
+                            <span className="w-5 h-5 rounded-kin-full bg-surface-default shadow-xs" />
+                          </span>
                         </button>
                       </div>
                     );

@@ -270,7 +270,9 @@ test("OpenRouter can be selected, its key verified, and generation uses the sele
   });
   await page.goto("/");
   await page.getByRole("button", { name: /^Pengaturan/ }).click();
-  await page.getByRole("button", { name: /API Key/ }).click();
+  await page
+    .getByRole("menuitem", { name: "Pengaturan API", exact: true })
+    .click();
   const modal = page.getByRole("dialog", { name: "Pengaturan API Key" });
   await modal
     .getByLabel("Provider AI", { exact: true })

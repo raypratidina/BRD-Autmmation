@@ -33,14 +33,14 @@ const USAGE_STEPS = [
     title: "Pilih provider AI",
     icon: KeyRound,
     description:
-      'Pilih Groq atau OpenRouter pada field "Provider AI" di halaman awal. Untuk memasang atau mengganti API key, buka "Pengaturan" → "API Key", lalu klik "Verifikasi & Pasang".',
+      'Pilih Groq atau OpenRouter pada field "Provider AI" di halaman awal. Untuk memasang atau mengganti API key, buka "Pengaturan" → "Pengaturan API", lalu klik "Verifikasi & Pasang".',
   },
   {
     step: "02",
     title: "Pilih model AI",
     icon: Cpu,
     description:
-      'Field "Model AI" tampil langsung di bawah provider dan hanya menampilkan model aktif dari provider tersebut. Pilihan gratis dan berbayar OpenRouter diberi keterangan. Pengaturan model aktif tersedia pada menu "Pengaturan" → "Model".',
+      'Field "Model AI" tampil langsung di bawah provider dan hanya menampilkan model aktif dari provider tersebut. Pilihan gratis dan berbayar OpenRouter diberi keterangan. Model aktif dapat dikelola melalui "Pengaturan" → "Pengaturan model".',
   },
   {
     step: "03",
@@ -132,7 +132,9 @@ export function HowToUseModal({
       open={open}
       onClose={onClose}
       size="xl"
-      title="Panduan Penggunaan (How to Use) & Cara Kerja Sistem"
+      title={
+        activeTab === "how-to-use" ? "Panduan lengkap" : "Cara kerja sistem"
+      }
       footer={
         <div className="w-full flex flex-wrap items-center justify-between gap-2">
           <span className="text-kin-caption text-text-secondary">
