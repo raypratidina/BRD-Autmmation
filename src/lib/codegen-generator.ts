@@ -35,11 +35,14 @@ import {
 } from "./provider-error";
 import { cacheKey, reuseValidated } from "./generation-cache";
 import {
+  currentTokenUsage,
   recordCacheHit,
   recordRequest,
   recordUsage,
   trackGeneration,
 } from "./token-usage";
+import { budgetRequest, reserveGroq } from "./request-budget";
+import { splitSource, mergeDocuments } from "./engine/document-parts";
 export class OutputTruncatedError extends Error {}
 export type ProgressCallback = (event: GenerationProgressEvent) => void;
 const STRICT_MODELS = new Set([
@@ -97,9 +100,34 @@ async function complete(
     else if (body.model === "qwen/qwen3.8-27b")
       requestBody.reasoning_effort = "none";
   }
+  const budget = budgetRequest(requestBody, provider, stage);
+  Object.assign(requestBody, budget.body);
+  if (provider === "groq")
+    onProgress?.({
+      stage: stage === "validate" ? "guardrail" : "generate",
+      percent: stage === "validate" ? 78 : stage === "repair" ? 84 : 55,
+      label: "Mengirim permintaan sesuai anggaran",
+      detail: `Estimasi input dan jatah output: ${budget.reserved} token. Jatah output maksimal ${requestBody.max_completion_tokens}; pemakaian aktual mengikuti respons provider.`,
+      status: "active",
+    });
+  let settle: (actual?: number) => void = () => {};
   let response: Response;
   let previous: ProviderError | undefined;
   for (let attempt = 0; ; attempt++) {
+    if (provider === "groq")
+      settle = await reserveGroq(
+        apiKey,
+        String(body.model),
+        budget.reserved,
+        (seconds) =>
+          onProgress?.({
+            stage: stage === "validate" ? "guardrail" : "generate",
+            percent: stage === "validate" ? 78 : 55,
+            label: "Menunggu anggaran token per menit",
+            detail: `Permintaan dikirim bergiliran. Perkiraan jeda hingga ${seconds} detik agar tidak menumpuk pada kuota model.`,
+            status: "active",
+          }),
+      );
     recordRequest(stage);
     response = await fetch(`${config.baseUrl}/chat/completions`, {
       method: "POST",
@@ -116,6 +144,10 @@ async function complete(
       .json()
       .catch(() => null);
     recordUsage(stage, failure?.usage);
+    settle(
+      failure?.usage?.total_tokens ??
+        ([401, 403, 413, 429].includes(response.status) ? 0 : undefined),
+    );
     const error = await providerError(
       response,
       provider,
@@ -146,6 +178,13 @@ async function complete(
   }
   const json = await response.json();
   recordUsage(stage, json?.usage);
+  settle(
+    json?.usage?.total_tokens ??
+      (Number.isFinite(json?.usage?.prompt_tokens) &&
+      Number.isFinite(json?.usage?.completion_tokens)
+        ? json.usage.prompt_tokens + json.usage.completion_tokens
+        : undefined),
+  );
   if (json?.choices?.[0]?.finish_reason === "length")
     throw new OutputTruncatedError(
       "Output AI terpotong pada batas token. Sistem menghentikan pengulangan ke model lain agar token tidak terpakai berulang. Bagi kebutuhan menjadi lingkup yang lebih kecil atau pilih model lain.",
@@ -394,6 +433,373 @@ async function extractDocument(
   return result;
 }
 
+function repairContext(
+  document: BrdDocument,
+  missing: DocumentCoverage["requirements"],
+) {
+  const screens = document.screens.map((s) => ({ id: s.id, title: s.title }));
+  while (screens.length && JSON.stringify(screens).length > 650) screens.pop();
+  const selected: typeof missing = [];
+  const make = () =>
+    `Lengkapi JSON rancangan hanya untuk kebutuhan pada kutipan sumber berikut. Semua layar/komponen awal dipertahankan oleh penggabungan lokal. Jangan membuat ulang seluruh proyek. Metadata: ${JSON.stringify(document.project_metadata)}\nIndeks layar konteks terbatas: ${JSON.stringify(screens)}\nKebutuhan dan bukti asli: ${JSON.stringify(selected.map((r) => ({ requirement: r.requirement, source_quote: r.source_quote, target_ids: r.target_ids })))}`;
+  for (const item of missing) {
+    selected.push(item);
+    if (make().length > 2400) {
+      selected.pop();
+      break;
+    }
+  }
+  return { text: make(), selected: selected.length };
+}
+
+async function generatePartitionedPrototype(
+  text: string,
+  fileName: string,
+  model: string | undefined,
+  pageCount: number,
+  onProgress: ProgressCallback | undefined,
+  warnings: string[],
+  provider: AiProvider,
+  parser: "docling" | "builtin",
+  parserVersion: string | undefined,
+  validateUpload: boolean,
+  reuseCache: boolean,
+  partSize = 2400,
+): Promise<CodegenResult> {
+  const sources = splitSource(text, partSize);
+  if (sources.length > 64)
+    throw new Error(
+      "Dokumen membutuhkan lebih dari 64 bagian. Pisahkan per modul agar proses dan kuota dapat dikelola.",
+    );
+  const parts: {
+    source: string;
+    result: Awaited<ReturnType<typeof extractDocument>>;
+  }[] = [];
+  const notes = [...warnings];
+  const limitEvents: TokenLimitEvent[] = [];
+  const read = async (source: string, depth = 0): Promise<void> => {
+    const first = parts[0]?.result.document;
+    const globalContext = first
+      ? JSON.stringify({
+          title: first.project_title,
+          metadata: first.project_metadata,
+        })
+      : text.slice(0, 450);
+    try {
+      const result = await extractDocument(
+        `Konteks proyek (bukan fitur tambahan): ${globalContext}\nSusun hanya layar/komponen yang didukung bagian sumber ini; bagian lain digabung secara lokal.\nBagian sumber BRD:\n${source}`,
+        fileName,
+        model,
+        onProgress,
+        provider,
+        "generate",
+        reuseCache,
+      );
+      parts.push({ source, result });
+    } catch (error) {
+      if (
+        ((error instanceof ProviderError && error.requestTooLarge) ||
+          error instanceof OutputTruncatedError) &&
+        source.length > 512 &&
+        depth < 4
+      ) {
+        onProgress?.({
+          stage: "generate",
+          percent: 55,
+          label: "Mengecilkan bagian yang melebihi anggaran",
+          detail:
+            "Membagi bagian ini, bukan mengulang permintaan besar yang sama ke semua model.",
+          status: "warning",
+        });
+        for (const smaller of splitSource(
+          source,
+          Math.max(256, Math.floor(source.length / 2)),
+        ))
+          await read(smaller, depth + 1);
+      } else throw error;
+    }
+  };
+  for (const [i, source] of sources.entries()) {
+    onProgress?.({
+      stage: "generate",
+      percent: 42 + Math.floor((i / sources.length) * 25),
+      label: `Menyusun bagian ${i + 1} dari ${sources.length}`,
+      detail:
+        "Bagian dikirim bergiliran; hasil digabung lokal tanpa permintaan sintesis AI tambahan.",
+      status: "active",
+    });
+    try {
+      await read(source);
+      if (onProgress) {
+        const draft = mergeDocuments(
+          parts.map((p) => p.result.document),
+        ).document;
+        validateBrdDocument(draft);
+        const doneChars = parts.reduce((n, p) => n + p.source.length, 0);
+        const preview = makePrototype(
+          draft,
+          fileName,
+          parts[0].result.model,
+          {
+            totalChars: text.length,
+            totalWords: text.trim().split(/\s+/).length,
+            pageCount,
+            charsReadByModel: doneChars,
+            coveragePercent: Math.floor((doneChars / text.length) * 100),
+            chunksProcessed: parts.length,
+            readMode: "chunked-generation",
+            readSource: "text_only",
+            parser,
+            parserVersion,
+            warnings: [
+              `Pratinjau sementara: ${i + 1} dari ${sources.length} bagian generasi selesai. Audit dan penggabungan akhir masih berjalan.`,
+            ],
+          },
+          provider,
+          parts[0].result.guidance,
+        );
+        preview.projectTitle += " — pratinjau sementara";
+        preview.summary =
+          "Hasil bertahap; pemeriksaan dan bagian lain masih diproses.";
+        preview.tokenUsage = currentTokenUsage();
+        if (validateUpload)
+          preview.documentValidation = {
+            status: "audit_incomplete",
+            source: "extracted_text",
+            sourceChars: text.length,
+            chunksChecked: 0,
+            repairAttempts: 0,
+            requirements: [],
+            scope: "source_parts",
+            notes: [
+              "Generasi masih berjalan. Ini belum merupakan hasil akhir atau kelulusan audit.",
+            ],
+          };
+        onProgress({
+          stage: "generate",
+          percent: 42 + Math.floor(((i + 1) / sources.length) * 25),
+          label: `Pratinjau sementara bagian ${i + 1}`,
+          detail:
+            "Bagian yang selesai dapat ditinjau sambil menunggu proses berikutnya.",
+          status: "active",
+          preview,
+        });
+      }
+    } catch (error) {
+      if (!parts.length) throw error;
+      if (error instanceof ProviderError) limitEvents.push(...error.events);
+      notes.push(
+        `Hasil sementara: bagian berikutnya belum selesai. ${error instanceof Error ? error.message : "Provider gagal."}`,
+      );
+      break;
+    }
+  }
+  const merged = mergeDocuments(parts.map((p) => p.result.document));
+  let document = merged.document;
+  const readChars = parts.reduce((n, p) => n + p.source.length, 0);
+  const completeSource = readChars === text.length;
+  if (!completeSource)
+    notes.push(
+      `Baru ${readChars} dari ${text.length} karakter sumber selesai dibuat menjadi rancangan. Hasil ini belum mencakup seluruh dokumen.`,
+    );
+  let coverage: DocumentCoverage | undefined;
+  if (validateUpload) {
+    const requirements: DocumentCoverage["requirements"] = [];
+    let checked = 0;
+    let unavailable = !completeSource;
+    if (completeSource)
+      for (const [index, part] of parts.entries()) {
+        onProgress?.({
+          stage: "guardrail",
+          percent: 76,
+          label: `Audit awal bagian ${index + 1} dari ${parts.length}`,
+          detail:
+            "Membandingkan teks bagian dengan draft bagian terkait agar konteks tetap kecil.",
+          status: "active",
+        });
+        try {
+          const report = await auditDocument(
+            part.source,
+            part.result.document,
+            async (source, draft) => {
+              const raw = await completeUsingCandidates(
+                getProviderConfig(provider).apiKey,
+                {
+                  model: part.result.model,
+                  temperature: 0,
+                  max_completion_tokens: 2048,
+                  response_format: {
+                    type: "json_schema",
+                    json_schema: {
+                      name: "brd_document_coverage",
+                      strict: true,
+                      schema: COVERAGE_SCHEMA,
+                    },
+                  },
+                  messages: [
+                    { role: "system", content: COVERAGE_PROMPT },
+                    {
+                      role: "user",
+                      content: JSON.stringify({
+                        source_text: source,
+                        draft,
+                        fixed_inventory: null,
+                      }),
+                    },
+                  ],
+                },
+                provider,
+                "validate",
+                onProgress,
+              );
+              try {
+                return parseJson(raw);
+              } catch {
+                throw new DocumentCoverageError();
+              }
+            },
+            undefined,
+            6000,
+            reuseCache
+              ? cacheKey(
+                  "part-audit-v1",
+                  getProviderConfig(provider).apiKey,
+                  provider,
+                  part.result.model,
+                  COVERAGE_PROMPT,
+                )
+              : undefined,
+          );
+          checked += report.chunksChecked;
+          requirements.push(
+            ...report.requirements.map((row) => {
+              const targets = row.target_ids
+                .map((id) => merged.targetMaps[index].get(id))
+                .filter((id): id is string => Boolean(id));
+              return {
+                ...row,
+                id: `part-${index + 1}-${row.id}`,
+                target_ids: targets,
+                status:
+                  row.status === "covered" && !targets.length
+                    ? ("missing" as const)
+                    : row.status,
+              };
+            }),
+          );
+        } catch (error) {
+          unavailable = true;
+          if (error instanceof ProviderError) limitEvents.push(...error.events);
+          notes.push(
+            `Audit belum selesai untuk semua bagian. Pratinjau belum terverifikasi lengkap. ${error instanceof Error ? error.message : "Audit gagal."}`,
+          );
+          break;
+        }
+      }
+    coverage = {
+      status: unavailable
+        ? "audit_incomplete"
+        : requirements.every((r) => r.status === "covered")
+          ? "passed"
+          : "blocked",
+      source: "extracted_text",
+      sourceChars: text.length,
+      chunksChecked: checked,
+      repairAttempts: 0,
+      requirements,
+      scope: "source_parts",
+      notes: [
+        "Audit awal dilakukan per bagian sumber terhadap draft bagiannya; integrasi akhir tetap perlu ditinjau.",
+      ],
+    };
+    const missing = requirements.filter((r) => r.status !== "covered");
+    if (!unavailable && missing.length) {
+      const repair = repairContext(document, missing);
+      if (repair.selected) {
+        coverage.repairAttempts = 1;
+        coverage.postRepairAudit = "skipped";
+        try {
+          const patch = await extractDocument(
+            repair.text,
+            fileName,
+            parts[0].result.model,
+            onProgress,
+            provider,
+            "repair",
+            reuseCache,
+          );
+          document = mergeDocuments([document, patch.document]).document;
+          coverage.status = "repaired_unverified";
+          coverage.notes!.push(
+            `Satu perbaikan berfokus pada ${repair.selected} dari ${missing.length} catatan. Seluruh catatan awal dipertahankan untuk peninjauan; tidak ada audit AI kedua.`,
+          );
+        } catch (error) {
+          coverage.status = "repair_failed";
+          if (error instanceof ProviderError) limitEvents.push(...error.events);
+          coverage.notes!.push(
+            `Perbaikan belum selesai; rancangan awal tetap ditampilkan. ${error instanceof Error ? error.message : "Perbaikan gagal."}`,
+          );
+        }
+      } else {
+        coverage.status = "audit_incomplete";
+        coverage.notes!.push(
+          "Konteks minimum perbaikan melebihi anggaran; tidak ada permintaan perbaikan yang dikirim.",
+        );
+      }
+    }
+  }
+  validateBrdDocument(document);
+  const first = parts[0].result;
+  const guidance = {
+    ...first.guidance,
+    ruleIds: [...new Set(parts.flatMap((p) => p.result.guidance.ruleIds))],
+  };
+  const prototype = makePrototype(
+    document,
+    fileName,
+    first.model,
+    {
+      totalChars: text.length,
+      totalWords: text.trim().split(/\s+/).length,
+      pageCount,
+      charsReadByModel: readChars,
+      coveragePercent: Math.floor((readChars / text.length) * 100),
+      chunksProcessed: parts.length,
+      readMode: "chunked-generation",
+      readSource: "text_only",
+      parser,
+      parserVersion,
+      warnings: [
+        ...notes,
+        `Rancangan digabung dari ${parts.length} bagian. Pembagian menjaga ukuran tiap permintaan; total token seluruh dokumen dapat tetap besar.`,
+      ],
+    },
+    provider,
+    guidance,
+  );
+  if (!completeSource) {
+    prototype.projectTitle += " — pratinjau sementara";
+    prototype.summary =
+      "Sebagian sumber belum selesai diproses. " + prototype.summary;
+  }
+  prototype.documentValidation = coverage;
+  const limited = [
+    ...parts.flatMap((p) => p.result.events),
+    ...limitEvents,
+  ].filter((event) => [429, 413].includes(event.statusCode || 0));
+  prototype.tokenLimit = { hit: limited.length > 0, events: limited };
+  onProgress?.({
+    stage: "guardrail",
+    percent: 94,
+    label: completeSource
+      ? "Gabungan rancangan siap"
+      : "Pratinjau sementara siap",
+    detail: `${parts.length} bagian dibuat; penggabungan dan mapping berjalan lokal.`,
+    status: completeSource ? "done" : "warning",
+  });
+  return { status: "ok", prototype };
+}
+
 export function generateDynamicPrototype(
   ...args: Parameters<typeof generateDynamicPrototypeCore>
 ): Promise<CodegenResult> {
@@ -431,15 +837,54 @@ async function generateDynamicPrototypeCore(
       throw new Error("Aktifkan minimal satu model AI melalui Pengaturan.");
     const prepared = prepareText(text, onProgress);
     const context = prepared.text;
-    let result = await extractDocument(
-      context,
-      fileName,
-      model,
-      onProgress,
-      provider,
-      "generate",
-      reuseCache,
-    );
+    if (provider === "groq" && text.length > 2400)
+      return await generatePartitionedPrototype(
+        text,
+        fileName,
+        model,
+        pageCount,
+        onProgress,
+        warnings,
+        provider,
+        parser,
+        parserVersion,
+        validateUpload,
+        reuseCache,
+      );
+    let result: Awaited<ReturnType<typeof extractDocument>>;
+    try {
+      result = await extractDocument(
+        context,
+        fileName,
+        model,
+        onProgress,
+        provider,
+        "generate",
+        reuseCache,
+      );
+    } catch (error) {
+      if (
+        provider === "groq" &&
+        text.length > 512 &&
+        ((error instanceof ProviderError && error.requestTooLarge) ||
+          error instanceof OutputTruncatedError)
+      )
+        return await generatePartitionedPrototype(
+          text,
+          fileName,
+          model,
+          pageCount,
+          onProgress,
+          warnings,
+          provider,
+          parser,
+          parserVersion,
+          validateUpload,
+          reuseCache,
+          Math.max(256, Math.floor(text.length / 2)),
+        );
+      throw error;
+    }
     let documentValidation: DocumentCoverage | undefined;
     if (validateUpload) {
       const auditScope = reuseCache
@@ -502,15 +947,30 @@ async function generateDynamicPrototypeCore(
           "Membandingkan teks asli hasil ekstraksi dengan rancangan sebelum ditampilkan.",
         status: "active",
       });
-      documentValidation = await auditDocument(
-        text,
-        result.document,
-        audit,
-        undefined,
-        provider === "groq" ? 6000 : 12000,
-        auditScope,
-      );
-      if (documentValidation.status !== "passed") {
+      try {
+        documentValidation = await auditDocument(
+          text,
+          result.document,
+          audit,
+          undefined,
+          provider === "groq" ? 6000 : 12000,
+          auditScope,
+        );
+      } catch (error) {
+        if (error instanceof ProviderError) result.events.push(...error.events);
+        documentValidation = {
+          status: "audit_incomplete",
+          source: "extracted_text",
+          sourceChars: text.length,
+          chunksChecked: 0,
+          repairAttempts: 0,
+          requirements: [],
+          notes: [
+            `Audit belum selesai; rancangan awal ditampilkan untuk ditinjau. ${error instanceof Error ? error.message : "Audit gagal."}`,
+          ],
+        };
+      }
+      if (documentValidation.status === "blocked") {
         const missing = documentValidation.requirements.filter(
           (r) => r.status !== "covered",
         );
@@ -521,25 +981,58 @@ async function generateDynamicPrototypeCore(
           detail: `${missing.length} catatan audit menjadi dasar satu perbaikan. Hasil yang valid langsung diteruskan ke mapping komponen tanpa audit AI kedua.`,
           status: "warning",
         });
-        const originalEvents = result.events;
-        result = await extractDocument(
-          `${context}\n\nRancangan sebelumnya:\n${JSON.stringify(result.document)}\nLengkapi kebutuhan berikut berdasarkan sumber, tanpa membuang kebutuhan yang sudah ada:\n${JSON.stringify(missing)}`,
-          fileName,
-          result.model,
-          onProgress,
-          provider,
-          "repair",
-          reuseCache,
-        );
-        result.events = [...originalEvents, ...result.events];
-        documentValidation = {
-          ...documentValidation,
-          status: "repaired_unverified",
-          repairAttempts: 1,
-          postRepairAudit: "skipped",
-        };
+        const repair = repairContext(result.document, missing);
+        if (!repair.selected) {
+          documentValidation = {
+            ...documentValidation,
+            status: "audit_incomplete",
+            notes: [
+              "Konteks minimum perbaikan terlalu besar. Rancangan awal ditampilkan tanpa permintaan tambahan.",
+            ],
+          };
+        } else {
+          try {
+            const patch = await extractDocument(
+              repair.text,
+              fileName,
+              result.model,
+              onProgress,
+              provider,
+              "repair",
+              reuseCache,
+            );
+            result = {
+              ...patch,
+              document: mergeDocuments([result.document, patch.document])
+                .document,
+              events: [...result.events, ...patch.events],
+            };
+            documentValidation = {
+              ...documentValidation,
+              status: "repaired_unverified",
+              repairAttempts: 1,
+              postRepairAudit: "skipped",
+              notes: [
+                `Satu perbaikan berfokus pada ${repair.selected} dari ${missing.length} catatan. Semua catatan awal tetap tersedia untuk peninjauan.`,
+              ],
+            };
+          } catch (error) {
+            if (error instanceof ProviderError)
+              result.events.push(...error.events);
+            documentValidation = {
+              ...documentValidation,
+              status: "repair_failed",
+              repairAttempts: 1,
+              postRepairAudit: "skipped",
+              notes: [
+                `Perbaikan belum selesai; rancangan awal tetap ditampilkan. ${error instanceof Error ? error.message : "Perbaikan gagal."}`,
+              ],
+            };
+          }
+        }
       }
     }
+    validateBrdDocument(result.document);
     const prototype = makePrototype(
       result.document,
       fileName,

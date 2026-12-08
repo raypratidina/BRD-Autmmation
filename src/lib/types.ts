@@ -24,6 +24,7 @@ export type GenerationStageId =
   "parse" | "prepare" | "generate" | "guardrail" | "render";
 
 export interface GenerationProgressEvent {
+  preview?: GeneratedPrototype;
   stage: GenerationStageId;
   percent: number;
   label: string;
@@ -43,6 +44,7 @@ export interface DocumentReadMetrics {
     | "full-context"
     | "two-stage-deep-read"
     | "chunked-synthesis"
+    | "chunked-generation"
     | "local-fallback";
   readSource?: "text_only";
   parser?: "docling" | "builtin";

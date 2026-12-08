@@ -67,14 +67,24 @@ test("long source is prepared locally without summary requests or dropping the t
       "groq",
     );
     assert.equal(result.status, "ok");
-    assert.equal(calls.length, 1);
-    assert.ok(calls[0].messages[1].content.includes("AKHIR_DOKUMEN"));
-    assert.ok(calls[0].messages[1].content.includes(source));
+    assert.ok(calls.length > 1);
+    assert.ok(
+      calls.some((call) => call.messages[1].content.includes("AKHIR_DOKUMEN")),
+    );
+    assert.ok(
+      calls.every((call) => !call.messages[1].content.includes(source)),
+    );
     assert.equal(calls[0].reasoning_effort, "low");
     if (result.status === "ok") {
-      assert.equal(result.prototype.tokenUsage?.totalTokens, 700);
-      assert.equal(result.prototype.tokenUsage?.reasoningTokens, 50);
-      assert.equal(result.prototype.tokenUsage?.requests, 1);
+      assert.equal(
+        result.prototype.tokenUsage?.totalTokens,
+        700 * calls.length,
+      );
+      assert.equal(
+        result.prototype.tokenUsage?.reasoningTokens,
+        50 * calls.length,
+      );
+      assert.equal(result.prototype.tokenUsage?.requests, calls.length);
       assert.ok(
         !result.prototype.tokenUsage?.stages.some(
           (r) => r.stage === "prepare" && r.requests,

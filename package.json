@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --import tsx --test tests/*.test.ts tests/*.test.tsx",
+    "test": "node --import ./tests/setup.mjs --import tsx --test tests/*.test.ts tests/*.test.tsx",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "sync:ui-ux": "python3 scripts/sync-ui-ux-pro-max.py",

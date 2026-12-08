@@ -6,18 +6,26 @@ export function DocumentValidationReport({
   report: DocumentCoverage;
 }) {
   const repaired = report.status === "repaired_unverified";
+  const provisional =
+    report.status === "audit_incomplete" || report.status === "repair_failed";
   return (
     <details
-      open={report.status === "blocked" || repaired}
+      open={report.status === "blocked" || repaired || provisional}
       className="rounded-kin-md border border-border-default p-3 text-xs"
     >
       <summary className="cursor-pointer font-semibold">
         Validasi kebutuhan:{" "}
-        {repaired
-          ? "Diperbaiki sekali — belum diaudit ulang"
-          : report.status === "passed"
-            ? "Lolos pemeriksaan"
-            : "Belum lengkap"}
+        {report.status === "audit_incomplete"
+          ? "Audit belum selesai — pratinjau sementara"
+          : report.status === "repair_failed"
+            ? "Perbaikan gagal — memakai rancangan awal"
+            : repaired
+              ? "Diperbaiki sekali — belum diaudit ulang"
+              : report.status === "passed"
+                ? report.scope === "source_parts"
+                  ? "Lolos pemeriksaan bagian sumber"
+                  : "Lolos pemeriksaan"
+                : "Belum lengkap"}
       </summary>
       <p className="mt-2 leading-5 text-text-secondary">
         {report.requirements.length} kebutuhan diperiksa dari{" "}
@@ -32,6 +40,11 @@ export function DocumentValidationReport({
           perbaikan perlu ditinjau pengguna.
         </p>
       )}
+      {report.notes?.map((note, i) => (
+        <p key={i} className="mt-2 leading-5 text-text-secondary">
+          {note}
+        </p>
+      ))}
       <ul className="mt-2 flex max-h-96 flex-col gap-3 overflow-y-auto">
         {report.requirements.map((item) => (
           <li key={item.id}>

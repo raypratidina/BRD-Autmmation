@@ -328,7 +328,14 @@ export default function HomePage() {
         if (!line) continue;
         try {
           const parsed = JSON.parse(line);
-          if (parsed.type === "progress" && parsed.event) {
+          if (
+            parsed.type === "preview" &&
+            parsed.prototype &&
+            parsed.guardrail
+          ) {
+            setPrototype(parsed.prototype);
+            setGuardrail(parsed.guardrail);
+          } else if (parsed.type === "progress" && parsed.event) {
             pushProgressEvent(parsed.event as GenerationProgressEvent);
           } else if (parsed.type === "done" || parsed.type === "error") {
             finalPayload = parsed;
@@ -342,7 +349,10 @@ export default function HomePage() {
     if (buffer.trim()) {
       try {
         const parsed = JSON.parse(buffer.trim());
-        if (parsed.type === "progress" && parsed.event) {
+        if (parsed.type === "preview" && parsed.prototype && parsed.guardrail) {
+          setPrototype(parsed.prototype);
+          setGuardrail(parsed.guardrail);
+        } else if (parsed.type === "progress" && parsed.event) {
           pushProgressEvent(parsed.event as GenerationProgressEvent);
         } else if (parsed.type === "done" || parsed.type === "error") {
           finalPayload = parsed;
@@ -1066,7 +1076,7 @@ export default function HomePage() {
               showActionPanel ? "lg:col-span-8" : "lg:col-span-12",
             ].join(" ")}
           >
-            {loading ? (
+            {loading && !prototype ? (
               <GenerationProgressPanel
                 mode="generate"
                 active={loading}
@@ -1077,6 +1087,17 @@ export default function HomePage() {
               />
             ) : prototype ? (
               <>
+                {loading && (
+                  <GenerationProgressPanel
+                    mode="generate"
+                    active={loading}
+                    displayPercent={displayPercent}
+                    currentEvent={currentProgress}
+                    events={progressEvents}
+                    elapsedSeconds={elapsedSeconds}
+                    compact
+                  />
+                )}
                 {iterating && (
                   <GenerationProgressPanel
                     mode="iterate"

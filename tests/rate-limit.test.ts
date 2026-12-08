@@ -106,15 +106,31 @@ for (const phase of ["generate", "validate"] as const)
         undefined,
         phase === "validate",
       );
-      assert.equal(result.status, "token_limit");
-      if (result.status !== "token_limit") return;
+      const limits =
+        result.status === "token_limit"
+          ? result.tokenLimit
+          : result.prototype.tokenLimit!;
+      if (phase === "validate") {
+        assert.equal(result.status, "ok");
+        if (result.status === "ok")
+          assert.equal(
+            result.prototype.documentValidation?.status,
+            "audit_incomplete",
+          );
+      } else assert.equal(result.status, "token_limit");
       assert.deepEqual(
-        result.tokenLimit.events.map((e) => e.modelId),
+        limits.events.map((e) => e.modelId),
         ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"],
       );
-      assert.ok(result.tokenLimit.events.every((e) => e.stage === phase));
-      assert.equal(result.tokenLimit.retryAfterSeconds, 65);
-      assert.ok(requests.every((r) => r.max_completion_tokens === 4096));
+      assert.ok(limits.events.every((e) => e.stage === phase));
+      if (result.status === "token_limit")
+        assert.equal(limits.retryAfterSeconds, 65);
+      assert.ok(
+        requests.every(
+          (r) =>
+            r.max_completion_tokens >= 768 && r.max_completion_tokens <= 3072,
+        ),
+      );
       assert.ok(
         requests.every((r) => !r.messages[0].content.includes("JSON Schema:")),
       );

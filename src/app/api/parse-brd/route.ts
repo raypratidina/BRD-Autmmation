@@ -157,9 +157,17 @@ export async function POST(req: Request) {
       };
 
       const emitProgress = (event: GenerationProgressEvent) => {
+        if (event.preview) {
+          sendLine({
+            type: "preview",
+            prototype: event.preview,
+            guardrail: validateGeneratedCode(event.preview.tsxCode),
+          });
+        }
+        const { preview: _preview, ...statusEvent } = event;
         sendLine({
           type: "progress",
-          event: { ...event, timestamp: Date.now() },
+          event: { ...statusEvent, timestamp: Date.now() },
         });
       };
 

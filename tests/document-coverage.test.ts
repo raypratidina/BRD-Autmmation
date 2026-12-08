@@ -83,7 +83,7 @@ test("re-audit cannot delete or rewrite a requirement from the frozen inventory"
 });
 
 for (const repairFails of [false, true])
-  test(`upload ${repairFails ? "stops after one failed repair request without retry or fallback" : "maps a valid repair without a second audit or completeness gate"}`, async () => {
+  test(`upload ${repairFails ? "preserves the initial preview after one failed repair request without retry or fallback" : "maps a valid repair without a second audit or completeness gate"}`, async () => {
     const oldFetch = global.fetch;
     const oldKey = process.env.GROQ_API_KEY;
     process.env.GROQ_API_KEY = "test";
@@ -132,13 +132,25 @@ for (const repairFails of [false, true])
         true,
       );
       if (repairFails) {
-        assert.equal(result.status, "token_limit");
-        if (result.status === "token_limit")
-          assert.equal(result.tokenLimit.events[0].stage, "repair");
+        assert.equal(result.status, "ok");
+        if (result.status === "ok") {
+          assert.equal(
+            result.prototype.documentValidation?.status,
+            "repair_failed",
+          );
+          assert.equal(
+            result.prototype.projectTitle,
+            mobileDocument.project_title,
+          );
+          assert.equal(result.prototype.tokenLimit?.events[0].stage, "repair");
+        }
       } else {
         assert.equal(result.status, "ok");
         if (result.status === "ok") {
-          assert.equal(result.prototype.projectTitle, "Rancangan diperbaiki");
+          assert.equal(
+            result.prototype.projectTitle,
+            mobileDocument.project_title,
+          );
           assert.equal(
             result.prototype.documentValidation?.status,
             "repaired_unverified",

@@ -77,6 +77,9 @@ function snapshot(): TokenUsageInfo {
     stages,
   };
 }
+export function currentTokenUsage(): TokenUsageInfo {
+  return snapshot();
+}
 export function getTokenUsage(error: unknown): TokenUsageInfo | undefined {
   return (error as { tokenUsage?: TokenUsageInfo } | null)?.tokenUsage;
 }

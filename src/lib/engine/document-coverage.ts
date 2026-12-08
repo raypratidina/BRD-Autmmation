@@ -22,18 +22,25 @@ export interface CoverageRequirement {
   target_ids: string[];
 }
 export interface DocumentCoverage {
-  status: "passed" | "blocked" | "repaired_unverified";
+  status:
+    | "passed"
+    | "blocked"
+    | "repaired_unverified"
+    | "audit_incomplete"
+    | "repair_failed";
   source: "extracted_text";
   chunksChecked: number;
   sourceChars: number;
   repairAttempts: number;
   postRepairAudit?: "skipped";
+  scope?: "source_parts";
+  notes?: string[];
   requirements: CoverageRequirement[];
 }
 export class DocumentCoverageError extends Error {
   constructor(
     public report?: DocumentCoverage,
-    message = "Validator tidak dapat memastikan kelengkapan dokumen. Pratinjau ditahan; coba lagi.",
+    message = "Validator belum dapat memastikan kelengkapan dokumen. Hasil pemeriksaan belum terverifikasi.",
   ) {
     super(message);
   }
@@ -107,7 +114,7 @@ export function sourceChunks(text: string, chunkSize = 12000): string[] {
   if (chunks.length > 60)
     throw new DocumentCoverageError(
       undefined,
-      "Teks terlalu panjang untuk validasi lengkap. Pisahkan dokumen; pratinjau ditahan.",
+      "Teks terlalu panjang untuk pemeriksaan lengkap. Pisahkan dokumen per modul.",
     );
   return chunks;
 }

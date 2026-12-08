@@ -263,8 +263,20 @@ test("upload preview continues after one repair and labels the initial audit as 
   let attempts = 0;
   await page.route("**/api/parse-brd", async (route) => {
     const repaired = ++attempts > 1;
+    const provisional = attempts > 2;
     const report = {
-      status: repaired ? "repaired_unverified" : "passed",
+      status: provisional
+        ? "audit_incomplete"
+        : repaired
+          ? "repaired_unverified"
+          : "passed",
+      ...(provisional
+        ? {
+            notes: [
+              "Sebagian pemeriksaan belum selesai. Hasil ini perlu ditinjau.",
+            ],
+          }
+        : {}),
       source: "extracted_text",
       chunksChecked: 1,
       sourceChars: 55,
@@ -303,13 +315,11 @@ test("upload preview continues after one repair and labels the initial audit as 
     });
   });
   await page.goto("/");
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles({
-      name: "brd.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("Pengguna mengisi nama lengkap"),
-    });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "brd.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Pengguna mengisi nama lengkap"),
+  });
   const generate = page.getByRole("button", {
     name: "Buat pratinjau",
     exact: true,
@@ -350,6 +360,20 @@ test("upload preview continues after one repair and labels the initial audit as 
       exact: true,
     }),
   ).toBeVisible();
+  await generate.click();
+  await expect(
+    page.getByText(
+      "Validasi kebutuhan: Audit belum selesai — pratinjau sementara",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      "Sebagian pemeriksaan belum selesai. Hasil ini perlu ditinjau.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(page.getByTestId("mobile-canvas")).toBeVisible();
   await page.screenshot({
     path: "test-results/document-validation.png",
     fullPage: true,
@@ -433,4 +457,117 @@ test("rate limits identify the failed validation stage without claiming all mode
     path: "test-results/rate-limit-stage.png",
     fullPage: true,
   });
+});
+
+test("a streamed partial preview is visible while generation is still running", async ({
+  page,
+}) => {
+  await configureProviders(page);
+  const prototype = {
+    projectTitle: "Ruang Kita — pratinjau sementara",
+    generatedBy: "groq",
+    modelUsed: "openai/gpt-oss-120b",
+    summary: "Bagian lain masih diproses.",
+    screensList: [],
+    usedComponents: [],
+    detectedFlowType: "vertical_stack",
+    tsxCode: exportPrototypeTsx(mobileDocument),
+    document: mobileDocument,
+    project_metadata: mobileDocument.project_metadata,
+    documentValidation: {
+      status: "audit_incomplete",
+      source: "extracted_text",
+      sourceChars: 3000,
+      chunksChecked: 0,
+      repairAttempts: 0,
+      requirements: [],
+      notes: ["Generasi masih berjalan. Ini belum merupakan hasil akhir."],
+    },
+  };
+  await page.addInitScript(
+    ({ prototype }) => {
+      const original = window.fetch.bind(window);
+      window.fetch = async (input, init) => {
+        const url =
+          typeof input === "string"
+            ? input
+            : input instanceof Request
+              ? input.url
+              : input.href;
+        if (!url.includes("/api/parse-brd")) return original(input, init);
+        const encoder = new TextEncoder();
+        return new Response(
+          new ReadableStream({
+            start(controller) {
+              const guardrail = {
+                passed: true,
+                checkedImports: 2,
+                violations: [],
+              };
+              controller.enqueue(
+                encoder.encode(
+                  JSON.stringify({ type: "preview", prototype, guardrail }) +
+                    "\n",
+                ),
+              );
+              (window as any).__finishBrdPreview = () => {
+                controller.enqueue(
+                  encoder.encode(
+                    JSON.stringify({
+                      type: "done",
+                      prototype: {
+                        ...prototype,
+                        projectTitle: "Ruang Kita selesai",
+                        documentValidation: undefined,
+                      },
+                      guardrail,
+                    }) + "\n",
+                  ),
+                );
+                controller.close();
+              };
+            },
+          }),
+          { headers: { "content-type": "application/x-ndjson" } },
+        );
+      };
+    },
+    { prototype },
+  );
+  await page.goto("/");
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "stream.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Kebutuhan Android"),
+  });
+  const generate = page.getByRole("button", {
+    name: "Buat pratinjau",
+    exact: true,
+  });
+  await generate.click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Ruang Kita — pratinjau sementara",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.getByTestId("mobile-canvas")).toBeVisible();
+  await expect(
+    page.getByText(
+      "Generasi masih berjalan. Ini belum merupakan hasil akhir.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^Membuat pratinjau/ }),
+  ).toBeDisabled();
+  await page.screenshot({
+    path: "test-results/partial-stream.png",
+    fullPage: true,
+  });
+  await page.evaluate(() => (window as any).__finishBrdPreview());
+  await expect(
+    page.getByRole("heading", { name: "Ruang Kita selesai", exact: true }),
+  ).toBeVisible();
+  await expect(generate).toBeEnabled();
 });
