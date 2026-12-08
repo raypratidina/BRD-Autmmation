@@ -13,7 +13,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Buka http://localhost:3000. Field pada halaman awal mengikuti urutan:
+Buka http://localhost:3000. Default provider adalah **Groq** dengan model **GPT-OSS 120B (`openai/gpt-oss-120b`)**, tersedia pada kuota gratis Groq. Key tetap dipasang melalui Pengaturan API. Provider/model lain dapat dipilih manual. Field pada halaman awal mengikuti urutan:
 
 1. **Provider AI:** pilih Groq atau OpenRouter.
 2. **Model AI:** pilih model aktif dari provider tersebut. Kedua field selalu tampil tanpa membuka Pengaturan.

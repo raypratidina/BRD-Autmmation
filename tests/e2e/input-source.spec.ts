@@ -35,6 +35,11 @@ test("homepage shows provider, model, then an explicit source choice without ope
   const source = page.getByRole("group", { name: "Sumber input", exact: true });
   await expect(provider).toBeVisible();
   await expect(model).toBeVisible();
+  await expect(provider).toHaveValue("groq");
+  await expect(model).toHaveValue("openai/gpt-oss-120b");
+  await expect(model.locator("option:checked")).toHaveText(
+    "Groq • GPT-OSS 120B (gratis)",
+  );
   await expect(source).toBeVisible();
   await expect(
     page.getByText("Panduan desain UI UX Pro Max aktif", { exact: true }),
@@ -307,13 +312,11 @@ test("upload audit shows source evidence and blocks an incomplete replacement", 
     });
   });
   await page.goto("/");
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles({
-      name: "brd.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("Pengguna mengisi nama lengkap"),
-    });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "brd.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Pengguna mengisi nama lengkap"),
+  });
   const generate = page.getByRole("button", {
     name: "Buat pratinjau",
     exact: true,

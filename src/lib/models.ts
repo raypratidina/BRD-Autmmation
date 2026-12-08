@@ -17,8 +17,9 @@ export const AVAILABLE_MODELS: ModelOption[] = [
   {
     id: "openai/gpt-oss-120b",
     provider: "groq",
-    label: "Groq • GPT-OSS 120B",
-    description: "Ekstraksi dokumen kompleks",
+    label: "Groq • GPT-OSS 120B (gratis)",
+    description: "Ekstraksi dokumen kompleks · kuota gratis Groq",
+    costTier: "free",
   },
   {
     id: "qwen/qwen3.8-27b",

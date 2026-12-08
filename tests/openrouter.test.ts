@@ -37,6 +37,8 @@ test("OpenRouter key verification uses authenticated metadata endpoint, status n
     return new Response(JSON.stringify({ data: { limit_remaining: 0 } }));
   };
   try {
+    assert.equal(getActiveProvider(), "groq");
+    process.env.AI_PROVIDER = "openrouter";
     assert.equal(getActiveProvider(), "openrouter");
     assert.equal(
       await verifyProviderKey("openrouter", process.env.OPENROUTER_API_KEY),

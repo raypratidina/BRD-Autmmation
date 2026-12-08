@@ -21,10 +21,7 @@ const CONFIG = {
 export function getActiveProvider(): AiProvider {
   return isAiProvider(process.env.AI_PROVIDER)
     ? process.env.AI_PROVIDER
-    : process.env.OPENROUTER_API_KEY?.trim() &&
-        !process.env.GROQ_API_KEY?.trim()
-      ? "openrouter"
-      : "groq";
+    : "groq";
 }
 export function getProviderConfig(provider: AiProvider = getActiveProvider()) {
   return {
