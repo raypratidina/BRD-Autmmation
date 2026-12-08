@@ -24,14 +24,16 @@ export const AVAILABLE_MODELS: ModelOption[] = [
   {
     id: "qwen/qwen3.8-27b",
     provider: "groq",
-    label: "Groq • Qwen 3.8 27B",
-    description: "Ekstraksi teks dokumen",
+    label: "Groq • Qwen 3.8 27B (gratis)",
+    description: "Ekstraksi teks dokumen · kuota gratis Groq",
+    costTier: "free",
   },
   {
     id: "openai/gpt-oss-20b",
     provider: "groq",
-    label: "Groq • GPT-OSS 20B",
-    description: "Ekstraksi teks",
+    label: "Groq • GPT-OSS 20B (gratis)",
+    description: "Ekstraksi teks · kuota gratis Groq",
+    costTier: "free",
   },
   {
     id: "openrouter/free",
