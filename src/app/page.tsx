@@ -21,6 +21,7 @@ import {
 import { Alert, Badge, Button, Card, Input, Modal } from "@/components/ds";
 import { SettingsMenu } from "@/components/SettingsMenu";
 import { PreviewEmptyState } from "@/components/PreviewEmptyState";
+import { ResponsiveInputPanel } from "@/components/ResponsiveInputPanel";
 import { PrototypeCanvas } from "@/components/prototype/PrototypeCanvas";
 import { DynamicCodeRenderer } from "@/components/DynamicCodeRenderer";
 import { GenerationProgressPanel } from "@/components/GenerationProgressPanel";
@@ -79,6 +80,7 @@ export default function HomePage() {
   const [iterating, setIterating] = useState(false);
   const [showRegistry, setShowRegistry] = useState(false);
   const [showActionPanel, setShowActionPanel] = useState(true);
+  const [inputPanelExpanded, setInputPanelExpanded] = useState(true);
   const [showIteratePanel, setShowIteratePanel] = useState(true);
   const [showHowToUse, setShowHowToUse] = useState(false);
   const [howToUseTab, setHowToUseTab] = useState<HowToUseTabId>("how-to-use");
@@ -494,6 +496,7 @@ export default function HomePage() {
   const handleUseExamplePrompt = () => {
     if (isBusy) return;
     setShowActionPanel(true);
+    setInputPanelExpanded(true);
     setInputSource("prompt");
     setBrdText(SAMPLE_BRD);
     window.requestAnimationFrame(() => {
@@ -541,7 +544,10 @@ export default function HomePage() {
             <Button
               variant="tertiary"
               size="sm"
-              onClick={() => setShowActionPanel(true)}
+              onClick={() => {
+                setShowActionPanel(true);
+                setInputPanelExpanded(true);
+              }}
               aria-label="Buka panel input"
               title="Buka panel input"
             >
@@ -579,21 +585,9 @@ export default function HomePage() {
           {/* Left Panel (Action Section — collapsible) */}
           {showActionPanel && (
             <div className="lg:col-span-4 min-w-0 flex flex-col gap-5">
-              <Card
-                title="Mulai desain"
-                subtitle="Pilih AI, lalu tentukan sumber kebutuhan aplikasi."
-                elevated
-                action={
-                  <Button
-                    variant="tertiary"
-                    size="sm"
-                    onClick={() => setShowActionPanel(false)}
-                    title="Tutup panel aksi agar tampilan preview lebih luas"
-                  >
-                    <PanelLeftClose className="w-3.5 h-3.5" />
-                    Tutup
-                  </Button>
-                }
+              <ResponsiveInputPanel
+                expanded={inputPanelExpanded}
+                onExpandedChange={setInputPanelExpanded}
               >
                 <div className="flex flex-col gap-5">
                   <p className="flex items-center gap-2 text-xs text-text-info">
@@ -795,7 +789,7 @@ export default function HomePage() {
                       : "Buat pratinjau"}
                   </Button>
                 </div>
-              </Card>
+              </ResponsiveInputPanel>
 
               {prototype && guardrail && (
                 <Card title="Hasil analisis" subtitle={prototype.summary}>
@@ -1056,7 +1050,10 @@ export default function HomePage() {
                     <Button
                       variant={showActionPanel ? "tertiary" : "primary"}
                       size="sm"
-                      onClick={() => setShowActionPanel((prev) => !prev)}
+                      onClick={() => {
+                        setShowActionPanel((prev) => !prev);
+                        setInputPanelExpanded(true);
+                      }}
                       title={
                         showActionPanel
                           ? "Perluas tampilan preview"

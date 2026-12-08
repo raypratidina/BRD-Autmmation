@@ -21,6 +21,8 @@ Buka http://localhost:3000. Field pada halaman awal mengikuti urutan:
 
 Klik **Buat pratinjau** setelah sumber terisi dan model dipilih. Dokumen dan prompt disimpan terpisah saat berganti sumber; hanya sumber yang sedang dipilih yang dikirim. Mode Otomatis memilih canvas dari metadata perangkat. Pilihan Mobile/Desktop hanya mengubah pratinjau. Revisi membawa JSON sebelumnya sebagai konteks teks.
 
+Panel **Mulai desain** menjadi accordion pada ponsel (lebar layar di bawah 768px), terbuka secara default dan dapat ditutup lewat judulnya. Pada tablet/desktop (768px ke atas), isi panel langsung terlihat tanpa accordion. Menutup accordion tidak menghapus file atau draft prompt; tombol contoh prompt membukanya kembali dan memfokuskan editor. Perubahan ukuran layar tetap mempertahankan input.
+
 Semua bantuan dan konfigurasi tersedia melalui satu tombol **Pengaturan** di kanan atas header: **Cara kerja sistem**, **Panduan lengkap**, **Pengaturan model**, **Pengaturan API**, dan **Daftar design system**. Daftar komponen terbuka dalam dialog. Menu mendukung klik di luar, Escape, serta navigasi keyboard; dialog mengelola fokus dan dapat digulir pada layar kecil.
 
 Area pratinjau awal menampilkan empty state dengan ilustrasi dan tombol **Gunakan contoh prompt**. Tombol ini membuka panel input, memilih prompt langsung, dan mengisi contoh untuk diedit. AI hanya dijalankan setelah pengguna memilih **Buat pratinjau**. Empty state digantikan oleh canvas ketika generasi berhasil.
@@ -91,4 +93,4 @@ npm run test:e2e
 
 Pengujian fungsi/integrasi mencakup ekstraksi teks, gambar yang diabaikan, penolakan scan tanpa teks, payload AI hanya teks, JSON/NDJSON, schema, mock data, canvas dan provider. E2E menguji urutan field halaman awal, daftar model berdasarkan provider, pilihan sumber, pengiriman sumber aktif, validasi input kosong/model nonaktif, upload serta interaksi browser dengan respons AI tiruan, tanpa biaya inference. Ketepatan interpretasi AI terhadap BRD pengguna tetap perlu diuji dengan key dan dokumen pengguna.
 
-Hasil pemeriksaan 8 Desember 2026: 28 pengujian fungsi/integrasi, 14 pengujian browser, TypeScript, dan build produksi lulus.
+Hasil pemeriksaan 8 Desember 2026: 28 pengujian fungsi/integrasi, 16 pengujian browser, TypeScript, dan build produksi lulus.
