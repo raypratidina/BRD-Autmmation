@@ -24,9 +24,9 @@ body {
   color: var(--color-text-default);
 }
 
-/* Application surface override: every card shares a flat black 1px frame. */
+/* Application surface override: every card shares a flat gray 1px frame. */
 :root {
-  --card-border-color: #000000;
+  --card-border-color: #C4C4C4;
   --shadow-xs: 0 0 #0000;
   --shadow-kin-1: 0 0 #0000;
   --shadow-kin-2: 0 0 #0000;

@@ -83,7 +83,7 @@ const PIPELINE_STAGES = [
     badgeVariant: "primary" as const,
     icon: Palette,
     detail:
-      "Foundation (warna, spacing, sizing, font, radius) memakai token KIN yang sudah tersimpan di repositori. Komponen UI diambil dari Flowbite (Flowbite-first) yang seluruh visualnya diikat ke token KIN — dan hanya memakai komponen KIN Fallback (seperti PageHeader) jika tidak tersedia di Flowbite. Semua card menggunakan bingkai hitam 1px tanpa shadow.",
+      "Foundation (warna, spacing, sizing, font, radius) memakai token KIN yang sudah tersimpan di repositori. Komponen UI diambil dari Flowbite (Flowbite-first) yang seluruh visualnya diikat ke token KIN — dan hanya memakai komponen KIN Fallback (seperti PageHeader) jika tidak tersedia di Flowbite. Semua card menggunakan bingkai #C4C4C4 1px tanpa shadow.",
   },
   {
     stage: "4",

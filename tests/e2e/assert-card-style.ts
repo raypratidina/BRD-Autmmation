@@ -38,7 +38,7 @@ export async function expectFlatCards(page: Page, minimum = 1) {
     surfaces.filter(
       (surface) =>
         surface.widths.some((value) => value !== "1px") ||
-        surface.colors.some((value) => value !== "rgb(0, 0, 0)") ||
+        surface.colors.some((value) => value !== "rgb(196, 196, 196)") ||
         surface.styles.some((value) => value !== "solid") ||
         surface.shadow !== "none" ||
         surface.radius !== (surface.phone ? "32px" : "12px"),
