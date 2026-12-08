@@ -205,19 +205,6 @@ export function GenerationProgressPanel({
             </p>
           </div>
         )}
-        {/* Main Flowbite-KIN ProgressBar */}
-        <ProgressBar
-          value={displayPercent}
-          label={currentEvent?.label || "Memulai proses..."}
-          size={compact ? "md" : "lg"}
-          variant={barVariant}
-          animated={active}
-        />
-        <p className="text-xs text-text-secondary">
-          Persentase menunjukkan tahapan yang selesai, bukan perkiraan waktu.
-          Angka tetap selama menunggu atau memproses satu bagian.
-        </p>
-
         {/* 5-Stage Visual Stepper */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           {STAGES.map((stage) => {
@@ -264,6 +251,19 @@ export function GenerationProgressPanel({
             );
           })}
         </div>
+
+        {/* Main Flowbite-KIN ProgressBar */}
+        <ProgressBar
+          value={displayPercent}
+          label={currentEvent?.label || "Memulai proses..."}
+          size={compact ? "md" : "lg"}
+          variant={barVariant}
+          animated={active}
+        />
+        <p className="text-xs text-text-secondary">
+          Persentase menunjukkan tahapan yang selesai, bukan perkiraan waktu.
+          Angka tetap selama menunggu atau memproses satu bagian.
+        </p>
 
         {/* Live System Activity Log */}
         {!compact && events.length > 0 && (
