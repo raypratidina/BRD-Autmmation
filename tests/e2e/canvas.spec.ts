@@ -65,6 +65,9 @@ test("mobile autoselect, unknown component fallback, search, details, navigation
   expect((await canvas.boundingBox())?.width).toBe(390);
   await expect(page.getByTestId("desktop-canvas")).toHaveCount(0);
   await expect(canvas.getByText("Data contoh untuk pratinjau")).toBeVisible();
+  const analysis = page.getByTestId("analysis-accordion");
+  await expect(analysis).not.toHaveAttribute("open", "");
+  await analysis.locator(":scope > summary").click();
   await expect(
     page.getByText("Mode baca: teks saja", { exact: true }),
   ).toBeVisible();

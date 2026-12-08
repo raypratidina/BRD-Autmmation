@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import {
-  CheckCircle2,
   Code2,
   Copy,
   Eye,
@@ -24,6 +23,7 @@ import { PreviewEmptyState } from "@/components/PreviewEmptyState";
 import { ResponsiveInputPanel } from "@/components/ResponsiveInputPanel";
 import { PrototypeCanvas } from "@/components/prototype/PrototypeCanvas";
 import { DynamicCodeRenderer } from "@/components/DynamicCodeRenderer";
+import { AnalysisAccordion } from "@/components/AnalysisAccordion";
 import { GenerationProgressPanel } from "@/components/GenerationProgressPanel";
 import { HowToUseModal, type HowToUseTabId } from "@/components/HowToUseModal";
 import registry from "@/design-system/component-registry.json";
@@ -708,130 +708,6 @@ export default function HomePage() {
                   <DocumentValidationReport report={failedValidation} />
                 </Card>
               )}
-              {prototype && guardrail && (
-                <Card title="Hasil analisis" subtitle={prototype.summary}>
-                  <div className="flex flex-col gap-3 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="text-text-secondary">Mode Engine</span>
-                      <Badge variant="info">
-                        {`${PROVIDER_LABELS[prototype.generatedBy]} (${prototype.modelUsed || "LLM"})`}
-                      </Badge>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-text-secondary">Perangkat</span>
-                      <Badge variant="primary">
-                        {prototype.project_metadata?.device_target || "mobile"}{" "}
-                        · {prototype.project_metadata?.viewport_width || 390}px
-                      </Badge>
-                    </div>
-                    <p className="text-text-secondary">Mode baca: teks saja</p>
-                    {prototype.tokenUsage && (
-                      <TokenUsageReport usage={prototype.tokenUsage} />
-                    )}
-                    {prototype.documentValidation && (
-                      <DocumentValidationReport
-                        report={prototype.documentValidation}
-                      />
-                    )}
-                    {prototype.documentMetrics?.parser && (
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-text-secondary">
-                          Pembaca dokumen
-                        </span>
-                        <Badge variant="info">
-                          {prototype.documentMetrics.parser === "docling"
-                            ? `Docling ${prototype.documentMetrics.parserVersion || ""}`.trim()
-                            : "Parser teks bawaan"}
-                        </Badge>
-                      </div>
-                    )}
-                    {prototype.designGuidance?.skill === "ui-ux-pro-max" && (
-                      <div className="flex flex-col gap-1.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-text-secondary">
-                            Panduan desain
-                          </span>
-                          <Badge variant="success">UI UX Pro Max</Badge>
-                        </div>
-                        <p className="text-text-secondary">
-                          {prototype.designGuidance.ruleIds.length} panduan UX
-                          disertakan saat menyusun desain ini.
-                        </p>
-                      </div>
-                    )}
-                    {prototype.documentMetrics?.warnings?.map((warning, i) => (
-                      <Alert
-                        key={i}
-                        variant="warning"
-                        title="Catatan dokumen"
-                        description={warning}
-                      />
-                    ))}
-                    <div className="flex items-center justify-between">
-                      <span className="text-text-secondary">
-                        Flow Terdeteksi
-                      </span>
-                      <span className="font-semibold text-text-default">
-                        {prototype.detectedFlowType}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-text-secondary">
-                        Status Kuota Token
-                      </span>
-                      <Badge
-                        variant={
-                          prototype.tokenLimit?.hit ? "danger" : "success"
-                        }
-                      >
-                        {prototype.tokenLimit?.hit
-                          ? `Token Limit (${prototype.tokenLimit.events.length})`
-                          : "Aman (Normal)"}
-                      </Badge>
-                    </div>
-                    {prototype.tokenLimit?.hit && (
-                      <Alert
-                        variant="warning"
-                        title="Indikator Token Limit Tercapai"
-                        description={prototype.tokenLimit.events
-                          .map(
-                            (ev) =>
-                              `[${ev.provider.toUpperCase()}] ${ev.reason}`,
-                          )
-                          .join(" • ")}
-                      />
-                    )}
-                    <div className="flex items-center justify-between">
-                      <span className="text-text-secondary">
-                        Kepatuhan Token & DS
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-semibold text-text-success">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        {guardrail.passed
-                          ? "100% Valid"
-                          : `${guardrail.violations.length} Issue`}
-                      </span>
-                    </div>
-                    {!guardrail.passed && (
-                      <Alert
-                        variant="warning"
-                        title="Peringatan Guardrail"
-                        description={guardrail.violations.join(" | ")}
-                      />
-                    )}
-                    <div>
-                      <p className="text-text-secondary mb-1.5">Alur / Step:</p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {prototype.screensList.map((s, idx) => (
-                          <Badge key={idx} variant="primary">
-                            {s}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </Card>
-              )}
 
               {prototype?.documentMetrics && (
                 <Card
@@ -983,6 +859,12 @@ export default function HomePage() {
                     }
                     previewAvailable
                     compact
+                  />
+                )}
+                {guardrail && (
+                  <AnalysisAccordion
+                    prototype={prototype}
+                    guardrail={guardrail}
                   />
                 )}
                 <div className="flex flex-wrap items-center justify-between gap-3 bg-surface-default px-4 py-3 rounded-kin-lg border border-border-default">

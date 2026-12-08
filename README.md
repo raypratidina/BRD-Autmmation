@@ -182,3 +182,6 @@ Setiap panggilan AI dibatasi 60 detik, termasuk pembacaan body respons. Jika tim
 Browser membatasi waktu tanpa pembaruan selama 90 detik, termasuk saat menunggu header respons. Event jeda kuota mendapat toleransi sampai estimasi jeda ditambah 30 detik (maksimal toleransi 150 detik). Batas ini berlaku untuk waktu diam, bukan total durasi BRD. Event akhir `done` atau `error` langsung mengakhiri loading tanpa menunggu koneksi ditutup. Stream yang terputus tanpa hasil akhir juga mengakhiri loading dan mempertahankan snapshot terakhir.
 
 Tombol **Hentikan proses** membatalkan request browser. Sinyal pembatalan diteruskan ke generasi server dan provider; antrean memeriksa sinyal sebelum mengirim permintaan berikutnya. Tombol input/generate kembali aktif saat proses berakhir atau dihentikan. Pratinjau yang telah diterima tetap tersedia dan tidak diklaim lengkap. Tidak ada retry otomatis setelah timeout; pengguna dapat mencoba kembali secara manual.
+
+
+Hasil analisis tersedia sebagai accordion di kolom pratinjau, tepat setelah panel progres ketika generasi masih berjalan. Accordion tertutup saat hasil pertama muncul dan pada generasi baru; pengguna dapat membukanya dengan klik, Enter, atau Space. Rincian model, token, validasi dan catatan dokumen tetap diperbarui selama streaming, dan pilihan buka/tutup dipertahankan saat hasil sementara diganti hasil akhir.

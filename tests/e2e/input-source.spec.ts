@@ -325,6 +325,14 @@ test("upload preview continues after one repair and labels the initial audit as 
     exact: true,
   });
   await generate.click();
+  await expect(page.getByTestId("analysis-accordion")).not.toHaveAttribute(
+    "open",
+    "",
+  );
+  await page
+    .getByTestId("analysis-accordion")
+    .locator(":scope > summary")
+    .click();
   await expect(page.getByTestId("mobile-canvas")).toBeVisible();
   await page
     .getByText("Validasi kebutuhan: Lolos pemeriksaan", { exact: true })
@@ -338,6 +346,14 @@ test("upload preview continues after one repair and labels the initial audit as 
     }),
   ).toBeVisible();
   await generate.click();
+  await expect(page.getByTestId("analysis-accordion")).not.toHaveAttribute(
+    "open",
+    "",
+  );
+  await page
+    .getByTestId("analysis-accordion")
+    .locator(":scope > summary")
+    .click();
   await expect(
     page.getByText(
       "Validasi kebutuhan: Diperbaiki sekali — belum diaudit ulang",
@@ -361,6 +377,14 @@ test("upload preview continues after one repair and labels the initial audit as 
     }),
   ).toBeVisible();
   await generate.click();
+  await expect(page.getByTestId("analysis-accordion")).not.toHaveAttribute(
+    "open",
+    "",
+  );
+  await page
+    .getByTestId("analysis-accordion")
+    .locator(":scope > summary")
+    .click();
   await expect(
     page.getByText(
       "Validasi kebutuhan: Audit belum selesai — pratinjau sementara",
@@ -575,6 +599,37 @@ test("a streamed partial preview is visible while generation is still running", 
     }),
   ).toBeVisible();
   await expect(page.getByTestId("mobile-canvas")).toBeVisible();
+  const analysis = page.getByTestId("analysis-accordion");
+  const analysisToggle = analysis.locator(":scope > summary");
+  await expect(analysis).not.toHaveAttribute("open", "");
+  await expect(
+    analysis.getByText("Mode Engine", { exact: true }),
+  ).not.toBeVisible();
+  const progressBox = await page
+    .getByRole("heading", {
+      name: "Pratinjau tersedia, proses masih berjalan",
+      exact: true,
+    })
+    .locator("xpath=../../..")
+    .boundingBox();
+  const analysisBox = await analysis.boundingBox();
+  const canvasBox = await page.getByTestId("mobile-canvas").boundingBox();
+  expect(analysisBox!.y).toBeGreaterThanOrEqual(
+    progressBox!.y + progressBox!.height,
+  );
+  expect(analysisBox!.y).toBeLessThan(canvasBox!.y);
+  await expect(
+    page
+      .getByRole("region", { name: "Mulai desain", exact: true })
+      .getByText("Hasil analisis", { exact: true }),
+  ).toHaveCount(0);
+  await analysisToggle.focus();
+  await analysisToggle.press("Enter");
+  await expect(analysis).toHaveAttribute("open", "");
+  await expect(
+    analysis.getByText("Mode Engine", { exact: true }),
+  ).toBeVisible();
+
   await expect(
     page.getByText("Penyusunan rancangan: 1 dari 3 bagian selesai.", {
       exact: true,
@@ -593,7 +648,15 @@ test("a streamed partial preview is visible while generation is still running", 
     "Melanjutkan antrean permintaan…",
   );
   await expect(bar).toHaveAttribute("aria-valuenow", "50");
+  await analysisToggle.press("Space");
+  await expect(analysis).not.toHaveAttribute("open", "");
   await page.setViewportSize({ width: 375, height: 812 });
+  await expect(analysisToggle).toBeVisible();
+  await analysisToggle.click();
+  await expect(
+    analysis.getByText("Mode Engine", { exact: true }),
+  ).toBeVisible();
+
   await expect(page.getByRole("timer")).toBeVisible();
   expect(
     await page.evaluate(
@@ -629,6 +692,7 @@ test("a streamed partial preview is visible while generation is still running", 
     page.getByRole("heading", { name: "Ruang Kita selesai", exact: true }),
   ).toBeVisible();
   await expect(generate).toBeEnabled();
+  await expect(analysis).toHaveAttribute("open", "");
   await expect(page.getByRole("heading", { name: /Revisi Cepat/ })).toHaveCount(
     0,
   );
