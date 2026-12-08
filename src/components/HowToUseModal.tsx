@@ -83,7 +83,7 @@ const PIPELINE_STAGES = [
     badgeVariant: "primary" as const,
     icon: Palette,
     detail:
-      "Foundation (warna, spacing, sizing, font, radius, shadow) memakai token KIN yang sudah tersimpan di repositori. Komponen UI diambil dari Flowbite (Flowbite-first) yang seluruh visualnya diikat ke token KIN — dan hanya memakai komponen KIN Fallback (seperti PageHeader) jika tidak tersedia di Flowbite.",
+      "Foundation (warna, spacing, sizing, font, radius) memakai token KIN yang sudah tersimpan di repositori. Komponen UI diambil dari Flowbite (Flowbite-first) yang seluruh visualnya diikat ke token KIN — dan hanya memakai komponen KIN Fallback (seperti PageHeader) jika tidak tersedia di Flowbite. Semua card menggunakan bingkai hitam 1px tanpa shadow.",
   },
   {
     stage: "4",
@@ -181,7 +181,7 @@ export function HowToUseModal({
                 return (
                   <div
                     key={item.step}
-                    className="flex items-start gap-kin-12 p-kin-12 rounded-kin-md bg-surface-secondary border border-border-disable-secondary"
+                    className="flex items-start gap-kin-12 p-kin-12 kin-card bg-surface-secondary"
                   >
                     <div className="w-9 h-9 rounded-kin-md bg-brand-primary text-text-default font-bold text-kin-caption flex items-center justify-center shrink-0">
                       <Icon className="w-4 h-4" />
@@ -240,7 +240,7 @@ export function HowToUseModal({
 
             {/* Design System Layer Architecture */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-kin-10">
-              <div className="p-kin-12 rounded-kin-md border border-border-warning bg-surface-warning/50">
+              <div className="p-kin-12 kin-card bg-surface-warning/50">
                 <Badge variant="warning">Layer 1 • Foundation</Badge>
                 <h5 className="text-kin-subtitle-secondary font-bold text-text-default mt-kin-8">
                   Token KIN repositori
@@ -253,7 +253,7 @@ export function HowToUseModal({
                   Elevation.
                 </p>
               </div>
-              <div className="p-kin-12 rounded-kin-md border border-border-info/30 bg-surface-info/60">
+              <div className="p-kin-12 kin-card bg-surface-info/60">
                 <Badge variant="info">Layer 2 • Komponen Utama</Badge>
                 <h5 className="text-kin-subtitle-secondary font-bold text-text-default mt-kin-8">
                   Flowbite-First ({flowbiteCount})
@@ -264,7 +264,7 @@ export function HowToUseModal({
                   dengan styling 100% token KIN.
                 </p>
               </div>
-              <div className="p-kin-12 rounded-kin-md border border-border-default bg-surface-secondary">
+              <div className="p-kin-12 kin-card bg-surface-secondary">
                 <Badge variant="primary">Layer 3 • Fallback</Badge>
                 <h5 className="text-kin-subtitle-secondary font-bold text-text-default mt-kin-8">
                   KIN Fallback ({fallbackCount})
@@ -284,7 +284,7 @@ export function HowToUseModal({
                 return (
                   <div
                     key={item.stage}
-                    className="flex items-start gap-kin-12 p-kin-12 rounded-kin-md border border-border-disable-secondary bg-surface-default"
+                    className="flex items-start gap-kin-12 p-kin-12 kin-card bg-surface-default"
                   >
                     <div className="w-8 h-8 rounded-kin-md bg-surface-secondary border border-border-default flex items-center justify-center shrink-0 mt-0.5">
                       <Icon className="w-4 h-4 text-text-default" />
@@ -305,7 +305,7 @@ export function HowToUseModal({
               })}
             </div>
 
-            <div className="flex items-center gap-kin-8 p-kin-12 rounded-kin-md bg-surface-success border border-border-success/30 text-kin-caption text-text-default">
+            <div className="flex items-center gap-kin-8 p-kin-12 kin-card bg-surface-success text-kin-caption text-text-default">
               <CheckCircle2 className="w-4 h-4 text-text-success shrink-0" />
               <span>
                 Setiap hasil generate menampilkan bukti{" "}

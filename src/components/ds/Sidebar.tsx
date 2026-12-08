@@ -25,13 +25,16 @@ export interface SidebarProps {
 }
 
 function renderSidebarIcon(
-  icon?: React.ReactNode | React.ComponentType<{ className?: string }>
+  icon?: React.ReactNode | React.ComponentType<{ className?: string }>,
 ) {
   if (!icon) return null;
   if (React.isValidElement(icon)) return icon;
   if (
     typeof icon === "function" ||
-    (typeof icon === "object" && icon !== null && "$$typeof" in icon && "render" in icon)
+    (typeof icon === "object" &&
+      icon !== null &&
+      "$$typeof" in icon &&
+      "render" in icon)
   ) {
     const IconComp = icon as React.ComponentType<{ className?: string }>;
     return <IconComp className="w-4 h-4 shrink-0" />;
@@ -87,7 +90,11 @@ export function Sidebar({
           ].join(" ")}
         >
           <span className="sr-only">Open sidebar</span>
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          {mobileOpen ? (
+            <X className="w-5 h-5" />
+          ) : (
+            <Menu className="w-5 h-5" />
+          )}
         </button>
       </div>
 
@@ -126,7 +133,8 @@ export function Sidebar({
             {safeItems.map((item, idx) => {
               const itemId = item.id ?? item.label;
               const isActive =
-                item.active ?? (activeId !== undefined ? activeId === itemId : idx === 0);
+                item.active ??
+                (activeId !== undefined ? activeId === itemId : idx === 0);
 
               return (
                 <li key={itemId}>
@@ -141,10 +149,10 @@ export function Sidebar({
                     className={[
                       "w-full flex items-center gap-kin-10 px-kin-12 py-kin-10 rounded-base text-kin-body-secondary font-semibold transition-colors cursor-pointer text-left group",
                       isActive
-                        ? "bg-brand text-heading shadow-xs"
+                        ? "bg-brand text-heading "
                         : isNavy
-                        ? "text-text-inverse/80 hover:bg-brand-navy-900 hover:text-text-inverse"
-                        : "text-body hover:bg-neutral-tertiary hover:text-heading",
+                          ? "text-text-inverse/80 hover:bg-brand-navy-900 hover:text-text-inverse"
+                          : "text-body hover:bg-neutral-tertiary hover:text-heading",
                     ].join(" ")}
                   >
                     {renderSidebarIcon(item.icon)}
@@ -156,8 +164,8 @@ export function Sidebar({
                           isActive
                             ? "bg-brand-secondary text-text-inverse"
                             : isNavy
-                            ? "bg-brand-navy-900 text-text-inverse"
-                            : "bg-neutral-secondary-medium border border-default text-heading",
+                              ? "bg-brand-navy-900 text-text-inverse"
+                              : "bg-neutral-secondary-medium border border-default text-heading",
                         ].join(" ")}
                       >
                         {item.badge}

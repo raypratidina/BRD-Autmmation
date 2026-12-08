@@ -123,8 +123,6 @@ export function GenerationProgressPanel({
 
   return (
     <Card
-      elevated
-      className={compact ? "border-brand-secondary/30" : ""}
       title={
         isComplete
           ? "Proses Generate Selesai"
@@ -195,7 +193,7 @@ export function GenerationProgressPanel({
           </div>
         )}
         {waitUntil && (
-          <div className="rounded-kin-md border border-border-warning bg-surface-warning p-3 text-sm text-text-default">
+          <div className="kin-card bg-surface-warning p-3 text-sm text-text-default">
             <p className="font-semibold" role="timer" aria-live="off">
               {waitSeconds > 0
                 ? `Jeda kuota: permintaan berikutnya dalam sekitar ${waitSeconds} detik`
@@ -231,16 +229,16 @@ export function GenerationProgressPanel({
               <div
                 key={stage.id}
                 className={[
-                  "p-2.5 rounded-kin-md border transition-all flex items-center gap-2",
+                  "kin-card p-2.5 transition-all flex items-center gap-2",
                   state === "done"
-                    ? "bg-surface-success border-border-success/30 text-text-default"
+                    ? "bg-surface-success text-text-default"
                     : state === "active"
-                      ? "bg-brand-primary/20 border-border-warning text-text-default shadow-xs"
+                      ? "bg-brand-primary/20 text-text-default "
                       : state === "warning"
-                        ? "bg-surface-warning border-border-warning text-text-default"
+                        ? "bg-surface-warning text-text-default"
                         : state === "error"
-                          ? "bg-surface-danger border-border-danger/40 text-text-danger"
-                          : "bg-surface-secondary border-border-disable-secondary text-text-disable",
+                          ? "bg-surface-danger text-text-danger"
+                          : "bg-surface-secondary text-text-disable",
                 ].join(" ")}
               >
                 <div className="shrink-0">
@@ -269,7 +267,7 @@ export function GenerationProgressPanel({
 
         {/* Live System Activity Log */}
         {!compact && events.length > 0 && (
-          <div className="rounded-kin-md bg-surface-secondary border border-border-disable-secondary p-3">
+          <div className="kin-card bg-surface-secondary p-3">
             <p className="text-[11px] font-bold text-text-secondary uppercase tracking-wide mb-2">
               Log Aktivitas Sistem (Real-Time)
             </p>

@@ -1,3 +1,4 @@
+import { expectFlatCards } from "./assert-card-style";
 import { test, expect, type Page } from "@playwright/test";
 import { AVAILABLE_MODELS } from "../../src/lib/models";
 import { exportPrototypeTsx } from "../../src/lib/codegen-generator";
@@ -626,6 +627,7 @@ test("a streamed partial preview is visible while generation is still running", 
   await analysisToggle.focus();
   await analysisToggle.press("Enter");
   await expect(analysis).toHaveAttribute("open", "");
+  await expectFlatCards(page, 8);
   await expect(
     analysis.getByText("Mode Engine", { exact: true }),
   ).toBeVisible();

@@ -24,7 +24,7 @@ export function DesktopCanvas({ document }: { document: BrdDocument }) {
       data-testid="desktop-canvas"
       data-viewport-width="1440"
       aria-label="Pratinjau desktop"
-      className="w-full border border-border-default rounded-kin-lg bg-surface-secondary overflow-hidden shadow-kin-1"
+      className="kin-card w-full bg-surface-secondary overflow-hidden"
     >
       <div className="flex min-h-[640px] flex-col md:flex-row">
         {!topbar && (

@@ -70,7 +70,7 @@ export function MobileCanvas({ document }: { document: BrdDocument }) {
       data-testid="mobile-canvas"
       data-viewport-width="390"
       aria-label="Pratinjau ponsel 390 piksel"
-      className="mx-auto w-full max-w-[390px] rounded-[32px] border-[6px] border-brand-secondary bg-surface-secondary shadow-kin-2 overflow-hidden flex flex-col h-[780px] max-h-[900px] text-text-default"
+      className="mx-auto w-full max-w-[390px] kin-phone-frame bg-surface-secondary  overflow-hidden flex flex-col h-[780px] max-h-[900px] text-text-default"
     >
       <div
         aria-label="Status perangkat Android"
@@ -96,7 +96,7 @@ export function MobileCanvas({ document }: { document: BrdDocument }) {
       >
         {moreOpen && (
           <div
-            className="mt-4 bg-surface-default border border-border-default rounded-kin-lg p-2"
+            className="kin-card mt-4 bg-surface-default p-2"
             role="group"
             aria-label="Halaman lainnya"
           >

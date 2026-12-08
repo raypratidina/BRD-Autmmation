@@ -185,3 +185,6 @@ Tombol **Hentikan proses** membatalkan request browser. Sinyal pembatalan diteru
 
 
 Hasil analisis tersedia sebagai accordion di kolom pratinjau, tepat setelah panel progres ketika generasi masih berjalan. Accordion tertutup saat hasil pertama muncul dan pada generasi baru; pengguna dapat membukanya dengan klik, Enter, atau Space. Rincian model, token, validasi dan catatan dokumen tetap diperbarui selama streaming, dan pilihan buka/tutup dipertahankan saat hasil sementara diganti hasil akhir.
+
+
+Semua card memakai aturan permukaan bersama: bingkai hitam solid 1px, radius 12px, dan tanpa shadow. Aturan ini mencakup panel editor, accordion, laporan, tabel, pengaturan, dialog, dan card hasil pratinjau. Bingkai simulasi ponsel memakai garis yang sama dengan radius perangkat 32px. Warna status dan indikator fokus keyboard tetap tersedia.

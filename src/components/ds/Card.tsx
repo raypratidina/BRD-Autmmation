@@ -5,6 +5,7 @@ import React from "react";
 export interface CardProps {
   title?: React.ReactNode;
   subtitle?: React.ReactNode;
+  /** Compatibility prop; cards always use the shared flat surface style. */
   elevated?: boolean;
   children?: React.ReactNode;
   className?: string;
@@ -14,19 +15,12 @@ export interface CardProps {
 export function Card({
   title,
   subtitle,
-  elevated = false,
   children,
   className = "",
   action,
 }: CardProps) {
   return (
-    <div
-      className={[
-        "bg-surface-default border border-border-disable-secondary rounded-kin-lg p-5",
-        elevated ? "shadow-kin-1" : "",
-        className,
-      ].join(" ")}
-    >
+    <div className={["kin-card bg-surface-default p-5", className].join(" ")}>
       {(title || subtitle || action) && (
         <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
           <div className="min-w-0 flex-1 basis-40">

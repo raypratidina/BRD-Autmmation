@@ -126,3 +126,6 @@ Event progress opsional membawa `work: { phase, completed, total }` dan `wait: {
 
 
 `AnalysisAccordion` menampilkan metadata analisis di bawah `GenerationProgressPanel` pada kolom pratinjau. Native `details/summary` menyediakan interaksi keyboard dan kondisi tertutup awal tanpa state tambahan. Lokasi node tetap stabil selama pembaruan snapshot serta saat progres selesai; generasi baru menghapus prototype sehingga accordion baru dimulai tertutup. Isi laporan tetap utuh dan tidak memicu panggilan AI tambahan.
+
+
+`globals.css` menyediakan kelas `kin-card` sebagai override visual aplikasi: border hitam solid 1px, radius KIN 12px, dan box-shadow none. Komponen Card, panel input/progres, accordion, laporan, modal, menu, tabel, dan surface pratinjau memakai kelas yang sama. `kin-phone-frame` memakai border/shadow yang sama dengan radius 32px untuk simulasi perangkat. Token elevasi aplikasi dinetralkan untuk kompatibilitas output lama; token foundation tersimpan tetap menjadi sumber referensi. Prop Card `elevated` dipertahankan untuk kompatibilitas tanpa menambahkan shadow.

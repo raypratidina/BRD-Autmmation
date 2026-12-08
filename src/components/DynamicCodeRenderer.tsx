@@ -311,7 +311,7 @@ export function DynamicCodeRenderer({
   return (
     <div
       className={[
-        "mx-auto bg-surface-secondary border border-border-default rounded-kin-lg overflow-hidden shadow-kin-1 transition-all min-h-[420px]",
+        "kin-card mx-auto bg-surface-secondary overflow-hidden transition-all min-h-[420px]",
         viewport === "mobile" ? "max-w-[390px]" : "w-full",
       ].join(" ")}
     >

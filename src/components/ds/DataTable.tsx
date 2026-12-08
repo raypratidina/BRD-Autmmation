@@ -10,7 +10,14 @@ export interface TableColumn {
   type?: "text" | "badge" | "currency" | "date";
 }
 
-export type TableCellValue = string | number | boolean | null | undefined | React.ReactNode | Record<string, unknown>;
+export type TableCellValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | React.ReactNode
+  | Record<string, unknown>;
 
 export interface DataTableProps {
   columns: TableColumn[];
@@ -59,7 +66,12 @@ function getBadgeVariant(value: string): BadgeProps["variant"] {
   ) {
     return "warning";
   }
-  if (v.includes("new") || v.includes("baru") || v.includes("info") || v.includes("wfh")) {
+  if (
+    v.includes("new") ||
+    v.includes("baru") ||
+    v.includes("info") ||
+    v.includes("wfh")
+  ) {
     return "info";
   }
   return "default";
@@ -67,7 +79,11 @@ function getBadgeVariant(value: string): BadgeProps["variant"] {
 
 function extractSearchableText(val: TableCellValue): string {
   if (val === null || val === undefined) return "";
-  if (typeof val === "string" || typeof val === "number" || typeof val === "boolean") {
+  if (
+    typeof val === "string" ||
+    typeof val === "number" ||
+    typeof val === "boolean"
+  ) {
     return String(val);
   }
   if (React.isValidElement<{ children?: React.ReactNode }>(val)) {
@@ -78,13 +94,18 @@ function extractSearchableText(val: TableCellValue): string {
   }
   if (typeof val === "object") {
     const obj = val as Record<string, unknown>;
-    const candidate = obj.label ?? obj.text ?? obj.name ?? obj.status ?? obj.value;
-    if (candidate !== undefined) return extractSearchableText(candidate as TableCellValue);
+    const candidate =
+      obj.label ?? obj.text ?? obj.name ?? obj.status ?? obj.value;
+    if (candidate !== undefined)
+      return extractSearchableText(candidate as TableCellValue);
   }
   return "";
 }
 
-function renderCellValue(raw: TableCellValue, type?: TableColumn["type"]): React.ReactNode {
+function renderCellValue(
+  raw: TableCellValue,
+  type?: TableColumn["type"],
+): React.ReactNode {
   if (raw === null || raw === undefined || raw === "") {
     return <span className="text-text-disable">-</span>;
   }
@@ -99,11 +120,14 @@ function renderCellValue(raw: TableCellValue, type?: TableColumn["type"]): React
   let explicitVariant: BadgeProps["variant"] | undefined;
   if (typeof raw === "object" && !Array.isArray(raw)) {
     const obj = raw as Record<string, unknown>;
-    const textCandidate = obj.label ?? obj.text ?? obj.name ?? obj.status ?? obj.value ?? "-";
+    const textCandidate =
+      obj.label ?? obj.text ?? obj.name ?? obj.status ?? obj.value ?? "-";
     resolvedText = String(textCandidate);
     if (
       typeof obj.variant === "string" &&
-      ["default", "primary", "success", "warning", "danger", "info"].includes(obj.variant)
+      ["default", "primary", "success", "warning", "danger", "info"].includes(
+        obj.variant,
+      )
     ) {
       explicitVariant = obj.variant as BadgeProps["variant"];
     }
@@ -148,7 +172,9 @@ export function DataTable({
     if (!query.trim()) return safeRows;
     const q = query.toLowerCase();
     return safeRows.filter((row) =>
-      Object.values(row).some((val) => extractSearchableText(val).toLowerCase().includes(q))
+      Object.values(row).some((val) =>
+        extractSearchableText(val).toLowerCase().includes(q),
+      ),
     );
   }, [safeRows, query]);
 
@@ -167,7 +193,7 @@ export function DataTable({
         </div>
       )}
 
-      <div className="overflow-x-auto border border-border-default rounded-kin-lg bg-surface-default shadow-xs">
+      <div className="kin-card overflow-x-auto bg-surface-default">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-surface-secondary border-b border-border-default">
@@ -197,8 +223,12 @@ export function DataTable({
                   key={idx}
                   onClick={() => onRowClick?.(row)}
                   className={[
-                    striped && idx % 2 === 1 ? "bg-surface-secondary/60" : "bg-surface-default",
-                    onRowClick ? "cursor-pointer hover:bg-brand-primary/10 transition-colors" : "",
+                    striped && idx % 2 === 1
+                      ? "bg-surface-secondary/60"
+                      : "bg-surface-default",
+                    onRowClick
+                      ? "cursor-pointer hover:bg-brand-primary/10 transition-colors"
+                      : "",
                   ].join(" ")}
                 >
                   {safeColumns.map((col) => (

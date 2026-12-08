@@ -84,7 +84,7 @@ export function MobileCard({
           type="button"
           key={item.id}
           onClick={() => onSelect(item)}
-          className="block w-full rounded-kin-lg border border-border-default p-4 text-left hover:bg-surface-secondary min-h-24"
+          className="kin-card block w-full p-4 text-left hover:bg-surface-secondary min-h-24"
         >
           <span className="flex items-center gap-2 mb-3">
             <span className="inline-flex items-center justify-center h-9 w-9 rounded-kin-full bg-brand-primary-soft">

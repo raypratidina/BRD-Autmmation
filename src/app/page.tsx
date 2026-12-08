@@ -599,7 +599,7 @@ export default function HomePage() {
                             onChange={() => setInputSource(value)}
                             className="sr-only peer"
                           />
-                          <span className="h-full flex flex-col items-center justify-center gap-2 rounded-kin-md border border-border-default p-3 text-center text-xs font-semibold text-text-secondary transition-colors peer-checked:border-brand-secondary peer-checked:bg-surface-info peer-checked:text-text-default peer-focus-visible:ring-2 peer-focus-visible:ring-brand-secondary peer-disabled:opacity-60">
+                          <span className="h-full flex flex-col items-center justify-center gap-2 kin-card p-3 text-center text-xs font-semibold text-text-secondary transition-colors peer-checked:bg-surface-info peer-checked:text-text-default peer-focus-visible:outline-2 peer-focus-visible:outline-brand-secondary peer-focus-visible:outline-offset-2 peer-disabled:opacity-60">
                             <Icon className="w-5 h-5" />
                             {label}
                           </span>
@@ -609,7 +609,7 @@ export default function HomePage() {
 
                     {inputSource === "upload" ? (
                       <div className="flex flex-col gap-2">
-                        <label className="relative flex flex-col items-center justify-center gap-2 px-4 py-5 border-2 border-dashed border-border-default rounded-kin-md bg-surface-secondary hover:border-brand-secondary focus-within:ring-2 focus-within:ring-brand-secondary cursor-pointer transition-colors">
+                        <label className="relative flex flex-col items-center justify-center gap-2 px-4 py-5 kin-card bg-surface-secondary hover:bg-surface-info focus-within:outline-2 focus-within:outline-brand-secondary focus-within:outline-offset-2 cursor-pointer transition-colors">
                           <FileText className="w-6 h-6 text-text-secondary shrink-0" />
                           <span className="text-sm font-semibold text-text-default text-center break-all">
                             {selectedFile ? selectedFile.name : "Pilih dokumen"}
@@ -867,7 +867,7 @@ export default function HomePage() {
                     guardrail={guardrail}
                   />
                 )}
-                <div className="flex flex-wrap items-center justify-between gap-3 bg-surface-default px-4 py-3 rounded-kin-lg border border-border-default">
+                <div className="flex flex-wrap items-center justify-between gap-3 kin-card bg-surface-default px-4 py-3">
                   <div>
                     <h2 className="text-sm font-bold text-text-default">
                       {prototype.projectTitle}
@@ -998,7 +998,6 @@ export default function HomePage() {
               <Card
                 title="Batas Penggunaan AI — Pratinjau Belum Dibuat"
                 subtitle="Provider menolak permintaan pada tahap yang tercantum di bawah. Kuota gratis memiliki batas penggunaan."
-                elevated
               >
                 <div className="flex flex-col gap-4">
                   <Alert
@@ -1015,7 +1014,7 @@ export default function HomePage() {
                         {tokenLimitFailure.tokenLimit.events.map((ev, i) => (
                           <div
                             key={i}
-                            className="p-2.5 rounded-kin-md bg-surface-secondary border border-border-disable-secondary flex items-center justify-between gap-2"
+                            className="kin-card p-2.5 bg-surface-secondary flex items-center justify-between gap-2"
                           >
                             <Badge variant="danger">
                               {ev.provider.toUpperCase()} • {ev.modelId}
@@ -1071,10 +1070,7 @@ export default function HomePage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {registry.components.map((comp) => (
-              <div
-                key={comp.id}
-                className="p-3 rounded-kin-md border border-border-disable-secondary bg-surface-secondary"
-              >
+              <div key={comp.id} className="kin-card p-3 bg-surface-secondary">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-text-default">
                     {comp.name}
@@ -1135,7 +1131,7 @@ export default function HomePage() {
             </select>
           </div>
           {keyStatus && (
-            <div className="p-3 rounded-kin-md bg-surface-secondary border border-border-disable-secondary text-xs">
+            <div className="kin-card p-3 bg-surface-secondary text-xs">
               <div className="flex items-center justify-between mb-1">
                 <span className="font-semibold text-text-default">
                   {providerLabel} API Key
@@ -1236,7 +1232,7 @@ export default function HomePage() {
             return (
               <div
                 key={prov}
-                className="flex flex-col gap-2 p-3 rounded-kin-md bg-surface-secondary border border-border-disable-secondary"
+                className="flex flex-col gap-2 kin-card p-3 bg-surface-secondary"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-text-default uppercase">
@@ -1259,7 +1255,7 @@ export default function HomePage() {
                     return (
                       <div
                         key={m.id}
-                        className="flex items-center justify-between gap-3 p-2 rounded-kin-sm bg-surface-default border border-border-disable-secondary"
+                        className="flex items-center justify-between gap-3 kin-card p-2 bg-surface-default"
                       >
                         <div className="min-w-0">
                           <p className="text-xs font-semibold text-text-default truncate">
@@ -1280,7 +1276,7 @@ export default function HomePage() {
                           <span
                             className={`w-12 h-6 rounded-kin-full transition-colors motion-reduce:transition-none p-0.5 flex items-center ${isEnabled ? "bg-fill-success justify-end" : "bg-border-default justify-start"}`}
                           >
-                            <span className="w-5 h-5 rounded-kin-full bg-surface-default shadow-xs" />
+                            <span className="w-5 h-5 rounded-kin-full bg-surface-default " />
                           </span>
                         </button>
                       </div>

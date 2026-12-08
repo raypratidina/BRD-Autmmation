@@ -7,7 +7,7 @@ const labels = {
 };
 export function TokenUsageReport({ usage }: { usage: TokenUsageInfo }) {
   return (
-    <details className="rounded-kin-md border border-border-default p-3 text-xs">
+    <details className="kin-card p-3 text-xs">
       <summary className="cursor-pointer font-semibold">
         Token dilaporkan: {usage.totalTokens.toLocaleString("id-ID")} ·{" "}
         {usage.requests} permintaan

@@ -11,7 +11,7 @@ export function DocumentValidationReport({
   return (
     <details
       open={report.status === "blocked" || repaired || provisional}
-      className="rounded-kin-md border border-border-default p-3 text-xs"
+      className="kin-card p-3 text-xs"
     >
       <summary className="cursor-pointer font-semibold">
         Validasi kebutuhan:{" "}

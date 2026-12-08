@@ -87,7 +87,7 @@ export function Modal({
     >
       <div
         className={[
-          "w-full max-h-[calc(100dvh-2rem)] flex flex-col bg-surface-default rounded-kin-lg shadow-kin-2 border border-border-default overflow-hidden",
+          "w-full max-h-[calc(100dvh-2rem)] flex flex-col kin-card bg-surface-default overflow-hidden",
           modalSizeClasses[size],
         ].join(" ")}
       >

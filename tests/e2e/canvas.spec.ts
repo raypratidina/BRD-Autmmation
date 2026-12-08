@@ -1,3 +1,4 @@
+import { expectFlatCards } from "./assert-card-style";
 import { test, expect, type Page } from "@playwright/test";
 import { mobileDocument, desktopDocument } from "../fixtures";
 import { exportPrototypeTsx } from "../../src/lib/codegen-generator";
@@ -62,6 +63,7 @@ test("mobile autoselect, unknown component fallback, search, details, navigation
   await generate(page, mobileDocument);
   const canvas = page.getByTestId("mobile-canvas");
   await expect(canvas).toBeVisible();
+  await expectFlatCards(page, 5);
   expect((await canvas.boundingBox())?.width).toBe(390);
   await expect(page.getByTestId("desktop-canvas")).toHaveCount(0);
   await expect(canvas.getByText("Data contoh untuk pratinjau")).toBeVisible();
@@ -87,6 +89,7 @@ test("mobile autoselect, unknown component fallback, search, details, navigation
   await expect(
     page.getByRole("dialog", { name: "Kabar komunitas 1" }),
   ).toBeVisible();
+  await expectFlatCards(page, 6);
   await page
     .getByRole("dialog", { name: "Kabar komunitas 1" })
     .getByRole("button", { name: "Tutup", exact: true })
@@ -125,6 +128,7 @@ test("mobile autoselect, unknown component fallback, search, details, navigation
     .getByRole("button", { name: "Otomatis (mobile)", exact: true })
     .click();
   await expect(canvas).toBeVisible();
+  await expectFlatCards(page, 5);
   expect(errors).toEqual([]);
 });
 test("desktop autoselect renders sidebar and table, manual mobile is reversible", async ({
@@ -138,6 +142,7 @@ test("desktop autoselect renders sidebar and table, manual mobile is reversible"
   ).toBeVisible();
   await canvas.getByRole("button", { name: "Pesanan", exact: true }).click();
   await expect(canvas.getByRole("table")).toBeVisible();
+  await expectFlatCards(page, 5);
   await canvas.screenshot({
     path: "test-results/desktop-canvas.png",
     animations: "disabled",

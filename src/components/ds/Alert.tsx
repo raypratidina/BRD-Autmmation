@@ -9,22 +9,45 @@ export interface AlertProps {
   description?: React.ReactNode;
 }
 
-const styles: Record<NonNullable<AlertProps["variant"]>, { wrap: string; icon: React.ReactNode }> = {
+const styles: Record<
+  NonNullable<AlertProps["variant"]>,
+  { wrap: string; icon: React.ReactNode }
+> = {
   info: {
-    wrap: "bg-surface-info border-border-info/30 text-text-default",
-    icon: <Info className="w-4 h-4 text-icon-info shrink-0 mt-0.5" aria-hidden="true" />,
+    wrap: "bg-surface-info text-text-default",
+    icon: (
+      <Info
+        className="w-4 h-4 text-icon-info shrink-0 mt-0.5"
+        aria-hidden="true"
+      />
+    ),
   },
   success: {
-    wrap: "bg-surface-success border-border-success/30 text-text-default",
-    icon: <CheckCircle2 className="w-4 h-4 text-icon-success shrink-0 mt-0.5" aria-hidden="true" />,
+    wrap: "bg-surface-success text-text-default",
+    icon: (
+      <CheckCircle2
+        className="w-4 h-4 text-icon-success shrink-0 mt-0.5"
+        aria-hidden="true"
+      />
+    ),
   },
   warning: {
-    wrap: "bg-surface-warning border-border-warning text-text-default",
-    icon: <AlertTriangle className="w-4 h-4 text-text-default shrink-0 mt-0.5" aria-hidden="true" />,
+    wrap: "bg-surface-warning text-text-default",
+    icon: (
+      <AlertTriangle
+        className="w-4 h-4 text-text-default shrink-0 mt-0.5"
+        aria-hidden="true"
+      />
+    ),
   },
   danger: {
-    wrap: "bg-surface-danger border-border-danger/30 text-text-default",
-    icon: <AlertCircle className="w-4 h-4 text-icon-danger shrink-0 mt-0.5" aria-hidden="true" />,
+    wrap: "bg-surface-danger text-text-default",
+    icon: (
+      <AlertCircle
+        className="w-4 h-4 text-icon-danger shrink-0 mt-0.5"
+        aria-hidden="true"
+      />
+    ),
   },
 };
 
@@ -36,12 +59,14 @@ export function Alert({ variant = "info", title, description }: AlertProps) {
   return (
     <div
       role="alert"
-      className={`flex items-start gap-kin-12 p-kin-14 rounded-kin-md border ${s.wrap}`}
+      className={`flex items-start gap-kin-12 p-kin-14 kin-card ${s.wrap}`}
     >
       {s.icon}
       <div className="text-kin-caption min-w-0 flex-1">
         <div className="font-semibold text-text-default">{title}</div>
-        {description && <div className="text-text-secondary mt-kin-2">{description}</div>}
+        {description && (
+          <div className="text-text-secondary mt-kin-2">{description}</div>
+        )}
       </div>
     </div>
   );

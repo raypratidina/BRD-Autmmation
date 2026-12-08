@@ -1,3 +1,4 @@
+import { expectFlatCards } from "./assert-card-style";
 import { test, expect, type Page } from "@playwright/test";
 import { AVAILABLE_MODELS } from "../../src/lib/models";
 import { mobileDocument } from "../fixtures";
@@ -45,6 +46,7 @@ test("one settings button opens all five destinations and replaces the old onboa
     }),
   ).toHaveCount(0);
   await expect(page.getByRole("menu")).toHaveCount(0);
+  await expectFlatCards(page, 5);
   await page.screenshot({
     path: "test-results/empty-state-desktop.png",
     fullPage: true,
@@ -62,6 +64,7 @@ test("one settings button opens all five destinations and replaces the old onboa
     await settings.click();
     const menu = page.getByRole("menu", { name: "Pengaturan aplikasi" });
     await expect(menu.getByRole("menuitem")).toHaveCount(5);
+    await expectFlatCards(page, 6);
     if (itemName === "Cara kerja sistem")
       await page.screenshot({
         path: "test-results/settings-menu-desktop.png",
@@ -72,6 +75,7 @@ test("one settings button opens all five destinations and replaces the old onboa
     await expect(menu).toHaveCount(0);
     const dialog = page.getByRole("dialog", { name: title, exact: true });
     await expect(dialog).toBeVisible();
+    await expectFlatCards(page, 6);
     await expect(dialog.getByText(content, { exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
@@ -230,13 +234,11 @@ test("mobile input accordion supports keyboard control and preserves file and pr
   });
   await expect(accordion).toHaveAttribute("aria-expanded", "true");
   await expect(content).toBeVisible();
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles({
-      name: "kebutuhan-warga.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("Aplikasi layanan warga"),
-    });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "kebutuhan-warga.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Aplikasi layanan warga"),
+  });
   await accordion.click();
   await expect(accordion).toHaveAttribute("aria-expanded", "false");
   await expect(content).toBeHidden();

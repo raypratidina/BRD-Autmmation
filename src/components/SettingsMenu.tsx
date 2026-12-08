@@ -109,7 +109,7 @@ export function SettingsMenu(props: SettingsMenuProps) {
           id={menuId}
           role="menu"
           aria-label="Pengaturan aplikasi"
-          className="absolute right-0 top-full z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-kin-lg border border-border-default bg-surface-default p-2 shadow-kin-2"
+          className="absolute right-0 top-full z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto kin-card bg-surface-default p-2"
           onKeyDown={(event) => {
             const current = items.current.findIndex(
               (item) => item === document.activeElement,

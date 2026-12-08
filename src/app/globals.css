@@ -24,11 +24,52 @@ body {
   color: var(--color-text-default);
 }
 
-/* Layout responds to the canvas width, independent of the editor window. */
-.prototype-content { container-type: inline-size; }
-.prototype-section-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-@container (min-width: 640px) {
-  .prototype-section-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Application surface override: every card shares a flat black 1px frame. */
+:root {
+  --card-border-color: #000000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-kin-1: 0 0 #0000;
+  --shadow-kin-2: 0 0 #0000;
+  --shadow-kin-3: 0 0 #0000;
 }
-button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, a:focus-visible { outline: 2px solid var(--color-brand-secondary); outline-offset: 3px; }
+
+.kin-card,
+.kin-phone-frame {
+  border: 1px solid var(--card-border-color);
+  box-shadow: none;
+}
+
+.kin-card {
+  border-radius: var(--radius-kin-lg);
+}
+
+.kin-phone-frame {
+  border-radius: 32px;
+}
+
+/* Layout responds to the canvas width, independent of the editor window. */
+.prototype-content {
+  container-type: inline-size;
+}
+.prototype-section-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+@container (min-width: 640px) {
+  .prototype-section-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-brand-secondary);
+  outline-offset: 3px;
+}

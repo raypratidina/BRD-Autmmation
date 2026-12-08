@@ -28,7 +28,7 @@ export function PageHeader({
   return (
     <div
       className={[
-        "flex flex-col gap-kin-8 bg-surface-default px-kin-24 py-kin-16 border border-border-disable-secondary rounded-kin-lg",
+        "flex flex-col gap-kin-8 kin-card bg-surface-default px-kin-24 py-kin-16",
         className,
       ].join(" ")}
     >
@@ -39,10 +39,16 @@ export function PageHeader({
         <div className="min-w-0 flex-1">
           <h1 className="text-kin-h6 font-bold text-text-default">{title}</h1>
           {subtitle && (
-            <div className="text-kin-caption text-text-secondary mt-kin-4">{subtitle}</div>
+            <div className="text-kin-caption text-text-secondary mt-kin-4">
+              {subtitle}
+            </div>
           )}
         </div>
-        {actions && <div className="flex items-center gap-kin-8 flex-wrap shrink-0">{actions}</div>}
+        {actions && (
+          <div className="flex items-center gap-kin-8 flex-wrap shrink-0">
+            {actions}
+          </div>
+        )}
       </div>
     </div>
   );

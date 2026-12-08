@@ -17,7 +17,7 @@ export function AnalysisAccordion({
   return (
     <details
       data-testid="analysis-accordion"
-      className="group/analysis rounded-kin-lg border border-border-disable-secondary bg-surface-default"
+      className="group/analysis kin-card bg-surface-default"
     >
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-kin-lg px-5 py-4 text-text-default hover:bg-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary [&::-webkit-details-marker]:hidden">
         <h3 className="text-base font-semibold leading-6">Hasil analisis</h3>

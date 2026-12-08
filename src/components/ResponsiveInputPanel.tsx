@@ -16,7 +16,7 @@ export function ResponsiveInputPanel({
   return (
     <section
       aria-label="Mulai desain"
-      className="rounded-kin-lg border border-border-disable-secondary bg-surface-default p-5 shadow-kin-1"
+      className="kin-card bg-surface-default p-5"
     >
       <h2 className="md:hidden">
         <button
