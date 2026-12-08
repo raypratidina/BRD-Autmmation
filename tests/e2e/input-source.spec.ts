@@ -212,7 +212,29 @@ test("generation uses only the selected source and preserves drafts when switchi
   expect(sent[1].contentType).toContain("multipart/form-data");
   expect(sent[1]).not.toHaveProperty("text");
 
-  await page.getByRole("button", { name: "Hapus file", exact: true }).click();
+  const uploadCard = page.getByTestId("upload-card");
+  const removeFile = uploadCard.getByRole("button", {
+    name: "Hapus file",
+    exact: true,
+  });
+  await expect(removeFile).toHaveCSS("height", "32px");
+  await expect(removeFile).toHaveCSS("background-color", "rgb(225, 28, 35)");
+  await expect(removeFile).toHaveCSS("color", "rgb(255, 255, 255)");
+  const formatBox = await uploadCard
+    .getByText("PDF, DOCX, Markdown, atau TXT · Maks. 20 MB", { exact: true })
+    .boundingBox();
+  const removeBox = await removeFile.boundingBox();
+  expect(removeBox!.y).toBeGreaterThanOrEqual(formatBox!.y + formatBox!.height);
+  await uploadCard.screenshot({
+    path: "test-results/upload-remove-button.png",
+  });
+  let fileChoosers = 0;
+  page.on("filechooser", () => {
+    fileChoosers++;
+  });
+  await removeFile.click();
+  await expect(removeFile).toHaveCount(0);
+  expect(fileChoosers).toBe(0);
   await expect(generate).toBeDisabled();
   await page.locator('input[type="file"]').setInputFiles(file);
   await expect(generate).toBeEnabled();

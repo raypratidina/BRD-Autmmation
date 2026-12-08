@@ -614,35 +614,44 @@ export default function HomePage() {
 
                     {inputSource === "upload" ? (
                       <div className="flex flex-col gap-2">
-                        <label className="relative flex flex-col items-center justify-center gap-2 px-4 py-5 kin-card bg-surface-secondary hover:bg-surface-info focus-within:outline-2 focus-within:outline-brand-secondary focus-within:outline-offset-2 cursor-pointer transition-colors">
-                          <FileText className="w-6 h-6 text-text-secondary shrink-0" />
-                          <span className="text-sm font-semibold text-text-default text-center break-all">
-                            {selectedFile ? selectedFile.name : "Pilih dokumen"}
-                          </span>
-                          <span className="text-xs text-text-secondary text-center">
-                            PDF, DOCX, Markdown, atau TXT · Maks. 20 MB
-                          </span>
-                          <input
-                            type="file"
-                            aria-label="Unggah dokumen"
-                            accept=".pdf,.docx,.md,.txt"
-                            className="sr-only"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              if (file) setSelectedFile(file);
-                              e.target.value = "";
-                            }}
-                          />
-                        </label>
-                        {selectedFile && (
-                          <button
-                            type="button"
-                            onClick={() => setSelectedFile(null)}
-                            className="text-xs text-text-danger text-left hover:underline cursor-pointer"
-                          >
-                            Hapus file
-                          </button>
-                        )}
+                        <div
+                          data-testid="upload-card"
+                          className="kin-card bg-surface-secondary px-4 py-5 text-center hover:bg-surface-info transition-colors"
+                        >
+                          <label className="relative flex w-full flex-col items-center justify-center gap-2 rounded-kin-md cursor-pointer focus-within:outline-2 focus-within:outline-brand-secondary focus-within:outline-offset-2">
+                            <FileText className="w-6 h-6 text-text-secondary shrink-0" />
+                            <span className="text-sm font-semibold text-text-default text-center break-all">
+                              {selectedFile
+                                ? selectedFile.name
+                                : "Pilih dokumen"}
+                            </span>
+                            <span className="text-xs text-text-secondary text-center">
+                              PDF, DOCX, Markdown, atau TXT · Maks. 20 MB
+                            </span>
+                            <input
+                              type="file"
+                              aria-label="Unggah dokumen"
+                              accept=".pdf,.docx,.md,.txt"
+                              className="sr-only"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) setSelectedFile(file);
+                                e.target.value = "";
+                              }}
+                            />
+                          </label>
+                          {selectedFile && (
+                            <Button
+                              variant="danger"
+                              size="sm"
+                              style={{ height: 32, minHeight: 32 }}
+                              className="mt-3"
+                              onClick={() => setSelectedFile(null)}
+                            >
+                              Hapus file
+                            </Button>
+                          )}
+                        </div>
                         <p className="text-xs text-text-secondary leading-5">
                           Hanya teks yang dibaca. Gambar diabaikan. PDF hasil
                           scan tanpa lapisan teks tidak dapat diproses.
