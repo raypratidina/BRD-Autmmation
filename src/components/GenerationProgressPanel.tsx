@@ -20,7 +20,6 @@ interface GenerationProgressPanelProps {
   active: boolean;
   displayPercent: number;
   currentEvent: GenerationProgressEvent | null;
-  events: GenerationProgressEvent[];
   elapsedSeconds: number;
   compact?: boolean;
   previewAvailable?: boolean;
@@ -83,7 +82,6 @@ export function GenerationProgressPanel({
   active,
   displayPercent,
   currentEvent,
-  events,
   elapsedSeconds,
   compact = false,
   previewAvailable = false,
@@ -124,23 +122,21 @@ export function GenerationProgressPanel({
   return (
     <Card
       title={
-        isComplete
-          ? "Proses Generate Selesai"
-          : isError
-            ? "Proses Generate Terhenti"
-            : previewAvailable
-              ? "Pratinjau tersedia, proses masih berjalan"
-              : "Sistem sedang memproses dokumen"
-      }
-      subtitle={
-        currentEvent?.detail ||
-        "Menyiapkan pipeline Foundation Figma KIN + komponen Flowbite-first..."
+        <span aria-live="polite" aria-atomic="true">
+          {isComplete
+            ? "Proses selesai"
+            : isError
+              ? "Proses Generate Terhenti"
+              : work
+                ? `Proses: ${work.completed} dari ${work.total} bagian selesai`
+                : "Memproses dokumen…"}
+        </span>
       }
       action={
         <div className="flex flex-wrap items-center gap-2">
           {active && onCancel && (
             <Button
-              variant="secondary"
+              variant="danger"
               size="sm"
               className="min-h-11"
               onClick={onCancel}
@@ -168,26 +164,14 @@ export function GenerationProgressPanel({
       }
     >
       <div className="flex flex-col gap-4">
-        {(work || previewAvailable) && (
-          <div role="status" className="text-sm text-text-secondary space-y-1">
-            {work && (
-              <p>
-                {work.phase === "generation"
-                  ? "Penyusunan rancangan"
-                  : "Pemeriksaan kelengkapan"}
-                : {work.completed} dari {work.total} bagian selesai.
-              </p>
-            )}
-            {previewAvailable && active && (
-              <p>
-                Pratinjau sementara dapat ditinjau. Hasil akhir menunggu seluruh
-                proses selesai.
-              </p>
-            )}
-            {previewAvailable && !active && isError && (
-              <p>
-                Proses telah berhenti. Pratinjau terakhir tetap tersedia dan
-                belum dinyatakan lengkap.
+        {isError && (
+          <div className="space-y-2 text-sm">
+            <p role="alert" className="text-text-danger">
+              {currentEvent?.detail || "Proses dihentikan."}
+            </p>
+            {previewAvailable && (
+              <p className="text-text-secondary">
+                Pratinjau terakhir tetap tersedia.
               </p>
             )}
           </div>
@@ -196,12 +180,8 @@ export function GenerationProgressPanel({
           <div className="kin-card bg-surface-warning p-3 text-sm text-text-default">
             <p className="font-semibold" role="timer" aria-live="off">
               {waitSeconds > 0
-                ? `Jeda kuota: permintaan berikutnya dalam sekitar ${waitSeconds} detik`
-                : "Melanjutkan antrean permintaan…"}
-            </p>
-            <p className="mt-1 text-text-secondary">
-              Jeda ini berlaku untuk satu permintaan. Setiap bagian dapat
-              membutuhkan jeda tambahan. Menunggu tidak menggunakan token AI.
+                ? `Jeda kuota: ${waitSeconds} detik`
+                : "Melanjutkan proses…"}
             </p>
           </div>
         )}
@@ -260,59 +240,6 @@ export function GenerationProgressPanel({
           variant={barVariant}
           animated={active}
         />
-        <p className="text-xs text-text-secondary">
-          Persentase menunjukkan tahapan yang selesai, bukan perkiraan waktu.
-          Angka tetap selama menunggu atau memproses satu bagian.
-        </p>
-
-        {/* Live System Activity Log */}
-        {!compact && events.length > 0 && (
-          <div className="kin-card bg-surface-secondary p-3">
-            <p className="text-[11px] font-bold text-text-secondary uppercase tracking-wide mb-2">
-              Log Aktivitas Sistem (Real-Time)
-            </p>
-            <ul className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
-              {events.map((ev, i) => {
-                const isLatest = i === events.length - 1;
-                return (
-                  <li
-                    key={`${ev.stage}-${i}`}
-                    className="flex items-start justify-between gap-2 text-xs"
-                  >
-                    <div className="flex items-start gap-2 min-w-0">
-                      <span
-                        className={[
-                          "w-1.5 h-1.5 rounded-kin-full mt-1.5 shrink-0",
-                          ev.status === "error"
-                            ? "bg-fill-danger"
-                            : ev.status === "warning"
-                              ? "bg-brand-primary-active"
-                              : ev.status === "done"
-                                ? "bg-fill-success"
-                                : "bg-brand-secondary",
-                        ].join(" ")}
-                      />
-                      <span
-                        className={[
-                          "leading-4",
-                          isLatest
-                            ? "font-semibold text-text-default"
-                            : "text-text-secondary",
-                        ].join(" ")}
-                      >
-                        {ev.label}
-                        {ev.detail ? ` — ${ev.detail}` : ""}
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-mono text-text-disable shrink-0 tabular-nums">
-                      {ev.percent}%
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
       </div>
     </Card>
   );

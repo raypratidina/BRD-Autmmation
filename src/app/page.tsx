@@ -95,9 +95,6 @@ export default function HomePage() {
   const [copied, setCopied] = useState(false);
 
   // Real-time generation progress state
-  const [progressEvents, setProgressEvents] = useState<
-    GenerationProgressEvent[]
-  >([]);
   const [currentProgress, setCurrentProgress] =
     useState<GenerationProgressEvent | null>(null);
   const [displayPercent, setDisplayPercent] = useState(0);
@@ -286,7 +283,6 @@ export default function HomePage() {
 
   const pushProgressEvent = (ev: GenerationProgressEvent) => {
     setCurrentProgress(ev);
-    setProgressEvents((prev) => [...prev, ev]);
     setDisplayPercent((prev) => Math.max(prev, ev.percent));
   };
 
@@ -336,7 +332,6 @@ export default function HomePage() {
       status: "active",
       timestamp: Date.now(),
     };
-    setProgressEvents([initialEv]);
     setCurrentProgress(initialEv);
 
     try {
@@ -834,7 +829,6 @@ export default function HomePage() {
                 active={loading}
                 displayPercent={displayPercent}
                 currentEvent={currentProgress}
-                events={progressEvents}
                 elapsedSeconds={elapsedSeconds}
                 onCancel={() =>
                   requestController.current?.abort(
@@ -850,7 +844,6 @@ export default function HomePage() {
                     active={loading}
                     displayPercent={displayPercent}
                     currentEvent={currentProgress}
-                    events={progressEvents}
                     elapsedSeconds={elapsedSeconds}
                     onCancel={() =>
                       requestController.current?.abort(

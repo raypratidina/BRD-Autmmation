@@ -129,3 +129,6 @@ Event progress opsional membawa `work: { phase, completed, total }` dan `wait: {
 
 
 `globals.css` menyediakan kelas `kin-card` sebagai override visual aplikasi: border solid 1px berwarna #C4C4C4, radius KIN 12px, dan box-shadow none. Komponen Card, panel input/progres, accordion, laporan, modal, menu, tabel, dan surface pratinjau memakai kelas yang sama. `kin-phone-frame` memakai border/shadow yang sama dengan radius 32px untuk simulasi perangkat. Token elevasi aplikasi dinetralkan untuk kompatibilitas output lama; token foundation tersimpan tetap menjadi sumber referensi. Prop Card `elevated` dipertahankan untuk kompatibilitas tanpa menambahkan shadow.
+
+
+`GenerationProgressPanel` memakai metadata `work` sebagai judul jumlah bagian, tanpa subtitle dan riwayat event pada UI. Countdown kuota memakai copy singkat dan tombol pembatalan memakai varian danger (merah/putih). Error detail tetap ditampilkan sebagai alert ketika proses berhenti; frontend hanya menyimpan event progres terakhir untuk tampilan, sedangkan kontrak streaming backend tetap sama.

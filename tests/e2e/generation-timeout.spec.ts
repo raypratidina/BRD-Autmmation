@@ -134,10 +134,7 @@ for (const mode of ["terminal", "idle", "cancel", "headers"])
     if (mode !== "headers") {
       await expect(page.getByTestId("mobile-canvas")).toBeVisible();
       await expect(
-        page.getByText(
-          "Proses telah berhenti. Pratinjau terakhir tetap tersedia dan belum dinyatakan lengkap.",
-          { exact: true },
-        ),
+        page.getByText("Pratinjau terakhir tetap tersedia.", { exact: true }),
       ).toBeVisible();
       await expect(
         page.getByRole("progressbar", {

@@ -608,7 +608,7 @@ test("a streamed partial preview is visible while generation is still running", 
   ).not.toBeVisible();
   const progressBox = await page
     .getByRole("heading", {
-      name: "Pratinjau tersedia, proses masih berjalan",
+      name: "Proses: 1 dari 3 bagian selesai",
       exact: true,
     })
     .locator("xpath=../../..")
@@ -633,7 +633,7 @@ test("a streamed partial preview is visible while generation is still running", 
   ).toBeVisible();
 
   await expect(
-    page.getByText("Penyusunan rancangan: 1 dari 3 bagian selesai.", {
+    page.getByText("Proses: 1 dari 3 bagian selesai", {
       exact: true,
     }),
   ).toBeVisible();
@@ -642,13 +642,27 @@ test("a streamed partial preview is visible while generation is still running", 
     exact: true,
   });
   await expect(bar).toHaveAttribute("aria-valuenow", "50");
-  await expect(page.getByRole("timer")).toContainText("5 detik");
+  await expect(page.getByRole("timer")).toHaveText("Jeda kuota: 5 detik");
+  const stopButton = page.getByRole("button", {
+    name: "Hentikan proses",
+    exact: true,
+  });
+  await expect(stopButton).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(stopButton).toHaveCSS("background-color", "rgb(225, 28, 35)");
+  await expect(
+    page.getByText(
+      "Pratinjau sementara dapat ditinjau. Hasil akhir menunggu seluruh proses selesai.",
+      { exact: true },
+    ),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText(/Jeda ini berlaku untuk satu permintaan/),
+  ).toHaveCount(0);
+  await expect(page.getByText(/Log Aktivitas Sistem/)).toHaveCount(0);
   await page.clock.fastForward(2000);
   await expect(page.getByRole("timer")).toContainText("3 detik");
   await page.clock.fastForward(60000);
-  await expect(page.getByRole("timer")).toHaveText(
-    "Melanjutkan antrean permintaan…",
-  );
+  await expect(page.getByRole("timer")).toHaveText("Melanjutkan proses…");
   await expect(bar).toHaveAttribute("aria-valuenow", "50");
   await analysisToggle.press("Space");
   await expect(analysis).not.toHaveAttribute("open", "");
@@ -669,7 +683,7 @@ test("a streamed partial preview is visible while generation is still running", 
   await page.evaluate(() => (window as any).__resumeBrdPreview());
   await expect(page.getByRole("timer")).toHaveCount(0);
   await expect(
-    page.getByText("Penyusunan rancangan: 2 dari 3 bagian selesai.", {
+    page.getByText("Proses: 2 dari 3 bagian selesai", {
       exact: true,
     }),
   ).toBeVisible();

@@ -188,3 +188,6 @@ Hasil analisis tersedia sebagai accordion di kolom pratinjau, tepat setelah pane
 
 
 Semua card memakai aturan permukaan bersama: bingkai solid 1px berwarna #C4C4C4, radius 12px, dan tanpa shadow. Aturan ini mencakup panel editor, accordion, laporan, tabel, pengaturan, dialog, dan card hasil pratinjau. Bingkai simulasi ponsel memakai garis yang sama dengan radius perangkat 32px. Warna status dan indikator fokus keyboard tetap tersedia.
+
+
+Panel progres menampilkan jumlah bagian pada judul `Proses: X dari Y bagian selesai`, tombol merah **Hentikan proses**, waktu berjalan, dan pesan singkat `Jeda kuota: N detik` ketika diperlukan. Deskripsi judul, penjelasan berulang, dan log aktivitas tidak ditampilkan pada panel; step dan progress bar tetap tersedia. Pesan kegagalan serta status pratinjau terakhir hanya ditampilkan saat proses terhenti.
