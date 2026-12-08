@@ -13,7 +13,13 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Buka http://localhost:3000. Unggah PDF/DOCX/Markdown/TXT atau tulis kebutuhan pada editor, lalu pilih **Buat pratinjau**. Mode Otomatis memilih canvas dari metadata perangkat. Pilihan Mobile/Desktop hanya mengubah pratinjau. Revisi membawa JSON sebelumnya sebagai konteks teks.
+Buka http://localhost:3000. Field pada halaman awal mengikuti urutan:
+
+1. **Provider AI:** pilih Groq atau OpenRouter.
+2. **Model AI:** pilih model aktif dari provider tersebut. Kedua field selalu tampil tanpa membuka Pengaturan.
+3. **Sumber input:** pilih **Unggah dokumen** (PDF/DOCX/Markdown/TXT) atau **Prompt langsung** untuk menulis kebutuhan tanpa file. Tombol **Gunakan contoh** tersedia pada prompt.
+
+Klik **Buat pratinjau** setelah sumber terisi dan model dipilih. Dokumen dan prompt disimpan terpisah saat berganti sumber; hanya sumber yang sedang dipilih yang dikirim. Mode Otomatis memilih canvas dari metadata perangkat. Pilihan Mobile/Desktop hanya mengubah pratinjau. Revisi membawa JSON sebelumnya sebagai konteks teks.
 
 ## Pembacaan dokumen: teks saja
 
@@ -43,7 +49,7 @@ Contoh JSON dan BRD tersedia di `examples/`. Kontrak dan alur engine dijelaskan 
 
 1. Buat key di https://openrouter.ai/settings/keys atau gunakan key Groq.
 2. Buka **Pengaturan → API Key**, pilih provider, tempel key, lalu **Verifikasi & Pasang**.
-3. Pilih model dan klik **Buat pratinjau**.
+3. Pada halaman awal, pilih **Provider AI → Model AI → Sumber input**, isi dokumen atau prompt, lalu klik **Buat pratinjau**.
 
 Default OpenRouter adalah `openrouter/free`. Alternatif gratis: `nvidia/nemotron-3.5-super-vl:free`. DeepSeek V4.1 Flash 1017 tersedia sebagai pilihan berbayar yang harus dipilih langsung; fallback otomatis tidak memakai model berbayar. Semua model digunakan untuk teks saja.
 
@@ -65,6 +71,6 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Pengujian fungsi/integrasi mencakup ekstraksi teks, gambar yang diabaikan, penolakan scan tanpa teks, payload AI hanya teks, JSON/NDJSON, schema, mock data, canvas dan provider. E2E menguji upload serta interaksi browser dengan respons AI tiruan, tanpa biaya inference. Ketepatan interpretasi AI terhadap BRD pengguna tetap perlu diuji dengan key dan dokumen pengguna.
+Pengujian fungsi/integrasi mencakup ekstraksi teks, gambar yang diabaikan, penolakan scan tanpa teks, payload AI hanya teks, JSON/NDJSON, schema, mock data, canvas dan provider. E2E menguji urutan field halaman awal, daftar model berdasarkan provider, pilihan sumber, pengiriman sumber aktif, validasi input kosong/model nonaktif, upload serta interaksi browser dengan respons AI tiruan, tanpa biaya inference. Ketepatan interpretasi AI terhadap BRD pengguna tetap perlu diuji dengan key dan dokumen pengguna.
 
-Hasil pemeriksaan 8 Desember 2026: 24 pengujian fungsi/integrasi, 8 pengujian browser, TypeScript, dan build produksi lulus.
+Hasil pemeriksaan 8 Desember 2026: 24 pengujian fungsi/integrasi, 11 pengujian browser, TypeScript, dan build produksi lulus.

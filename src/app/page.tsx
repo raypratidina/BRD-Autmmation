@@ -13,6 +13,7 @@ import {
   FileText,
   KeyRound,
   Layers,
+  MessageSquare,
   Monitor,
   Palette,
   PanelLeftClose,
@@ -56,7 +57,8 @@ Dokumen kebutuhan bisnis untuk proses onboarding nasabah baru pada aplikasi mobi
 3. Langkah 3: Setelah verifikasi berhasil, tampilkan ringkasan akun aktif dan tombol mulai eksplorasi layanan.`;
 
 export default function HomePage() {
-  const [brdText, setBrdText] = useState(SAMPLE_BRD);
+  const [inputSource, setInputSource] = useState<"upload" | "prompt">("upload");
+  const [brdText, setBrdText] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [modelsList, setModelsList] = useState<ModelOption[]>(AVAILABLE_MODELS);
   const [disabledModels, setDisabledModels] = useState<string[]>([]);
@@ -158,6 +160,7 @@ export default function HomePage() {
     (m) => m.provider === selectedProvider && !disabledModels.includes(m.id),
   );
   const providerLabel = PROVIDER_LABELS[selectedProvider];
+  const activeModel = enabledModels.find((model) => model.id === selectedModel);
   const selectProvider = (provider: AiProvider) => {
     setSelectedProvider(provider);
     const first = modelsList.find(
@@ -181,7 +184,7 @@ export default function HomePage() {
       const nextActive = modelsList.find(
         (m) => m.provider === selectedProvider && !nextDisabled.includes(m.id),
       );
-      if (nextActive) setSelectedModel(nextActive.id);
+      setSelectedModel(nextActive?.id || "");
     }
 
     await fetch("/api/settings/models", {
@@ -207,7 +210,7 @@ export default function HomePage() {
       const nextActive = modelsList.find(
         (m) => m.provider === selectedProvider && !nextDisabled.includes(m.id),
       );
-      if (nextActive) setSelectedModel(nextActive.id);
+      setSelectedModel(nextActive?.id || "");
     }
 
     await fetch("/api/settings/models", {
@@ -250,6 +253,9 @@ export default function HomePage() {
   };
 
   const isBusy = loading || iterating;
+  const hasSourceInput =
+    inputSource === "upload" ? Boolean(selectedFile) : Boolean(brdText.trim());
+  const canGenerate = !isBusy && hasSourceInput && Boolean(activeModel);
 
   useEffect(() => {
     if (!isBusy) return;
@@ -346,6 +352,8 @@ export default function HomePage() {
   };
 
   const handleGenerate = async () => {
+    if (!canGenerate) return;
+    const activeFile = inputSource === "upload" ? selectedFile : null;
     setLoading(true);
     setError(null);
     setTokenLimitFailure(null);
@@ -355,9 +363,9 @@ export default function HomePage() {
     const initialEv: GenerationProgressEvent = {
       stage: "parse",
       percent: 6,
-      label: selectedFile
-        ? `Mengunggah ${selectedFile.name}`
-        : "Mengirim teks Document ke server",
+      label: activeFile
+        ? `Mengunggah ${activeFile.name}`
+        : "Mengirim prompt ke server",
       detail:
         "Memulai pipeline analisis dokumen & codegen Design System KIN...",
       status: "active",
@@ -368,9 +376,9 @@ export default function HomePage() {
 
     try {
       let res: Response;
-      if (selectedFile) {
+      if (activeFile) {
         const formData = new FormData();
-        formData.append("file", selectedFile);
+        formData.append("file", activeFile);
         formData.append("model", selectedModel);
         formData.append("provider", selectedProvider);
         res = await fetch("/api/parse-brd", {
@@ -388,7 +396,7 @@ export default function HomePage() {
           },
           body: JSON.stringify({
             text: brdText,
-            fileName: "sample-onboarding-brd.md",
+            fileName: "prompt-manual.md",
             model: selectedModel,
             provider: selectedProvider,
           }),
@@ -514,7 +522,7 @@ export default function HomePage() {
             </div>
             <p className="text-xs text-text-secondary">
               Portal Bisnis & PM — Buat pratinjau Dinamis (React + Tailwind)
-              dari dokumen teks (PDF, DOCX, Markdown, atau TXT)
+              dari dokumen teks atau prompt langsung
             </p>
           </div>
         </div>
@@ -681,8 +689,8 @@ export default function HomePage() {
           {showActionPanel && (
             <div className="lg:col-span-4 min-w-0 flex flex-col gap-5">
               <Card
-                title="Dokumen kebutuhan"
-                subtitle="Hanya teks dokumen yang dibaca. Target mobile dan desktop mengikuti kebutuhan tertulis."
+                title="Mulai desain"
+                subtitle="Pilih AI, lalu tentukan sumber kebutuhan aplikasi."
                 elevated
                 action={
                   <Button
@@ -696,116 +704,199 @@ export default function HomePage() {
                   </Button>
                 }
               >
-                <div className="flex flex-col gap-3.5">
-                  <p className="text-xs text-text-secondary">
-                    Gambar diabaikan. PDF hasil scan tanpa lapisan teks tidak
-                    dapat diproses.
-                  </p>
-                  <label className="flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-border-default rounded-kin-md bg-surface-secondary hover:border-brand-secondary cursor-pointer transition-colors">
-                    <Upload className="w-4 h-4 text-text-secondary" />
-                    <span className="text-xs font-semibold text-text-default">
-                      {selectedFile
-                        ? selectedFile.name
-                        : "Pilih dokumen teks (PDF, DOCX, Markdown, atau TXT)"}
-                    </span>
-                    <input
-                      type="file"
-                      accept=".pdf,.docx,.md,.txt"
-                      className="hidden"
-                      onChange={(e) =>
-                        setSelectedFile(e.target.files?.[0] || null)
-                      }
-                    />
-                  </label>
-
-                  {selectedFile && (
-                    <button
-                      onClick={() => setSelectedFile(null)}
-                      className="text-xs text-text-danger text-left hover:underline cursor-pointer"
+                <div className="flex flex-col gap-5">
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="generation-provider"
+                      className="text-sm font-semibold text-text-default"
                     >
-                      Hapus file & gunakan teks editor
-                    </button>
-                  )}
+                      Provider AI
+                    </label>
+                    <select
+                      id="generation-provider"
+                      value={selectedProvider}
+                      disabled={isBusy}
+                      onChange={(event) =>
+                        selectProvider(event.target.value as AiProvider)
+                      }
+                      className="h-11 w-full min-w-0 px-3 text-sm border border-border-default rounded-kin-md bg-surface-default text-text-default outline-none focus:ring-2 focus:ring-brand-secondary/20 disabled:opacity-60"
+                    >
+                      <option value="groq">Groq</option>
+                      <option value="openrouter">OpenRouter</option>
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="ai-model-select"
+                      className="text-sm font-semibold text-text-default"
+                    >
+                      Model AI ({providerLabel})
+                    </label>
+                    <select
+                      id="ai-model-select"
+                      value={selectedModel}
+                      disabled={isBusy || enabledModels.length === 0}
+                      onChange={(e) =>
+                        setSelectedModel(e.target.value as AiModelId)
+                      }
+                      className="h-11 w-full min-w-0 px-3 text-sm text-text-default bg-surface-default border border-border-default rounded-kin-md outline-none focus:ring-2 focus:ring-brand-secondary/20 disabled:opacity-60"
+                    >
+                      {enabledModels.length === 0 ? (
+                        <option value="">
+                          Semua model OFF — nyalakan di menu Model
+                        </option>
+                      ) : (
+                        enabledModels.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.label}
+                          </option>
+                        ))
+                      )}
+                    </select>
+                    {activeModel && (
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-text-secondary leading-5">
+                        {activeModel.costTier && (
+                          <Badge
+                            variant={
+                              activeModel.costTier === "paid"
+                                ? "warning"
+                                : "success"
+                            }
+                          >
+                            {activeModel.costTier === "paid"
+                              ? "Berbayar"
+                              : "Gratis"}
+                          </Badge>
+                        )}
+                        <span>{activeModel.description}</span>
+                      </div>
+                    )}
+                  </div>
 
-                  {!selectedFile && (
-                    <div className="flex flex-col gap-1.5">
-                      <span className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
-                        <FileText className="w-3.5 h-3.5" /> Konten Document
-                        (Markdown)
-                      </span>
-                      <textarea
-                        rows={10}
-                        value={brdText}
-                        onChange={(e) => setBrdText(e.target.value)}
-                        aria-label="Konten BRD"
-                        className="w-full p-3 text-xs font-mono bg-surface-default border border-border-default rounded-kin-md text-text-default outline-none focus:border-brand-secondary"
-                      />
+                  <fieldset
+                    className="min-w-0 flex flex-col gap-3"
+                    disabled={isBusy}
+                  >
+                    <legend className="text-sm font-semibold text-text-default mb-2">
+                      Sumber input
+                    </legend>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        {
+                          value: "upload" as const,
+                          label: "Unggah dokumen",
+                          icon: Upload,
+                        },
+                        {
+                          value: "prompt" as const,
+                          label: "Prompt langsung",
+                          icon: MessageSquare,
+                        },
+                      ].map(({ value, label, icon: Icon }) => (
+                        <label key={value} className="min-w-0 cursor-pointer">
+                          <input
+                            type="radio"
+                            name="input-source"
+                            value={value}
+                            checked={inputSource === value}
+                            onChange={() => setInputSource(value)}
+                            className="sr-only peer"
+                          />
+                          <span className="h-full flex flex-col items-center justify-center gap-2 rounded-kin-md border border-border-default p-3 text-center text-xs font-semibold text-text-secondary transition-colors peer-checked:border-brand-secondary peer-checked:bg-surface-info peer-checked:text-text-default peer-focus-visible:ring-2 peer-focus-visible:ring-brand-secondary peer-disabled:opacity-60">
+                            <Icon className="w-5 h-5" />
+                            {label}
+                          </span>
+                        </label>
+                      ))}
                     </div>
-                  )}
+
+                    {inputSource === "upload" ? (
+                      <div className="flex flex-col gap-2">
+                        <label className="relative flex flex-col items-center justify-center gap-2 px-4 py-5 border-2 border-dashed border-border-default rounded-kin-md bg-surface-secondary hover:border-brand-secondary focus-within:ring-2 focus-within:ring-brand-secondary cursor-pointer transition-colors">
+                          <FileText className="w-6 h-6 text-text-secondary shrink-0" />
+                          <span className="text-sm font-semibold text-text-default text-center break-all">
+                            {selectedFile ? selectedFile.name : "Pilih dokumen"}
+                          </span>
+                          <span className="text-xs text-text-secondary text-center">
+                            PDF, DOCX, Markdown, atau TXT · Maks. 20 MB
+                          </span>
+                          <input
+                            type="file"
+                            aria-label="Unggah dokumen"
+                            accept=".pdf,.docx,.md,.txt"
+                            className="sr-only"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) setSelectedFile(file);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                        {selectedFile && (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedFile(null)}
+                            className="text-xs text-text-danger text-left hover:underline cursor-pointer"
+                          >
+                            Hapus file
+                          </button>
+                        )}
+                        <p className="text-xs text-text-secondary leading-5">
+                          Hanya teks yang dibaca. Gambar diabaikan. PDF hasil
+                          scan tanpa lapisan teks tidak dapat diproses.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <label
+                            htmlFor="manual-prompt"
+                            className="text-xs font-semibold text-text-default"
+                          >
+                            Prompt kebutuhan aplikasi
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setBrdText(SAMPLE_BRD)}
+                            className="text-xs font-semibold text-text-info hover:underline cursor-pointer"
+                          >
+                            Gunakan contoh
+                          </button>
+                        </div>
+                        <textarea
+                          id="manual-prompt"
+                          rows={8}
+                          value={brdText}
+                          onChange={(e) => setBrdText(e.target.value)}
+                          placeholder="Contoh: Buat aplikasi Android untuk toko online. Tampilkan beranda produk, pencarian, keranjang, dan profil dengan navigasi bawah."
+                          aria-describedby="manual-prompt-help"
+                          className="w-full p-3 text-sm bg-surface-default border border-border-default rounded-kin-md text-text-default outline-none focus:ring-2 focus:ring-brand-secondary/20 resize-y"
+                        />
+                        <p
+                          id="manual-prompt-help"
+                          className="text-xs text-text-secondary leading-5"
+                        >
+                          Ceritakan tujuan, pengguna, perangkat, halaman, dan
+                          fitur yang dibutuhkan. Tidak perlu mengunggah dokumen.
+                        </p>
+                      </div>
+                    )}
+                  </fieldset>
 
                   {error && (
                     <Alert variant="danger" title="Error" description={error} />
-                  )}
-
-                  {showSettings && (
-                    <div className="flex flex-col gap-1.5">
-                      <label
-                        htmlFor="generation-provider"
-                        className="text-xs font-semibold text-text-secondary"
-                      >
-                        Provider AI untuk prototype
-                      </label>
-                      <select
-                        id="generation-provider"
-                        value={selectedProvider}
-                        onChange={(event) =>
-                          selectProvider(event.target.value as AiProvider)
-                        }
-                        className="h-10 px-3 text-xs border border-border-default rounded-kin-md bg-surface-default"
-                      >
-                        <option value="groq">Groq</option>
-                        <option value="openrouter">OpenRouter</option>
-                      </select>
-
-                      <label
-                        htmlFor="ai-model-select"
-                        className="text-xs font-semibold text-text-secondary"
-                      >
-                        Model AI ({providerLabel})
-                      </label>
-                      <select
-                        id="ai-model-select"
-                        value={selectedModel}
-                        onChange={(e) =>
-                          setSelectedModel(e.target.value as AiModelId)
-                        }
-                        className="h-10 px-3 text-xs font-semibold text-text-default bg-surface-default border border-border-default rounded-kin-md outline-none focus:border-brand-secondary cursor-pointer"
-                      >
-                        {enabledModels.length === 0 ? (
-                          <option value="">
-                            Semua model OFF — nyalakan di menu Model
-                          </option>
-                        ) : (
-                          enabledModels.map((m) => (
-                            <option key={m.id} value={m.id}>
-                              {m.label} — {m.description}
-                            </option>
-                          ))
-                        )}
-                      </select>
-                    </div>
                   )}
 
                   <Button
                     variant="primary"
                     size="lg"
                     onClick={handleGenerate}
-                    disabled={loading}
+                    disabled={!canGenerate}
                     className="w-full"
                   >
                     <Sparkles className="w-4 h-4" />
                     {loading
-                      ? `Memproses Document... (${displayPercent}%)`
+                      ? `Membuat pratinjau... (${displayPercent}%)`
                       : "Buat pratinjau"}
                   </Button>
                 </div>
@@ -1249,8 +1340,8 @@ export default function HomePage() {
               </Card>
             ) : (
               <Card
-                title="Siap Buat pratinjau Dinamis dari Document"
-                subtitle="Ikuti 4 langkah singkat di bawah ini atau buka panduan lengkap untuk memahami cara kerja sistem."
+                title="Dari kebutuhan menjadi pratinjau aplikasi"
+                subtitle="Mulai dari panel kiri: pilih provider, model, lalu sumber input."
                 elevated
                 action={
                   <div className="flex items-center gap-2 flex-wrap">
@@ -1288,14 +1379,13 @@ export default function HomePage() {
                       </span>
                       <div>
                         <p className="text-xs font-bold text-text-default">
-                          Pengaturan (Opsional)
+                          Pilih provider AI
                         </p>
                         <p className="text-xs text-text-secondary mt-0.5 leading-4">
-                          Menu <strong>API Key</strong>,{" "}
-                          <strong>Model AI</strong>, dan{" "}
-                          <strong>Design System</strong> disembunyikan secara
-                          default — klik <strong>Pengaturan</strong> di kanan
-                          atas jika ingin mengubahnya.
+                          Pilih <strong>Groq</strong> atau{" "}
+                          <strong>OpenRouter</strong> langsung di halaman awal.
+                          Pasang key melalui{" "}
+                          <strong>Pengaturan → API Key</strong> jika diperlukan.
                         </p>
                       </div>
                     </div>
@@ -1306,12 +1396,12 @@ export default function HomePage() {
                       </span>
                       <div>
                         <p className="text-xs font-bold text-text-default">
-                          Upload / Tulis Document
+                          Pilih model AI
                         </p>
                         <p className="text-xs text-text-secondary mt-0.5 leading-4">
-                          Unggah <strong>BRD berisi teks</strong> di panel kiri
-                          atau langsung edit teks Document contoh di editor
-                          Markdown.
+                          Daftar model mengikuti provider yang dipilih.
+                          OpenRouter menyediakan pilihan gratis dan berbayar
+                          dengan keterangan pada nama model.
                         </p>
                       </div>
                     </div>
@@ -1322,12 +1412,12 @@ export default function HomePage() {
                       </span>
                       <div>
                         <p className="text-xs font-bold text-text-default">
-                          Buat pratinjau
+                          Tentukan sumber input
                         </p>
                         <p className="text-xs text-text-secondary mt-0.5 leading-4">
-                          Pilih model AI lalu klik{" "}
-                          <strong>Buat pratinjau</strong>. Sistem membaca teks
-                          dan menyusun layar sesuai perangkat.
+                          Pilih <strong>Unggah dokumen</strong> untuk BRD berisi
+                          teks, atau <strong>Prompt langsung</strong> untuk
+                          menulis kebutuhan tanpa file.
                         </p>
                       </div>
                     </div>
@@ -1338,12 +1428,12 @@ export default function HomePage() {
                       </span>
                       <div>
                         <p className="text-xs font-bold text-text-default">
-                          Preview, Revisi & Copy TSX
+                          Buat dan uji pratinjau
                         </p>
                         <p className="text-xs text-text-secondary mt-0.5 leading-4">
-                          Uji mode <strong>Desktop / Mobile</strong>, lakukan
-                          revisi lewat <strong>Chat-to-Iterate</strong>, lalu
-                          salin kode React siap handover.
+                          Klik <strong>Buat pratinjau</strong>, uji tampilan{" "}
+                          <strong>Desktop / Mobile</strong>, revisi lewat chat,
+                          lalu salin kode React.
                         </p>
                       </div>
                     </div>

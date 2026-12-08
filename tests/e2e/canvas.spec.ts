@@ -29,6 +29,13 @@ async function generate(page: Page, document: BrdDocument) {
   );
   await page.goto("/");
   await page
+    .getByRole("group", { name: "Sumber input", exact: true })
+    .getByText("Prompt langsung", { exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Gunakan contoh", exact: true })
+    .click();
+  await page
     .getByRole("button", { name: "Buat pratinjau", exact: true })
     .click();
 }
@@ -47,6 +54,10 @@ test("mobile autoselect, unknown component fallback, search, details, navigation
   await expect(
     page.getByText("Mode baca: teks saja", { exact: true }),
   ).toBeVisible();
+  await page
+    .getByRole("group", { name: "Sumber input", exact: true })
+    .getByText("Unggah dokumen", { exact: true })
+    .click();
   await expect(page.locator('input[type="file"]')).toHaveAttribute(
     "accept",
     ".pdf,.docx,.md,.txt",
@@ -269,7 +280,7 @@ test("OpenRouter can be selected, its key verified, and generation uses the sele
   expect(savedProvider).toBe("openrouter");
   await expect(modal.getByLabel("Masukkan OpenRouter API Key")).toHaveValue("");
   await modal.getByRole("button", { name: "Tutup", exact: true }).click();
-  await expect(page.getByLabel("Provider AI untuk prototype")).toHaveValue(
+  await expect(page.getByLabel("Provider AI", { exact: true })).toHaveValue(
     "openrouter",
   );
   await expect(page.getByLabel("Model AI (OpenRouter)")).toHaveValue(
@@ -278,6 +289,13 @@ test("OpenRouter can be selected, its key verified, and generation uses the sele
   await page
     .getByLabel("Model AI (OpenRouter)")
     .selectOption("deepseek/deepseek-v4.1-flash-1017");
+  await page
+    .getByRole("group", { name: "Sumber input", exact: true })
+    .getByText("Prompt langsung", { exact: true })
+    .click();
+  await page
+    .getByLabel("Prompt kebutuhan aplikasi")
+    .fill("Buat aplikasi komunitas Android dengan beranda dan pesan.");
   await page
     .getByRole("button", { name: "Buat pratinjau", exact: true })
     .click();

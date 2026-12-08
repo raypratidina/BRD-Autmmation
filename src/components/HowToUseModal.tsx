@@ -12,7 +12,6 @@ import {
   MessageSquare,
   Palette,
   ShieldCheck,
-  Sparkles,
   Upload,
 } from "lucide-react";
 import { Alert, Badge, Button, Modal, Tabs } from "@/components/ds";
@@ -31,31 +30,31 @@ interface HowToUseModalProps {
 const USAGE_STEPS = [
   {
     step: "01",
-    title: "Hubungkan provider AI melalui Pengaturan",
+    title: "Pilih provider AI",
     icon: KeyRound,
     description:
-      'Menu pengaturan disembunyikan secara default agar fokus ke penggunaan. Jika perlu memasang atau mengganti API Key, klik tombol "Pengaturan" di kanan atas → klik "API Key", pilih Groq atau OpenRouter dan tempel API key, lalu klik "Verifikasi & Pasang".',
+      'Pilih Groq atau OpenRouter pada field "Provider AI" di halaman awal. Untuk memasang atau mengganti API key, buka "Pengaturan" → "API Key", lalu klik "Verifikasi & Pasang".',
   },
   {
     step: "02",
-    title: "Masukkan dokumen BRD berisi teks",
-    icon: Upload,
+    title: "Pilih model AI",
+    icon: Cpu,
     description:
-      'Di panel kiri ("Dokumen kebutuhan"), unggah file Document berformat PDF, DOCX, Markdown, atau TXT — atau langsung tulis/edit requirement pada editor teks Markdown yang tersedia.',
+      'Field "Model AI" tampil langsung di bawah provider dan hanya menampilkan model aktif dari provider tersebut. Pilihan gratis dan berbayar OpenRouter diberi keterangan. Pengaturan model aktif tersedia pada menu "Pengaturan" → "Model".',
   },
   {
     step: "03",
-    title: "Pilih Model AI & Klik Buat pratinjau",
-    icon: Sparkles,
+    title: "Pilih sumber: dokumen atau prompt langsung",
+    icon: Upload,
     description:
-      'Pilih provider dan model dari dropdown (mis. GPT-OSS 120B untuk halaman kompleks) lalu klik "Buat pratinjau". Kamu juga dapat mengaktifkan/mematikan model di menu "Model" untuk mengatur urutan auto-failover.',
+      'Pada "Sumber input", pilih "Unggah dokumen" untuk PDF, DOCX, Markdown, atau TXT, atau pilih "Prompt langsung" dan tulis kebutuhan aplikasi. Hanya sumber yang dipilih yang dikirim ke AI. Gambar dokumen tetap diabaikan.',
   },
   {
     step: "04",
-    title: "Uji Interaksi & Ambil Kode React (.tsx)",
+    title: "Buat pratinjau, uji interaksi, dan ambil kode React",
     icon: Code2,
     description:
-      'Hasil prototype langsung interaktif — klik menu Navbar/Sidebar, Tabs, Modal, Form, dan Pagination dalam mode Desktop atau Mobile. Pindah ke tab "Kode React" lalu klik "Copy Kode" untuk handover ke tim Frontend.',
+      'Setelah mengisi sumber input, klik "Buat pratinjau". Hasil prototype langsung interaktif dalam mode Desktop atau Mobile. Pindah ke tab "Kode React" lalu klik "Copy Kode" untuk handover ke tim Frontend.',
   },
   {
     step: "05",
@@ -224,7 +223,7 @@ export function HowToUseModal({
               </p>
               <div className="flex flex-wrap items-center gap-kin-8 text-kin-caption font-semibold">
                 <span className="px-2.5 py-1 rounded-kin-sm bg-brand-navy-900">
-                  Unggah BRD
+                  Dokumen / prompt
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 text-brand-primary" />
                 <span className="px-2.5 py-1 rounded-kin-sm bg-brand-navy-900">
