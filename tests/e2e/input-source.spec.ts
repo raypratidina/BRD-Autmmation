@@ -649,6 +649,11 @@ test("a streamed partial preview is visible while generation is still running", 
   });
   await expect(stopButton).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(stopButton).toHaveCSS("background-color", "rgb(225, 28, 35)");
+  await expect(stopButton).toHaveCSS("height", "24px");
+  const elapsedBox = await page.getByText(/^\d{2}:\d{2}$/).boundingBox();
+  const stopBox = await stopButton.boundingBox();
+  expect(elapsedBox!.x + elapsedBox!.width).toBeLessThanOrEqual(stopBox!.x);
+
   await expect(
     page.getByText(
       "Pratinjau sementara dapat ditinjau. Hasil akhir menunggu seluruh proses selesai.",

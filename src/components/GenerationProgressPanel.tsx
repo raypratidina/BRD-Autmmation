@@ -133,17 +133,7 @@ export function GenerationProgressPanel({
         </span>
       }
       action={
-        <div className="flex flex-wrap items-center gap-2">
-          {active && onCancel && (
-            <Button
-              variant="danger"
-              size="sm"
-              className="min-h-11"
-              onClick={onCancel}
-            >
-              Hentikan proses
-            </Button>
-          )}
+        <div className="flex items-center gap-2">
           <Badge
             variant={
               isError
@@ -160,6 +150,16 @@ export function GenerationProgressPanel({
               {formatElapsed(elapsedSeconds)}
             </span>
           </Badge>
+          {active && onCancel && (
+            <Button
+              variant="danger"
+              size="sm"
+              style={{ height: 24, minHeight: 24 }}
+              onClick={onCancel}
+            >
+              Hentikan proses
+            </Button>
+          )}
         </div>
       }
     >
