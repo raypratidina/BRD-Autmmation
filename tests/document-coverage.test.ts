@@ -82,8 +82,8 @@ test("re-audit cannot delete or rewrite a requirement from the frozen inventory"
   );
 });
 
-for (const fixedAfterRepair of [true, false])
-  test(`upload validation ${fixedAfterRepair ? "repairs and rechecks the same inventory" : "blocks output when requirements remain missing"}`, async () => {
+for (const repairFails of [false, true])
+  test(`upload ${repairFails ? "stops after one failed repair request without retry or fallback" : "maps a valid repair without a second audit or completeness gate"}`, async () => {
     const oldFetch = global.fetch;
     const oldKey = process.env.GROQ_API_KEY;
     process.env.GROQ_API_KEY = "test";
@@ -92,21 +92,25 @@ for (const fixedAfterRepair of [true, false])
     global.fetch = async (_url, options) => {
       calls++;
       const body = JSON.parse(String(options?.body));
-      let result: unknown = mobileDocument;
+      if (calls === 3 && repairFails)
+        return new Response(
+          JSON.stringify({
+            error: {
+              message: "Rate limit reached on requests per minute (RPM)",
+            },
+          }),
+          { status: 429, headers: { "retry-after": "1" } },
+        );
+      let result: unknown =
+        calls === 3
+          ? { ...mobileDocument, project_title: "Rancangan diperbaiki" }
+          : mobileDocument;
       if (body.response_format?.json_schema?.name === "brd_document_coverage") {
         audits++;
-        const fixed = JSON.parse(body.messages[1].content).fixed_inventory;
-        result = response(
-          fixed
-            ? fixed.map((r: any) => ({
-                ...r,
-                status: fixedAfterRepair ? "covered" : "missing",
-                target_ids: fixedAfterRepair
-                  ? [mobileDocument.screens[0].id]
-                  : [],
-              }))
-            : [{ ...requirement, status: "missing", target_ids: [] }],
-        );
+        assert.equal(audits, 1, "there must be no audit after repair");
+        result = response([
+          { ...requirement, status: "missing", target_ids: [] },
+        ]);
       }
       return new Response(
         JSON.stringify({
@@ -115,36 +119,56 @@ for (const fixedAfterRepair of [true, false])
       );
     };
     try {
-      const run = () =>
-        generateDynamicPrototype(
-          source,
-          "brd.pdf",
-          undefined,
-          1,
-          undefined,
-          [],
-          "groq",
-          "docling",
-          "2.156.0",
-          true,
-        );
-      if (fixedAfterRepair) {
-        const result = await run();
+      const result = await generateDynamicPrototype(
+        source,
+        "brd.pdf",
+        undefined,
+        1,
+        undefined,
+        [],
+        "groq",
+        "docling",
+        "2.156.0",
+        true,
+      );
+      if (repairFails) {
+        assert.equal(result.status, "token_limit");
+        if (result.status === "token_limit")
+          assert.equal(result.tokenLimit.events[0].stage, "repair");
+      } else {
         assert.equal(result.status, "ok");
         if (result.status === "ok") {
-          assert.equal(result.prototype.documentValidation?.status, "passed");
+          assert.equal(result.prototype.projectTitle, "Rancangan diperbaiki");
+          assert.equal(
+            result.prototype.documentValidation?.status,
+            "repaired_unverified",
+          );
           assert.equal(result.prototype.documentValidation?.repairAttempts, 1);
+          assert.equal(
+            result.prototype.documentValidation?.postRepairAudit,
+            "skipped",
+          );
+          assert.equal(
+            result.prototype.documentValidation?.requirements[0].status,
+            "missing",
+          );
+          assert.equal(
+            result.prototype.tokenUsage?.stages.find(
+              (s) => s.stage === "validate",
+            )?.requests,
+            1,
+          );
+          assert.equal(
+            result.prototype.tokenUsage?.stages.find(
+              (s) => s.stage === "repair",
+            )?.requests,
+            1,
+          );
+          assert.ok(result.prototype.document!.screens.length);
         }
-      } else
-        await assert.rejects(
-          run(),
-          (error: unknown) =>
-            error instanceof DocumentCoverageError &&
-            error.report?.status === "blocked" &&
-            error.report?.repairAttempts === 1,
-        );
-      assert.equal(calls, 4);
-      assert.equal(audits, 2);
+      }
+      assert.equal(calls, 3);
+      assert.equal(audits, 1);
     } finally {
       global.fetch = oldFetch;
       if (oldKey === undefined) delete process.env.GROQ_API_KEY;

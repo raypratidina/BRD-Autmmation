@@ -22,11 +22,12 @@ export interface CoverageRequirement {
   target_ids: string[];
 }
 export interface DocumentCoverage {
-  status: "passed" | "blocked";
+  status: "passed" | "blocked" | "repaired_unverified";
   source: "extracted_text";
   chunksChecked: number;
   sourceChars: number;
   repairAttempts: number;
+  postRepairAudit?: "skipped";
   requirements: CoverageRequirement[];
 }
 export class DocumentCoverageError extends Error {

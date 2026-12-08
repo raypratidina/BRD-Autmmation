@@ -256,67 +256,60 @@ test("a provider without enabled models cannot submit even with a filled prompt"
   await expect(generate).toBeEnabled();
 });
 
-test("upload audit shows source evidence and blocks an incomplete replacement", async ({
+test("upload preview continues after one repair and labels the initial audit as unverified", async ({
   page,
 }) => {
   await configureProviders(page);
   let attempts = 0;
   await page.route("**/api/parse-brd", async (route) => {
-    attempts++;
-    const blocked = attempts > 1;
+    const repaired = ++attempts > 1;
     const report = {
-      status: blocked ? "blocked" : "passed",
+      status: repaired ? "repaired_unverified" : "passed",
       source: "extracted_text",
       chunksChecked: 1,
       sourceChars: 55,
-      repairAttempts: blocked ? 1 : 0,
+      repairAttempts: repaired ? 1 : 0,
+      ...(repaired ? { postRepairAudit: "skipped" } : {}),
       requirements: [
         {
           id: "chunk-1-req-1",
           aspect: "fields",
           requirement: "Formulir registrasi",
           source_quote: "Pengguna mengisi nama lengkap",
-          status: blocked ? "missing" : "covered",
-          target_ids: blocked ? [] : [mobileDocument.screens[0].id],
+          status: repaired ? "missing" : "covered",
+          target_ids: repaired ? [] : [mobileDocument.screens[0].id],
         },
       ],
     };
     await route.fulfill({
       contentType: "application/x-ndjson",
       body:
-        JSON.stringify(
-          blocked
-            ? {
-                type: "error",
-                statusCode: 422,
-                error: "Pratinjau ditahan. Kebutuhan belum lengkap.",
-                documentValidation: report,
-              }
-            : {
-                type: "done",
-                prototype: {
-                  projectTitle: mobileDocument.project_title,
-                  generatedBy: "groq",
-                  modelUsed: "openai/gpt-oss-120b",
-                  summary: mobileDocument.summary,
-                  screensList: [],
-                  usedComponents: [],
-                  tsxCode: exportPrototypeTsx(mobileDocument),
-                  document: mobileDocument,
-                  project_metadata: mobileDocument.project_metadata,
-                  documentValidation: report,
-                },
-                guardrail: { passed: true, checkedImports: 2, violations: [] },
-              },
-        ) + "\n",
+        JSON.stringify({
+          type: "done",
+          prototype: {
+            projectTitle: mobileDocument.project_title,
+            generatedBy: "groq",
+            modelUsed: "openai/gpt-oss-120b",
+            summary: mobileDocument.summary,
+            screensList: [],
+            usedComponents: [],
+            tsxCode: exportPrototypeTsx(mobileDocument),
+            document: mobileDocument,
+            project_metadata: mobileDocument.project_metadata,
+            documentValidation: report,
+          },
+          guardrail: { passed: true, checkedImports: 2, violations: [] },
+        }) + "\n",
     });
   });
   await page.goto("/");
-  await page.locator('input[type="file"]').setInputFiles({
-    name: "brd.txt",
-    mimeType: "text/plain",
-    buffer: Buffer.from("Pengguna mengisi nama lengkap"),
-  });
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({
+      name: "brd.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("Pengguna mengisi nama lengkap"),
+    });
   const generate = page.getByRole("button", {
     name: "Buat pratinjau",
     exact: true,
@@ -336,14 +329,26 @@ test("upload audit shows source evidence and blocks an incomplete replacement", 
   ).toBeVisible();
   await generate.click();
   await expect(
-    page.getByText("Validasi kebutuhan: Belum lengkap", { exact: true }),
+    page.getByText(
+      "Validasi kebutuhan: Diperbaiki sekali — belum diaudit ulang",
+      { exact: true },
+    ),
   ).toBeVisible();
   await expect(
-    page.getByText("Formulir registrasi · Perlu dilengkapi", { exact: true }),
+    page.getByText(/Formulir registrasi · Audit awal: Perlu dilengkapi/),
   ).toBeVisible();
-  await expect(page.getByTestId("mobile-canvas")).toHaveCount(0);
   await expect(
-    page.getByText("Layar/komponen: Belum ditemukan", { exact: true }),
+    page.getByText(/Catatan dan ID bukti di bawah berasal dari rancangan awal/),
+  ).toBeVisible();
+  await expect(page.getByTestId("mobile-canvas")).toBeVisible();
+  await expect(
+    page.getByText("Validasi kebutuhan: Lolos pemeriksaan", { exact: true }),
+  ).toHaveCount(0);
+  await expect(page.getByText(/Pratinjau ditahan/)).toHaveCount(0);
+  await expect(
+    page.getByText("Bukti pada rancangan awal: Belum ditemukan", {
+      exact: true,
+    }),
   ).toBeVisible();
   await page.screenshot({
     path: "test-results/document-validation.png",

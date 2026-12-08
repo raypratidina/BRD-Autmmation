@@ -820,7 +820,7 @@ export default function HomePage() {
               {failedValidation && (
                 <Card
                   title="Hasil validasi dokumen"
-                  subtitle="Pratinjau ditahan sampai kebutuhan yang teridentifikasi terpenuhi."
+                  subtitle="Pratinjau belum tersedia. Periksa catatan pemeriksaan dokumen."
                 >
                   <DocumentValidationReport report={failedValidation} />
                 </Card>

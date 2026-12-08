@@ -15,8 +15,8 @@ import {
   auditDocument,
   COVERAGE_PROMPT,
   COVERAGE_SCHEMA,
-  REAUDIT_SCHEMA,
   DocumentCoverageError,
+  type DocumentCoverage,
 } from "./engine/document-coverage";
 import type { BrdDocument } from "./engine/types";
 import type {
@@ -123,7 +123,7 @@ async function complete(
       stage,
     );
     if (previous) error.events = [...previous.events, ...error.events];
-    if (attempt === 0 && error.retryable) {
+    if (attempt === 0 && error.retryable && stage !== "repair") {
       previous = error;
       onProgress?.({
         stage:
@@ -268,7 +268,8 @@ async function extractDocumentUncached(
       `${config.keyEnv} belum dipasang. Buka Pengaturan → API Key.`,
     );
   const { disabledModels } = await getModelSettings();
-  const candidates = getProviderCandidates(provider, requested, disabledModels);
+  const available = getProviderCandidates(provider, requested, disabledModels);
+  const candidates = stage === "repair" ? available.slice(0, 1) : available;
   if (!candidates.length)
     throw new Error("Aktifkan minimal satu model AI melalui Pengaturan.");
   const events: TokenLimitEvent[] = [];
@@ -278,8 +279,11 @@ async function extractDocumentUncached(
     try {
       onProgress?.({
         stage: "generate",
-        percent: 55 + index * 6,
-        label: "Mengekstrak metadata perangkat dan layar",
+        percent: stage === "repair" ? 84 : 55 + index * 6,
+        label:
+          stage === "repair"
+            ? "Memperbaiki rancangan satu kali"
+            : "Mengekstrak metadata perangkat dan layar",
         detail: `Model ${model} menyusun JSON dengan panduan UI UX Pro Max (${guidance.info.ruleIds.length} rekomendasi).`,
         status: "active",
       });
@@ -362,7 +366,7 @@ async function extractDocument(
   if (!reuseCache) return create();
   const { disabledModels } = await getModelSettings();
   const scope = cacheKey(
-    "extract-v2",
+    "extract-v3-single-repair",
     getProviderConfig(provider).apiKey,
     provider,
     getProviderCandidates(provider, requested, disabledModels),
@@ -436,24 +440,19 @@ async function generateDynamicPrototypeCore(
       "generate",
       reuseCache,
     );
-    let documentValidation;
+    let documentValidation: DocumentCoverage | undefined;
     if (validateUpload) {
       const auditScope = reuseCache
         ? cacheKey(
-            "audit-v2",
+            "audit-v3-initial-only",
             key,
             provider,
             getProviderCandidates(provider, result.model, disabledModels),
             COVERAGE_PROMPT,
             COVERAGE_SCHEMA,
-            REAUDIT_SCHEMA,
           )
         : undefined;
-      const audit = (
-        source: string,
-        document: BrdDocument,
-        fixed?: import("./engine/document-coverage").CoverageRequirement[],
-      ) =>
+      const audit = (source: string, document: BrdDocument) =>
         completeUsingCandidates(
           key,
           {
@@ -465,7 +464,7 @@ async function generateDynamicPrototypeCore(
               json_schema: {
                 name: "brd_document_coverage",
                 strict: true,
-                schema: fixed ? REAUDIT_SCHEMA : COVERAGE_SCHEMA,
+                schema: COVERAGE_SCHEMA,
               },
             },
             messages: [
@@ -480,7 +479,7 @@ async function generateDynamicPrototypeCore(
                 content: JSON.stringify({
                   source_text: source,
                   draft: document,
-                  fixed_inventory: fixed || null,
+                  fixed_inventory: null,
                 }),
               },
             ],
@@ -519,7 +518,7 @@ async function generateDynamicPrototypeCore(
           stage: "guardrail",
           percent: 84,
           label: "Melengkapi kebutuhan yang belum terpenuhi",
-          detail: `${missing.length} kebutuhan diperbaiki, lalu inventaris yang sama diperiksa kembali.`,
+          detail: `${missing.length} catatan audit menjadi dasar satu perbaikan. Hasil yang valid langsung diteruskan ke mapping komponen tanpa audit AI kedua.`,
           status: "warning",
         });
         const originalEvents = result.events;
@@ -527,29 +526,19 @@ async function generateDynamicPrototypeCore(
           `${context}\n\nRancangan sebelumnya:\n${JSON.stringify(result.document)}\nLengkapi kebutuhan berikut berdasarkan sumber, tanpa membuang kebutuhan yang sudah ada:\n${JSON.stringify(missing)}`,
           fileName,
           result.model,
-          undefined,
+          onProgress,
           provider,
           "repair",
           reuseCache,
         );
         result.events = [...originalEvents, ...result.events];
-        documentValidation = await auditDocument(
-          text,
-          result.document,
-          audit,
-          documentValidation,
-          provider === "groq" ? 6000 : 12000,
-          auditScope,
-        );
+        documentValidation = {
+          ...documentValidation,
+          status: "repaired_unverified",
+          repairAttempts: 1,
+          postRepairAudit: "skipped",
+        };
       }
-      if (documentValidation.status !== "passed")
-        throw new DocumentCoverageError(
-          documentValidation,
-          `Pratinjau ditahan. Kebutuhan belum lengkap: ${documentValidation.requirements
-            .filter((r) => r.status !== "covered")
-            .map((r) => r.requirement)
-            .join("; ")}`,
-        );
     }
     const prototype = makePrototype(
       result.document,

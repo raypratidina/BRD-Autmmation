@@ -197,7 +197,7 @@ test("empty input, unsupported documents and missing provider configuration have
   }
 });
 
-test("incomplete uploads return a blocked report and never publish a JSON or streamed prototype", async () => {
+test("incomplete initial audits return a repaired prototype through JSON and NDJSON without re-auditing", async () => {
   const oldFetch = global.fetch;
   const oldKey = process.env.GROQ_API_KEY;
   process.env.GROQ_API_KEY = "test";
@@ -248,17 +248,33 @@ test("incomplete uploads return a blocked report and never publish a JSON or str
             .split("\n")
             .map((line) => JSON.parse(line))
         : [JSON.parse(raw)];
-      const failure = stream
-        ? events.find((e) => e.type === "error")
-        : events[0];
-      assert.equal(stream ? failure.statusCode : res.status, 422);
-      assert.equal(failure.documentValidation.status, "blocked");
-      assert.equal(failure.documentValidation.repairAttempts, 1);
+      const done = stream ? events.find((e) => e.type === "done") : events[0];
+      assert.equal(res.status, 200);
       assert.equal(
-        failure.documentValidation.requirements[0].source_quote,
+        done.prototype.documentValidation.status,
+        "repaired_unverified",
+      );
+      assert.equal(done.prototype.documentValidation.repairAttempts, 1);
+      assert.equal(
+        done.prototype.documentValidation.postRepairAudit,
+        "skipped",
+      );
+      assert.equal(
+        done.prototype.documentValidation.requirements[0].status,
+        "missing",
+      );
+      assert.equal(
+        done.prototype.tokenUsage.stages.find(
+          (s: any) => s.stage === "validate",
+        ).requests,
+        1,
+      );
+      assert.equal(
+        done.prototype.documentValidation.requirements[0].source_quote,
         "formulir registrasi",
       );
-      assert.ok(events.every((e) => e.type !== "done" && !e.prototype));
+      assert.ok(done.prototype.document.screens.length > 0);
+      assert.ok(!events.some((e) => e.type === "error"));
     }
   } finally {
     global.fetch = oldFetch;
