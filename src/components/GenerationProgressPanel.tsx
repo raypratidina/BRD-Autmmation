@@ -183,6 +183,12 @@ export function GenerationProgressPanel({
                 ? `Jeda kuota: ${waitSeconds} detik`
                 : "Melanjutkan proses…"}
             </p>
+            {waitSeconds > 0 && (
+              <p className="mt-1 text-xs leading-5">
+                Versi gratis memiliki batas penggunaan. Proses akan dilanjutkan
+                otomatis setelah jeda.
+              </p>
+            )}
           </div>
         )}
         {/* 5-Stage Visual Stepper */}
