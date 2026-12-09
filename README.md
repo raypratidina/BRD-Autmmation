@@ -203,3 +203,7 @@ Pada pratinjau Desktop, isi accordion Panel desain dibagi menjadi dua card sejaj
 Card Mulai desain memakai markup, susunan satu kolom, dan padding yang sama di kedua mode pratinjau. Lebar card dalam accordion Desktop mengikuti lebar sidebar pratinjau Mobile pada ukuran jendela yang sama; tinggi mengikuti isi bersama sehingga tidak ada pemotongan form. Card parameter memakai ruang tersisa di kanan.
 
 Panel desain tertutup secara default setiap kali masuk ke pratinjau Desktop, termasuk target Desktop otomatis. Header accordion tetap tersedia untuk membukanya. Tampilan awal dan pratinjau Mobile tetap menampilkan form biasa.
+
+### Pemeriksaan deployment PDF
+
+Jalankan `npm run build` lalu `npm run test:pdf-deployment` sebelum deployment. Pemeriksaan menyalin hanya file hasil tracing route ke folder terisolasi, membaca PDF teks buatan, dan menolak PDF kosong tanpa memanggil provider AI. Worker PDF.js, CMaps, font standar, WASM, dan dependensi native canvas disertakan secara eksplisit untuk route `/api/parse-brd`; seluruh pembacaan tetap teks saja.

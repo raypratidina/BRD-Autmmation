@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "sync:ui-ux": "python3 scripts/sync-ui-ux-pro-max.py",
     "setup:docling": "node scripts/setup-docling.mjs",
-    "check:docling": "python3 .agents/skills/docling/scripts/run.py --check"
+    "check:docling": "python3 .agents/skills/docling/scripts/run.py --check",
+    "test:pdf-deployment": "node scripts/test-pdf-deployment.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1",
