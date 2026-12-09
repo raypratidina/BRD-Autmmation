@@ -45,12 +45,23 @@ test("homepage shows provider, model, then an explicit source choice without ope
   await expect(
     page.getByText("Panduan desain UI UX Pro Max aktif", { exact: true }),
   ).toBeVisible();
-  expect((await provider.boundingBox())!.y).toBeLessThan(
-    (await model.boundingBox())!.y,
-  );
-  expect((await model.boundingBox())!.y).toBeLessThan(
-    (await source.boundingBox())!.y,
-  );
+  expect(
+    await provider.evaluate((el) =>
+      Boolean(
+        el.compareDocumentPosition(
+          document.getElementById("ai-model-select")!,
+        ) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+    ),
+  ).toBe(true);
+  expect(
+    await model.evaluate((el) =>
+      Boolean(
+        el.compareDocumentPosition(document.querySelector("fieldset")!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+    ),
+  ).toBe(true);
   await expect(
     page.getByRole("radio", { name: "Unggah dokumen", exact: true }),
   ).toBeChecked();
@@ -677,7 +688,7 @@ test("a streamed partial preview is visible while generation is still running", 
   expect(analysisBox!.y).toBeLessThan(canvasBox!.y);
   await expect(
     page
-      .getByRole("region", { name: "Mulai desain", exact: true })
+      .getByRole("region", { name: "Panel desain", exact: true })
       .getByText("Hasil analisis", { exact: true }),
   ).toHaveCount(0);
   await analysisToggle.focus();

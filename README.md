@@ -21,7 +21,7 @@ Buka http://localhost:3000. Default provider adalah **Groq** dengan model **GPT-
 
 Klik **Buat pratinjau** setelah sumber terisi dan model dipilih. Dokumen dan prompt disimpan terpisah saat berganti sumber; hanya sumber yang sedang dipilih yang dikirim. Mode Otomatis memilih canvas dari metadata perangkat. Pilihan Mobile/Desktop hanya mengubah pratinjau. Revisi membawa JSON sebelumnya sebagai konteks teks.
 
-Panel **Mulai desain** menjadi accordion pada ponsel (lebar layar di bawah 768px), terbuka secara default dan dapat ditutup lewat judulnya. Pada tablet/desktop (768px ke atas), isi panel langsung terlihat tanpa accordion. Menutup accordion tidak menghapus file atau draft prompt; tombol contoh prompt membukanya kembali dan memfokuskan editor. Perubahan ukuran layar tetap mempertahankan input.
+**Panel desain** tersedia sebagai accordion di atas proses dan pratinjau pada semua ukuran layar. Isinya terbuka saat awal dan dapat diringkas tanpa menghapus file atau draft. Field berjajar menyamping di desktop dan ditumpuk di mobile; tombol contoh prompt membukanya kembali dan memfokuskan editor.
 
 Semua bantuan dan konfigurasi tersedia melalui satu tombol **Pengaturan** di kanan atas header: **Cara kerja sistem**, **Panduan lengkap**, **Pengaturan model**, **Pengaturan API**, dan **Daftar design system**. Daftar komponen terbuka dalam dialog. Menu mendukung klik di luar, Escape, serta navigasi keyboard; dialog mengelola fokus dan dapat digulir pada layar kecil.
 
@@ -193,7 +193,7 @@ Semua card memakai aturan permukaan bersama: bingkai solid 1px berwarna #C4C4C4,
 Panel progres menampilkan jumlah bagian pada judul `Proses: X dari Y bagian selesai`, tombol merah **Hentikan proses**, waktu berjalan, dan pesan singkat `Jeda kuota: N detik` ketika diperlukan. Deskripsi judul, penjelasan berulang, dan log aktivitas tidak ditampilkan pada panel; step dan progress bar tetap tersedia. Pesan kegagalan serta status pratinjau terakhir hanya ditampilkan saat proses terhenti.
 
 
-Pada tampilan awal desktop, card input dan empty state memakai tinggi yang sama mengikuti card dengan isi tertinggi. Layout tetap menyesuaikan pertambahan isi tanpa mengunci tinggi piksel; pada layar kecil kedua panel ditumpuk dan mengikuti isi masing-masing.
+Panel desain berada di atas ruang pratinjau sebagai accordion pada semua ukuran layar. Provider/model, pilihan sumber, dan input dokumen atau prompt disusun menyamping di desktop dan ditumpuk di mobile. Header tetap terlihat saat diringkas; pilihan, file, dan draft tetap tersimpan. Tombol Perluas area merapikan panel ini tanpa menghilangkan akses ke header accordion.
 
 
 Empty state, progres, hasil analisis, toolbar, canvas, kode, dan pesan kegagalan berada dalam satu card ruang pratinjau yang sama. Background, border #C4C4C4 1px, radius, dan padding pembungkus tetap konsisten ketika isi berubah dari tampilan awal ke hasil generasi.

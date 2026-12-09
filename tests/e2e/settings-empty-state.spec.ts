@@ -48,11 +48,11 @@ test("one settings button opens all five destinations and replaces the old onboa
   await expect(page.getByRole("menu")).toHaveCount(0);
   await expectFlatCards(page, 5);
   const inputBox = await page
-    .getByRole("region", { name: "Mulai desain", exact: true })
+    .getByRole("region", { name: "Panel desain", exact: true })
     .boundingBox();
   const emptyBox = await page.getByTestId("preview-workspace").boundingBox();
-  expect(Math.abs(inputBox!.y - emptyBox!.y)).toBeLessThanOrEqual(1);
-  expect(Math.abs(inputBox!.height - emptyBox!.height)).toBeLessThanOrEqual(1);
+  expect(inputBox!.y + inputBox!.height).toBeLessThanOrEqual(emptyBox!.y);
+  expect(Math.abs(inputBox!.width - emptyBox!.width)).toBeLessThanOrEqual(1);
   await page.screenshot({
     path: "test-results/empty-state-desktop.png",
     fullPage: true,
@@ -200,7 +200,7 @@ test("empty state example opens and focuses manual input without triggering AI, 
   ).toBeChecked();
   expect(generations).toBe(0);
   const accordion = page.getByRole("button", {
-    name: "Mulai desain",
+    name: "Panel desain",
     exact: true,
   });
   await accordion.click();
@@ -230,7 +230,7 @@ test("mobile input accordion supports keyboard control and preserves file and pr
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
   const accordion = page.getByRole("button", {
-    name: "Mulai desain",
+    name: "Panel desain",
     exact: true,
   });
   const content = page.getByRole("region", {
@@ -280,14 +280,14 @@ test("mobile input accordion supports keyboard control and preserves file and pr
   });
 });
 
-test("tablet and desktop always show input without an accordion even after collapsing on mobile", async ({
+test("design accordion stays accessible across screen sizes and uses horizontal desktop fields", async ({
   page,
 }) => {
   await mockSettings(page);
-  await page.setViewportSize({ width: 767, height: 1024 });
   await page.goto("/");
-  const accordion = page.getByRole("button", {
-    name: "Mulai desain",
+  const panel = page.getByRole("region", { name: "Panel desain", exact: true });
+  const accordion = panel.getByRole("button", {
+    name: "Panel desain",
     exact: true,
   });
   const content = page.getByRole("region", {
@@ -301,38 +301,37 @@ test("tablet and desktop always show input without an accordion even after colla
     .click();
   const prompt = page.getByLabel("Prompt kebutuhan aplikasi");
   await prompt.fill("Draft tetap tersedia setelah ukuran layar berubah.");
-  await accordion.click();
-  await expect(content).toBeHidden();
-  for (const width of [768, 820, 1024, 1440]) {
+  for (const width of [375, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 1024 });
-    await expect(accordion).toHaveCount(0);
+    await accordion.click();
+    await expect(accordion).toHaveAttribute("aria-expanded", "false");
+    await expect(content).toBeHidden();
+    await expect(accordion).toBeVisible();
+    await accordion.press("Enter");
     await expect(content).toBeVisible();
-    await expect(page.getByLabel("Provider AI", { exact: true })).toBeVisible();
-    await expect(prompt).toBeVisible();
     await expect(prompt).toHaveValue(
       "Draft tetap tersedia setelah ukuran layar berubah.",
     );
-    await expect(
-      page.getByRole("button", { name: "Tutup", exact: true }),
-    ).toHaveCount(0);
+    const panelBox = await panel.boundingBox();
+    const workspaceBox = await page
+      .getByTestId("preview-workspace")
+      .boundingBox();
+    expect(panelBox!.y + panelBox!.height).toBeLessThanOrEqual(workspaceBox!.y);
+    if (width >= 1024) {
+      const providerBox = await page
+        .getByLabel("Provider AI", { exact: true })
+        .boundingBox();
+      const promptBox = await prompt.boundingBox();
+      expect(promptBox!.x).toBeGreaterThan(providerBox!.x + providerBox!.width);
+    }
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth > innerWidth,
       ),
     ).toBe(false);
+    if (width === 1440)
+      await panel.screenshot({ path: "test-results/design-panel-desktop.png" });
     if (width === 768)
-      await page.screenshot({
-        path: "test-results/input-panel-tablet.png",
-        fullPage: true,
-        animations: "disabled",
-      });
+      await panel.screenshot({ path: "test-results/input-panel-tablet.png" });
   }
-  await page.setViewportSize({ width: 375, height: 812 });
-  await expect(accordion).toHaveAttribute("aria-expanded", "false");
-  await expect(content).toBeHidden();
-  await accordion.click();
-  await expect(prompt).toBeVisible();
-  await expect(prompt).toHaveValue(
-    "Draft tetap tersedia setelah ukuran layar berubah.",
-  );
 });

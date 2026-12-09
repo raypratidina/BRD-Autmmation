@@ -134,7 +134,7 @@ Event progress opsional membawa `work: { phase, completed, total }` dan `wait: {
 `GenerationProgressPanel` memakai metadata `work` sebagai judul jumlah bagian, tanpa subtitle dan riwayat event pada UI. Countdown kuota memakai copy singkat dan tombol pembatalan memakai varian danger (merah/putih). Error detail tetap ditampilkan sebagai alert ketika proses berhenti; frontend hanya menyimpan event progres terakhir untuk tampilan, sedangkan kontrak streaming backend tetap sama.
 
 
-Grid desktop memakai `lg:items-stretch` agar ruang pratinjau mengikuti tinggi baris. Panel input hanya grow pada tampilan awal sehingga tepi card input dan workspace sejajar; card hasil/progres di dalam workspace tetap memakai tinggi alami, dan accordion mobile tetap independen.
+Panel desain memakai accordion pada semua ukuran layar dan selalu berada di atas ruang pratinjau/proses. Pada desktop, konfigurasi AI berada di kiri, pilihan sumber di tengah, serta upload/prompt di kanan. Pada mobile, field mengikuti urutan vertikal. Menutup accordion hanya menyembunyikan isinya sehingga file, prompt, dan pilihan model tetap tersimpan. Tombol Perluas area/Tampilkan panel kini mengontrol accordion ini, tanpa menghapus headernya.
 
 
 Section `preview-workspace` menjadi satu shell `kin-card bg-surface-secondary` untuk seluruh state panel kanan. `PreviewEmptyState` hanya menyediakan isi tanpa card tambahan, sehingga transisi ke progres, hasil sementara, hasil akhir, kode, atau error tidak mengganti background/border luar. Padding responsif memberi ruang bagi card bagian dan canvas di dalam shell; minimum workspace 520px dan tinggi bertambah mengikuti konten.

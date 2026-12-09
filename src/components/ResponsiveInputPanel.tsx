@@ -17,13 +17,13 @@ export function ResponsiveInputPanel({
   const contentId = useId();
   return (
     <section
-      aria-label="Mulai desain"
+      aria-label="Panel desain"
       className={`kin-card bg-surface-default p-5 ${className}`}
     >
-      <h2 className="md:hidden">
+      <h2>
         <button
           type="button"
-          aria-label="Mulai desain"
+          aria-label="Panel desain"
           aria-expanded={expanded}
           aria-controls={contentId}
           onClick={() => onExpandedChange(!expanded)}
@@ -31,7 +31,7 @@ export function ResponsiveInputPanel({
         >
           <span className="min-w-0">
             <span className="block text-base font-semibold leading-6">
-              Mulai desain
+              Panel desain
             </span>
             <span className="mt-0.5 block text-xs font-normal leading-5 text-text-secondary">
               Pilih AI, lalu tentukan sumber kebutuhan aplikasi.
@@ -43,19 +43,11 @@ export function ResponsiveInputPanel({
           />
         </button>
       </h2>
-      <div className="hidden md:block">
-        <h2 className="text-base font-semibold leading-6 text-text-default">
-          Mulai desain
-        </h2>
-        <p className="mt-0.5 text-xs leading-4 text-text-secondary">
-          Pilih AI, lalu tentukan sumber kebutuhan aplikasi.
-        </p>
-      </div>
       <div
         id={contentId}
         role="region"
         aria-label="Input kebutuhan desain"
-        className={`${expanded ? "block" : "hidden"} md:block mt-4`}
+        className={`${expanded ? "block" : "hidden"} mt-4`}
       >
         {children}
       </div>

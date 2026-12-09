@@ -58,8 +58,8 @@ export function PreviewToolbar({
           onClick={onToggleActionPanel}
           title={
             showActionPanel
-              ? "Sembunyikan panel input untuk memperluas area"
-              : "Tampilkan kembali panel input"
+              ? "Ringkas panel desain di atas proses"
+              : "Buka panel desain di atas proses"
           }
         >
           {showActionPanel ? (

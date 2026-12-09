@@ -157,7 +157,10 @@ test("mobile autoselect, unknown component fallback, search, details, navigation
   await toolbar
     .getByRole("button", { name: "Perluas area", exact: true })
     .click();
-  await expect(page.getByLabel("Provider AI", { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("Provider AI", { exact: true })).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Panel desain", exact: true }),
+  ).toBeVisible();
   await toolbar
     .getByRole("button", { name: "Tampilkan panel", exact: true })
     .click();
