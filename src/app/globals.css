@@ -97,3 +97,10 @@ a:focus-visible {
   outline: 2px solid var(--color-text-info);
   outline-offset: 2px;
 }
+
+/* Match the 4-of-12 input sidebar width inside the desktop accordion. */
+@media (min-width: 1024px) {
+  .design-panel-layout {
+    grid-template-columns: calc((min(100vw, 1280px) - 96px) / 3) minmax(0, 1fr);
+  }
+}

@@ -287,6 +287,9 @@ test("only desktop preview gets a horizontal accordion while preserving source d
     exact: true,
   });
   await expect(accordion).toHaveCount(0);
+  const mobileInputBox = await page
+    .getByTestId("design-input-card")
+    .boundingBox();
   await page
     .getByLabel("Ukuran pratinjau", { exact: true })
     .selectOption("desktop");
@@ -331,7 +334,10 @@ test("only desktop preview gets a horizontal accordion while preserving source d
       expect(documentBox!.x).toBeGreaterThan(inputBox!.x + inputBox!.width);
       expect(Math.abs(documentBox!.y - inputBox!.y)).toBeLessThanOrEqual(1);
       expect(
-        Math.abs(documentBox!.width - inputBox!.width),
+        Math.abs(inputBox!.width - mobileInputBox!.width),
+      ).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs(inputBox!.height - mobileInputBox!.height),
       ).toBeLessThanOrEqual(1);
       await panel.screenshot({ path: "test-results/design-panel-desktop.png" });
     }
@@ -358,4 +364,33 @@ test("only desktop preview gets a horizontal accordion while preserving source d
   await expect(prompt).toHaveValue(
     "Draft tetap tersedia ketika mode perangkat berubah.",
   );
+  await page
+    .getByRole("group", { name: "Sumber input", exact: true })
+    .getByText("Unggah dokumen", { exact: true })
+    .click();
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({
+      name: "kebutuhan-pratinjau.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("Contoh kebutuhan aplikasi"),
+    });
+  const desktopUploadBox = await page
+    .getByTestId("design-input-card")
+    .boundingBox();
+  await panel.screenshot({
+    path: "test-results/design-panel-upload-desktop.png",
+  });
+  await page
+    .getByLabel("Ukuran pratinjau", { exact: true })
+    .selectOption("mobile");
+  const mobileUploadBox = await page
+    .getByTestId("design-input-card")
+    .boundingBox();
+  expect(
+    Math.abs(desktopUploadBox!.width - mobileUploadBox!.width),
+  ).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(desktopUploadBox!.height - mobileUploadBox!.height),
+  ).toBeLessThanOrEqual(1);
 });

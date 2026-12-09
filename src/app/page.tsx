@@ -480,34 +480,25 @@ export default function HomePage() {
               <div
                 className={
                   desktopPreview
-                    ? "grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-2"
+                    ? "design-panel-layout grid min-w-0 grid-cols-1 items-start gap-5"
                     : ""
                 }
               >
                 <div
                   data-testid="design-input-card"
-                  className={
-                    desktopPreview
-                      ? "kin-card min-w-0 bg-surface-default p-5"
-                      : "min-w-0"
-                  }
+                  className="kin-card min-w-0 bg-surface-default p-5"
                 >
-                  {desktopPreview && (
-                    <h3 className="mb-4 text-base font-semibold text-text-default">
+                  <div className="mb-4">
+                    <h3 className="text-base font-semibold leading-6 text-text-default">
                       Mulai desain
                     </h3>
-                  )}
+                    <p className="mt-0.5 text-xs leading-5 text-text-secondary">
+                      Pilih AI, lalu tentukan sumber kebutuhan aplikasi.
+                    </p>
+                  </div>
                   <div className="grid min-w-0 grid-cols-1 gap-5">
-                    <div
-                      className={
-                        desktopPreview
-                          ? "grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2"
-                          : "flex min-w-0 flex-col gap-5"
-                      }
-                    >
-                      <p
-                        className={`flex items-center gap-2 text-xs text-text-info ${desktopPreview ? "sm:col-span-2" : ""}`}
-                      >
+                    <div className="flex min-w-0 flex-col gap-5">
+                      <p className="flex items-center gap-2 text-xs text-text-info">
                         <Sparkles
                           className="w-4 h-4 shrink-0"
                           aria-hidden="true"

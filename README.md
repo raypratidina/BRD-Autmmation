@@ -199,3 +199,5 @@ Tampilan awal memakai card Mulai desain di kiri dan empty state di kanan tanpa a
 Empty state, progres, hasil analisis, toolbar, canvas, kode, dan pesan kegagalan berada dalam satu card ruang pratinjau yang sama. Background, border #C4C4C4 1px, radius, dan padding pembungkus tetap konsisten ketika isi berubah dari tampilan awal ke hasil generasi.
 
 Pada pratinjau Desktop, isi accordion Panel desain dibagi menjadi dua card sejajar: Mulai desain di kiri dan Parameter Pembacaan Dokumen di kanan. Form tidak bercampur dengan metrik; pada layar sempit kedua card ditumpuk. Bila metrik belum tersedia, card parameter menampilkan keterangan tanpa mengarang cakupan pembacaan.
+
+Card Mulai desain memakai markup, susunan satu kolom, dan padding yang sama di kedua mode pratinjau. Lebar card dalam accordion Desktop mengikuti lebar sidebar pratinjau Mobile pada ukuran jendela yang sama; tinggi mengikuti isi bersama sehingga tidak ada pemotongan form. Card parameter memakai ruang tersisa di kanan.
