@@ -20,7 +20,7 @@ export function ResponsiveInputPanel({
   return (
     <section
       aria-label={accordion ? "Panel desain" : "Mulai desain"}
-      className={`kin-card bg-surface-default p-5 ${className}`}
+      className={`${accordion ? "kin-card bg-surface-default p-5" : "flex flex-col"} ${className}`}
     >
       {accordion ? (
         <h2>
@@ -46,21 +46,12 @@ export function ResponsiveInputPanel({
             />
           </button>
         </h2>
-      ) : (
-        <div>
-          <h2 className="text-base font-semibold leading-6 text-text-default">
-            Mulai desain
-          </h2>
-          <p className="mt-0.5 text-xs leading-5 text-text-secondary">
-            Pilih AI, lalu tentukan sumber kebutuhan aplikasi.
-          </p>
-        </div>
-      )}
+      ) : null}
       <div
         id={contentId}
         role="region"
         aria-label="Input kebutuhan desain"
-        className={`${!accordion || expanded ? "block" : "hidden"} mt-4`}
+        className={`${!accordion || expanded ? "block" : "hidden"} ${accordion ? "mt-4" : ""}`}
       >
         {children}
       </div>

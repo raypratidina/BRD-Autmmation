@@ -78,7 +78,7 @@ export function PreviewToolbar({
       <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-4 border-t border-border-default pt-4">
         <div className="min-w-0 w-full sm:w-auto">
           <p
-            className="mb-2 text-xs font-semibold text-text-secondary"
+            className="kin-title mb-2 text-xs font-semibold text-text-secondary"
             aria-hidden="true"
           >
             Mode tampilan

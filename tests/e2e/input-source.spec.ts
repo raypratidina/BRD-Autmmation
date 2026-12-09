@@ -710,6 +710,11 @@ test("a streamed partial preview is visible while generation is still running", 
   });
   await expect(bar).toHaveAttribute("aria-valuenow", "50");
   await expect(page.getByRole("timer")).toHaveText("Jeda kuota: 5 detik");
+  const freeLimitNotice = page.getByText(
+    "Versi gratis memiliki batas penggunaan. Proses akan dilanjutkan otomatis setelah jeda.",
+    { exact: true },
+  );
+  await expect(freeLimitNotice).toBeVisible();
   const stopButton = page.getByRole("button", {
     name: "Hentikan proses",
     exact: true,
@@ -735,6 +740,7 @@ test("a streamed partial preview is visible while generation is still running", 
   await expect(page.getByRole("timer")).toContainText("3 detik");
   await page.clock.fastForward(60000);
   await expect(page.getByRole("timer")).toHaveText("Melanjutkan proses…");
+  await expect(freeLimitNotice).toHaveCount(0);
   await expect(bar).toHaveAttribute("aria-valuenow", "50");
   await analysisToggle.press("Space");
   await expect(analysis).not.toHaveAttribute("open", "");

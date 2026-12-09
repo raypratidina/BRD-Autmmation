@@ -21,7 +21,7 @@ Buka http://localhost:3000. Default provider adalah **Groq** dengan model **GPT-
 
 Klik **Buat pratinjau** setelah sumber terisi dan model dipilih. Dokumen dan prompt disimpan terpisah saat berganti sumber; hanya sumber yang sedang dipilih yang dikirim. Mode Otomatis memilih canvas dari metadata perangkat. Pilihan Mobile/Desktop hanya mengubah pratinjau. Revisi membawa JSON sebelumnya sebagai konteks teks.
 
-Tampilan awal memakai card Mulai desain di kiri dan empty state di kanan tanpa accordion. Selama pratinjau mobile, panel tetap terlihat di samping. Setelah pratinjau memakai target desktop (otomatis atau pilihan Desktop), panel berubah menjadi accordion horizontal di atas proses. Menutupnya mempertahankan file, draft, dan pilihan model. Beralih ke Mobile mengembalikan panel biasa; pilihan buka/tutup desktop tersimpan.
+Tampilan awal memakai card Mulai desain di kiri dan empty state di kanan tanpa accordion. Selama pratinjau mobile, panel tetap terlihat di samping. Setelah pratinjau memakai target desktop (otomatis atau pilihan Desktop), panel berubah menjadi accordion horizontal di atas proses. Menutupnya mempertahankan file, draft, dan pilihan model. Beralih ke Mobile mengembalikan panel biasa; setiap masuk ke mode Desktop, panel dimulai tertutup. Panel yang dibuka manual tetap terbuka selama pembaruan hasil pada mode yang sama.
 
 Semua bantuan dan konfigurasi tersedia melalui satu tombol **Pengaturan** di kanan atas header: **Cara kerja sistem**, **Panduan lengkap**, **Pengaturan model**, **Pengaturan API**, dan **Daftar design system**. Daftar komponen terbuka dalam dialog. Menu mendukung klik di luar, Escape, serta navigasi keyboard; dialog mengelola fokus dan dapat digulir pada layar kecil.
 
@@ -193,7 +193,13 @@ Semua card memakai aturan permukaan bersama: bingkai solid 1px berwarna #C4C4C4,
 Panel progres menampilkan jumlah bagian pada judul `Proses: X dari Y bagian selesai`, tombol merah **Hentikan proses**, waktu berjalan, dan pesan singkat `Jeda kuota: N detik` ketika diperlukan. Deskripsi judul, penjelasan berulang, dan log aktivitas tidak ditampilkan pada panel; step dan progress bar tetap tersedia. Pesan kegagalan serta status pratinjau terakhir hanya ditampilkan saat proses terhenti.
 
 
-Tampilan awal memakai card Mulai desain di kiri dan empty state di kanan tanpa accordion. Selama pratinjau mobile, panel tetap terlihat di samping. Setelah pratinjau memakai target desktop (otomatis atau pilihan Desktop), panel berubah menjadi accordion horizontal di atas proses. Menutupnya mempertahankan file, draft, dan pilihan model. Beralih ke Mobile mengembalikan panel biasa; pilihan buka/tutup desktop tersimpan.
+Tampilan awal memakai card Mulai desain di kiri dan empty state di kanan tanpa accordion. Selama pratinjau mobile, panel tetap terlihat di samping. Setelah pratinjau memakai target desktop (otomatis atau pilihan Desktop), panel berubah menjadi accordion horizontal di atas proses. Menutupnya mempertahankan file, draft, dan pilihan model. Beralih ke Mobile mengembalikan panel biasa; setiap masuk ke mode Desktop, panel dimulai tertutup. Panel yang dibuka manual tetap terbuka selama pembaruan hasil pada mode yang sama.
 
 
 Empty state, progres, hasil analisis, toolbar, canvas, kode, dan pesan kegagalan berada dalam satu card ruang pratinjau yang sama. Background, border #C4C4C4 1px, radius, dan padding pembungkus tetap konsisten ketika isi berubah dari tampilan awal ke hasil generasi.
+
+Pada pratinjau Desktop, isi accordion Panel desain dibagi menjadi dua card sejajar: Mulai desain di kiri dan Parameter Pembacaan Dokumen di kanan. Form tidak bercampur dengan metrik; pada layar sempit kedua card ditumpuk. Bila metrik belum tersedia, card parameter menampilkan keterangan tanpa mengarang cakupan pembacaan.
+
+Card Mulai desain memakai markup, susunan satu kolom, dan padding yang sama di kedua mode pratinjau. Lebar card dalam accordion Desktop mengikuti lebar sidebar pratinjau Mobile pada ukuran jendela yang sama; tinggi mengikuti isi bersama sehingga tidak ada pemotongan form. Card parameter memakai ruang tersisa di kanan.
+
+Panel desain tertutup secara default setiap kali masuk ke pratinjau Desktop, termasuk target Desktop otomatis. Header accordion tetap tersedia untuk membukanya. Tampilan awal dan pratinjau Mobile tetap menampilkan form biasa.

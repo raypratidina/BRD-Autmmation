@@ -24,6 +24,21 @@ body {
   color: var(--color-text-default);
 }
 
+/* Shared title treatment; retain acronyms and original document values. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+[role="heading"],
+legend,
+label[for],
+summary,
+.kin-title {
+  text-transform: capitalize;
+}
+
 /* Keep every single-choice dropdown arrow clear of its right edge and text. */
 select:not([multiple]):not([size]),
 select:not([multiple])[size="1"] {
@@ -96,4 +111,11 @@ a:focus-visible {
 .document-upload-trigger:has(input:focus-visible) {
   outline: 2px solid var(--color-text-info);
   outline-offset: 2px;
+}
+
+/* Match the 4-of-12 input sidebar width inside the desktop accordion. */
+@media (min-width: 1024px) {
+  .design-panel-layout {
+    grid-template-columns: calc((min(100vw, 1280px) - 96px) / 3) minmax(0, 1fr);
+  }
 }

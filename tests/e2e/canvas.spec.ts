@@ -167,9 +167,9 @@ test("desktop autoselect renders sidebar and table, manual mobile is reversible"
 }) => {
   await generate(page, desktopDocument);
   const toolbar = page.getByRole("region", { name: "Kontrol pratinjau" });
-  await toolbar
-    .getByRole("button", { name: "Perluas area", exact: true })
-    .click();
+  await expect(
+    page.getByRole("button", { name: "Panel desain", exact: true }),
+  ).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByLabel("Provider AI", { exact: true })).toBeHidden();
   await expect(
     page.getByRole("button", { name: "Panel desain", exact: true }),

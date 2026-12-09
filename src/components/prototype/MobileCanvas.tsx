@@ -84,7 +84,7 @@ export function MobileCanvas({ document }: { document: BrdDocument }) {
         </span>
       </div>
       <header className="px-4 py-3 bg-surface-default border-b border-border-disable-secondary shrink-0">
-        <p className="font-bold text-base truncate">{document.project_title}</p>
+        <p className="kin-title font-bold text-base truncate">{document.project_title}</p>
         <p className="text-xs text-text-secondary mt-1">
           Semua yang Anda butuhkan, di sini
         </p>

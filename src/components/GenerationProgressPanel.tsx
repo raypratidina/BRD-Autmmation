@@ -11,6 +11,7 @@ import {
   Loader2,
   ShieldCheck,
   Sparkles,
+  Square,
   XCircle,
 } from "lucide-react";
 import { Badge, Button, Card, ProgressBar } from "@/components/ds";
@@ -157,6 +158,12 @@ export function GenerationProgressPanel({
               style={{ height: 24, minHeight: 24 }}
               onClick={onCancel}
             >
+              <Square
+                className="h-3 w-3 shrink-0"
+                fill="currentColor"
+                strokeWidth={0}
+                aria-hidden="true"
+              />
               Hentikan proses
             </Button>
           )}
@@ -178,11 +185,17 @@ export function GenerationProgressPanel({
         )}
         {waitUntil && (
           <div className="kin-card bg-surface-warning p-3 text-sm text-text-default">
-            <p className="font-semibold" role="timer" aria-live="off">
+            <p className="kin-title font-semibold" role="timer" aria-live="off">
               {waitSeconds > 0
                 ? `Jeda kuota: ${waitSeconds} detik`
                 : "Melanjutkan proses…"}
             </p>
+            {waitSeconds > 0 && (
+              <p className="mt-1 text-xs leading-5">
+                Versi gratis memiliki batas penggunaan. Proses akan dilanjutkan
+                otomatis setelah jeda.
+              </p>
+            )}
           </div>
         )}
         {/* 5-Stage Visual Stepper */}
@@ -222,7 +235,7 @@ export function GenerationProgressPanel({
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide opacity-75 truncate">
+                  <p className="text-[10px] kin-title font-semibold tracking-wide opacity-75 truncate">
                     {stage.shortLabel}
                   </p>
                   <p className="text-xs font-bold truncate">{title}</p>
