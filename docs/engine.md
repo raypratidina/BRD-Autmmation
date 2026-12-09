@@ -134,7 +134,7 @@ Event progress opsional membawa `work: { phase, completed, total }` dan `wait: {
 `GenerationProgressPanel` memakai metadata `work` sebagai judul jumlah bagian, tanpa subtitle dan riwayat event pada UI. Countdown kuota memakai copy singkat dan tombol pembatalan memakai varian danger (merah/putih). Error detail tetap ditampilkan sebagai alert ketika proses berhenti; frontend hanya menyimpan event progres terakhir untuk tampilan, sedangkan kontrak streaming backend tetap sama.
 
 
-Tampilan awal memakai card Mulai desain di kiri dan empty state di kanan tanpa accordion. Selama pratinjau mobile, panel tetap terlihat di samping. Setelah pratinjau memakai target desktop (otomatis atau pilihan Desktop), panel berubah menjadi accordion horizontal di atas proses. Menutupnya mempertahankan file, draft, dan pilihan model. Beralih ke Mobile mengembalikan panel biasa; pilihan buka/tutup desktop tersimpan.
+Tampilan awal memakai card Mulai desain di kiri dan empty state di kanan tanpa accordion. Selama pratinjau mobile, panel tetap terlihat di samping. Setelah pratinjau memakai target desktop (otomatis atau pilihan Desktop), panel berubah menjadi accordion horizontal di atas proses. Menutupnya mempertahankan file, draft, dan pilihan model. Beralih ke Mobile mengembalikan panel biasa; setiap masuk ke mode Desktop, panel dimulai tertutup. Panel yang dibuka manual tetap terbuka selama pembaruan hasil pada mode yang sama.
 
 
 Section `preview-workspace` menjadi satu shell `kin-card bg-surface-secondary` untuk seluruh state panel kanan. `PreviewEmptyState` hanya menyediakan isi tanpa card tambahan, sehingga transisi ke progres, hasil sementara, hasil akhir, kode, atau error tidak mengganti background/border luar. Padding responsif memberi ruang bagi card bagian dan canvas di dalam shell; minimum workspace 520px dan tinggi bertambah mengikuti konten.
@@ -142,3 +142,5 @@ Section `preview-workspace` menjadi satu shell `kin-card bg-surface-secondary` u
 Pada pratinjau Desktop, isi accordion Panel desain dibagi menjadi dua card sejajar: Mulai desain di kiri dan Parameter Pembacaan Dokumen di kanan. Form tidak bercampur dengan metrik; pada layar sempit kedua card ditumpuk. Bila metrik belum tersedia, card parameter menampilkan keterangan tanpa mengarang cakupan pembacaan.
 
 Card Mulai desain memakai markup, susunan satu kolom, dan padding yang sama di kedua mode pratinjau. Lebar card dalam accordion Desktop mengikuti lebar sidebar pratinjau Mobile pada ukuran jendela yang sama; tinggi mengikuti isi bersama sehingga tidak ada pemotongan form. Card parameter memakai ruang tersisa di kanan.
+
+Panel desain tertutup secara default setiap kali masuk ke pratinjau Desktop, termasuk target Desktop otomatis. Header accordion tetap tersedia untuk membukanya. Tampilan awal dan pratinjau Mobile tetap menampilkan form biasa.

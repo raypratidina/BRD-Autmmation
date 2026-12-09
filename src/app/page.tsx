@@ -77,7 +77,7 @@ export default function HomePage() {
   const [viewMode, setViewMode] = useState<"preview" | "code">("preview");
 
   const [showRegistry, setShowRegistry] = useState(false);
-  const [inputPanelExpanded, setInputPanelExpanded] = useState(true);
+  const [inputPanelExpanded, setInputPanelExpanded] = useState(false);
   const [showHowToUse, setShowHowToUse] = useState(false);
   const [howToUseTab, setHowToUseTab] = useState<HowToUseTabId>("how-to-use");
   const [copied, setCopied] = useState(false);
@@ -272,6 +272,10 @@ export default function HomePage() {
   const hasSourceInput =
     inputSource === "upload" ? Boolean(selectedFile) : Boolean(brdText.trim());
   const canGenerate = !isBusy && hasSourceInput && Boolean(activeModel);
+
+  useEffect(() => {
+    if (desktopPreview) setInputPanelExpanded(false);
+  }, [desktopPreview]);
 
   useEffect(() => {
     if (!isBusy) return;

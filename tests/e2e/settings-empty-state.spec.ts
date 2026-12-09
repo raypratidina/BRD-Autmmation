@@ -299,6 +299,9 @@ test("only desktop preview gets a horizontal accordion while preserving source d
     exact: true,
     includeHidden: true,
   });
+  await expect(accordion).toHaveAttribute("aria-expanded", "false");
+  await expect(content).toBeHidden();
+  await accordion.click();
   for (const width of [375, 768, 1440]) {
     await page.setViewportSize({ width, height: 1024 });
     await accordion.click();
@@ -368,13 +371,11 @@ test("only desktop preview gets a horizontal accordion while preserving source d
     .getByRole("group", { name: "Sumber input", exact: true })
     .getByText("Unggah dokumen", { exact: true })
     .click();
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles({
-      name: "kebutuhan-pratinjau.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("Contoh kebutuhan aplikasi"),
-    });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "kebutuhan-pratinjau.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Contoh kebutuhan aplikasi"),
+  });
   const desktopUploadBox = await page
     .getByTestId("design-input-card")
     .boundingBox();
