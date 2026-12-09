@@ -478,336 +478,380 @@ export default function HomePage() {
               onExpandedChange={setInputPanelExpanded}
             >
               <div
-                className={`grid min-w-0 grid-cols-1 gap-5 ${desktopPreview ? "lg:grid-cols-12" : ""}`}
+                className={
+                  desktopPreview
+                    ? "grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-2"
+                    : ""
+                }
               >
                 <div
-                  className={`min-w-0 flex flex-col gap-5 ${desktopPreview ? "lg:col-span-4" : ""}`}
+                  data-testid="design-input-card"
+                  className={
+                    desktopPreview
+                      ? "kin-card min-w-0 bg-surface-default p-5"
+                      : "min-w-0"
+                  }
                 >
-                  <p className="flex items-center gap-2 text-xs text-text-info">
-                    <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    Panduan desain UI UX Pro Max aktif
-                  </p>
-                  <div className="flex flex-col gap-1.5">
-                    <label
-                      htmlFor="generation-provider"
-                      className="text-sm font-semibold text-text-default"
-                    >
-                      Provider AI
-                    </label>
-                    <select
-                      id="generation-provider"
-                      value={selectedProvider}
-                      disabled={isBusy}
-                      onChange={(event) =>
-                        selectProvider(event.target.value as AiProvider)
-                      }
-                      className="h-11 w-full min-w-0 px-3 text-sm border border-border-default rounded-kin-md bg-surface-default text-text-default outline-none focus:ring-2 focus:ring-brand-secondary/20 disabled:opacity-60"
-                    >
-                      <option value="groq">Groq</option>
-                      <option value="openrouter">OpenRouter</option>
-                    </select>
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label
-                      htmlFor="ai-model-select"
-                      className="text-sm font-semibold text-text-default"
-                    >
-                      Model AI ({providerLabel})
-                    </label>
-                    <select
-                      id="ai-model-select"
-                      value={selectedModel}
-                      disabled={isBusy || enabledModels.length === 0}
-                      onChange={(e) =>
-                        setSelectedModel(e.target.value as AiModelId)
-                      }
-                      className="h-11 w-full min-w-0 px-3 text-sm text-text-default bg-surface-default border border-border-default rounded-kin-md outline-none focus:ring-2 focus:ring-brand-secondary/20 disabled:opacity-60"
-                    >
-                      {enabledModels.length === 0 ? (
-                        <option value="">
-                          Aktifkan model melalui Pengaturan
-                        </option>
-                      ) : (
-                        enabledModels.map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.label}
-                          </option>
-                        ))
-                      )}
-                    </select>
-                    {activeModel && (
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-text-secondary leading-5">
-                        {activeModel.costTier && (
-                          <Badge
-                            variant={
-                              activeModel.costTier === "paid"
-                                ? "warning"
-                                : "success"
-                            }
-                          >
-                            {activeModel.costTier === "paid"
-                              ? "Berbayar"
-                              : "Gratis"}
-                          </Badge>
-                        )}
-                        <span>{activeModel.description}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <fieldset
-                  className={`min-w-0 grid grid-cols-1 items-start gap-4 ${desktopPreview ? "md:grid-cols-2 lg:col-span-8" : ""}`}
-                  disabled={isBusy}
-                >
-                  <legend className="text-sm font-semibold text-text-default mb-2">
-                    Sumber input
-                  </legend>
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      {
-                        value: "upload" as const,
-                        label: "Unggah dokumen",
-                        icon: Upload,
-                      },
-                      {
-                        value: "prompt" as const,
-                        label: "Prompt langsung",
-                        icon: MessageSquare,
-                      },
-                    ].map(({ value, label, icon: Icon }) => (
-                      <label key={value} className="min-w-0 cursor-pointer">
-                        <input
-                          type="radio"
-                          name="input-source"
-                          value={value}
-                          checked={inputSource === value}
-                          onChange={() => setInputSource(value)}
-                          className="sr-only peer"
-                        />
-                        <span className="h-full flex flex-col items-center justify-center gap-2 kin-card p-3 text-center text-xs font-semibold text-text-secondary transition-colors peer-checked:bg-surface-info peer-checked:text-text-default peer-focus-visible:outline-2 peer-focus-visible:outline-brand-secondary peer-focus-visible:outline-offset-2 peer-disabled:opacity-60">
-                          <Icon className="w-5 h-5" />
-                          {label}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-
-                  {inputSource === "upload" ? (
-                    <div className="flex flex-col gap-2">
-                      <div
-                        data-testid="upload-card"
-                        className="kin-card bg-surface-secondary px-4 py-5 text-center hover:bg-surface-info transition-[background-color]"
-                      >
-                        <label className="document-upload-trigger relative flex w-full flex-col items-center justify-center gap-2 rounded-kin-md cursor-pointer">
-                          <FileText className="w-6 h-6 text-text-secondary shrink-0" />
-                          <span className="text-sm font-semibold text-text-default text-center break-all">
-                            {selectedFile ? selectedFile.name : "Pilih dokumen"}
-                          </span>
-                          <span className="text-xs text-text-secondary text-center">
-                            PDF, DOCX, Markdown, atau TXT · Maks. 20 MB
-                          </span>
-                          <input
-                            type="file"
-                            aria-label="Unggah dokumen"
-                            accept=".pdf,.docx,.md,.txt"
-                            className="sr-only"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              if (file) setSelectedFile(file);
-                              e.target.value = "";
-                            }}
-                          />
-                        </label>
-                        {selectedFile && (
-                          <Button
-                            variant="danger-outline"
-                            size="sm"
-                            style={{ height: 32, minHeight: 32 }}
-                            className="mt-3"
-                            onClick={() => setSelectedFile(null)}
-                          >
-                            Hapus file
-                          </Button>
-                        )}
-                      </div>
-                      <p className="text-xs text-text-secondary leading-5">
-                        Hanya teks yang dibaca. Gambar diabaikan. PDF hasil scan
-                        tanpa lapisan teks tidak dapat diproses.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <label
-                          htmlFor="manual-prompt"
-                          className="text-xs font-semibold text-text-default"
-                        >
-                          Prompt kebutuhan aplikasi
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => setBrdText(SAMPLE_BRD)}
-                          className="text-xs font-semibold text-text-info hover:underline cursor-pointer"
-                        >
-                          Gunakan contoh
-                        </button>
-                      </div>
-                      <textarea
-                        id="manual-prompt"
-                        rows={8}
-                        value={brdText}
-                        onChange={(e) => setBrdText(e.target.value)}
-                        placeholder="Contoh: Buat aplikasi Android untuk toko online. Tampilkan beranda produk, pencarian, keranjang, dan profil dengan navigasi bawah."
-                        aria-describedby="manual-prompt-help"
-                        className="w-full p-3 text-sm bg-surface-default border border-border-default rounded-kin-md text-text-default outline-none focus:ring-2 focus:ring-brand-secondary/20 resize-y"
-                      />
-                      <p
-                        id="manual-prompt-help"
-                        className="text-xs text-text-secondary leading-5"
-                      >
-                        Ceritakan tujuan, pengguna, perangkat, halaman, dan
-                        fitur yang dibutuhkan. Tidak perlu mengunggah dokumen.
-                      </p>
-                    </div>
+                  {desktopPreview && (
+                    <h3 className="mb-4 text-base font-semibold text-text-default">
+                      Mulai desain
+                    </h3>
                   )}
-                </fieldset>
-
-                <Button
-                  variant="primary"
-                  size="lg"
-                  onClick={handleGenerate}
-                  disabled={!canGenerate}
-                  className={`w-full ${desktopPreview ? "lg:col-span-12 lg:ml-auto lg:w-auto lg:min-w-56" : ""}`}
-                >
-                  <Sparkles className="w-4 h-4" />
-                  {loading
-                    ? `Membuat pratinjau... (${displayPercent}%)`
-                    : "Buat pratinjau"}
-                </Button>
-              </div>
-              <div
-                className={`empty:hidden mt-5 grid min-w-0 grid-cols-1 gap-4 ${desktopPreview ? "lg:grid-cols-2" : ""}`}
-              >
-                {failedUsage && (
-                  <Card title="Pemakaian token percobaan ini">
-                    <TokenUsageReport usage={failedUsage} />
-                  </Card>
-                )}
-                {failedValidation && (
-                  <Card
-                    title="Hasil validasi dokumen"
-                    subtitle="Pratinjau belum tersedia. Periksa catatan pemeriksaan dokumen."
-                  >
-                    <DocumentValidationReport report={failedValidation} />
-                  </Card>
-                )}
-
-                {prototype?.documentMetrics && (
-                  <Card
-                    title="Parameter Pembacaan Dokumen"
-                    subtitle="Bukti cakupan dokumen yang dibaca dan dipahami oleh model AI."
-                  >
-                    <div className="flex flex-col gap-2.5 text-xs">
-                      <div className="flex items-center justify-between">
-                        <span className="text-text-secondary">
-                          Cakupan Dibaca
-                        </span>
-                        <Badge
-                          variant={
-                            prototype.documentMetrics.coveragePercent === 100
-                              ? "success"
-                              : "warning"
-                          }
+                  <div className="grid min-w-0 grid-cols-1 gap-5">
+                    <div
+                      className={
+                        desktopPreview
+                          ? "grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2"
+                          : "flex min-w-0 flex-col gap-5"
+                      }
+                    >
+                      <p
+                        className={`flex items-center gap-2 text-xs text-text-info ${desktopPreview ? "sm:col-span-2" : ""}`}
+                      >
+                        <Sparkles
+                          className="w-4 h-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                        Panduan desain UI UX Pro Max aktif
+                      </p>
+                      <div className="flex flex-col gap-1.5">
+                        <label
+                          htmlFor="generation-provider"
+                          className="text-sm font-semibold text-text-default"
                         >
-                          {prototype.documentMetrics.coveragePercent}% (
-                          {prototype.documentMetrics.readMode === "full-context"
-                            ? "Full Document"
-                            : prototype.documentMetrics.readMode ===
-                                "two-stage-deep-read"
-                              ? "Deep Read (2-Stage)"
-                              : prototype.documentMetrics.readMode ===
-                                  "chunked-synthesis"
-                                ? `${prototype.documentMetrics.chunksProcessed} Chunks`
-                                : "Fallback"}
-                          )
-                        </Badge>
+                          Provider AI
+                        </label>
+                        <select
+                          id="generation-provider"
+                          value={selectedProvider}
+                          disabled={isBusy}
+                          onChange={(event) =>
+                            selectProvider(event.target.value as AiProvider)
+                          }
+                          className="h-11 w-full min-w-0 px-3 text-sm border border-border-default rounded-kin-md bg-surface-default text-text-default outline-none focus:ring-2 focus:ring-brand-secondary/20 disabled:opacity-60"
+                        >
+                          <option value="groq">Groq</option>
+                          <option value="openrouter">OpenRouter</option>
+                        </select>
                       </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-text-secondary">
-                          Karakter Dibaca
-                        </span>
-                        <span className="font-semibold text-text-default">
-                          {prototype.documentMetrics.charsReadByModel.toLocaleString(
-                            "id-ID",
-                          )}{" "}
-                          /{" "}
-                          {prototype.documentMetrics.totalChars.toLocaleString(
-                            "id-ID",
+                      <div className="flex flex-col gap-1.5">
+                        <label
+                          htmlFor="ai-model-select"
+                          className="text-sm font-semibold text-text-default"
+                        >
+                          Model AI ({providerLabel})
+                        </label>
+                        <select
+                          id="ai-model-select"
+                          value={selectedModel}
+                          disabled={isBusy || enabledModels.length === 0}
+                          onChange={(e) =>
+                            setSelectedModel(e.target.value as AiModelId)
+                          }
+                          className="h-11 w-full min-w-0 px-3 text-sm text-text-default bg-surface-default border border-border-default rounded-kin-md outline-none focus:ring-2 focus:ring-brand-secondary/20 disabled:opacity-60"
+                        >
+                          {enabledModels.length === 0 ? (
+                            <option value="">
+                              Aktifkan model melalui Pengaturan
+                            </option>
+                          ) : (
+                            enabledModels.map((m) => (
+                              <option key={m.id} value={m.id}>
+                                {m.label}
+                              </option>
+                            ))
                           )}
-                        </span>
+                        </select>
+                        {activeModel && (
+                          <div className="flex flex-wrap items-center gap-1.5 text-xs text-text-secondary leading-5">
+                            {activeModel.costTier && (
+                              <Badge
+                                variant={
+                                  activeModel.costTier === "paid"
+                                    ? "warning"
+                                    : "success"
+                                }
+                              >
+                                {activeModel.costTier === "paid"
+                                  ? "Berbayar"
+                                  : "Gratis"}
+                              </Badge>
+                            )}
+                            <span>{activeModel.description}</span>
+                          </div>
+                        )}
                       </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-text-secondary">
-                          Ukuran Dokumen
-                        </span>
-                        <span className="font-semibold text-text-default">
-                          {prototype.documentMetrics.totalWords.toLocaleString(
-                            "id-ID",
-                          )}{" "}
-                          kata • {prototype.documentMetrics.pageCount} halaman
-                        </span>
+                    </div>
+                    <fieldset
+                      className="min-w-0 grid grid-cols-1 items-start gap-4"
+                      disabled={isBusy}
+                    >
+                      <legend className="text-sm font-semibold text-text-default mb-2">
+                        Sumber input
+                      </legend>
+                      <div className="grid grid-cols-2 gap-2">
+                        {[
+                          {
+                            value: "upload" as const,
+                            label: "Unggah dokumen",
+                            icon: Upload,
+                          },
+                          {
+                            value: "prompt" as const,
+                            label: "Prompt langsung",
+                            icon: MessageSquare,
+                          },
+                        ].map(({ value, label, icon: Icon }) => (
+                          <label key={value} className="min-w-0 cursor-pointer">
+                            <input
+                              type="radio"
+                              name="input-source"
+                              value={value}
+                              checked={inputSource === value}
+                              onChange={() => setInputSource(value)}
+                              className="sr-only peer"
+                            />
+                            <span className="h-full flex flex-col items-center justify-center gap-2 kin-card p-3 text-center text-xs font-semibold text-text-secondary transition-colors peer-checked:bg-surface-info peer-checked:text-text-default peer-focus-visible:outline-2 peer-focus-visible:outline-brand-secondary peer-focus-visible:outline-offset-2 peer-disabled:opacity-60">
+                              <Icon className="w-5 h-5" />
+                              {label}
+                            </span>
+                          </label>
+                        ))}
                       </div>
 
-                      {prototype.documentMetrics.extractedContext && (
-                        <div className="pt-2 mt-1 border-t border-border-disable-secondary flex flex-col gap-2">
-                          <div>
-                            <p className="text-text-secondary font-semibold mb-0.5">
-                              Tujuan Bisnis:
-                            </p>
-                            <p className="text-text-default leading-4">
-                              {
-                                prototype.documentMetrics.extractedContext
-                                  .businessGoal
-                              }
-                            </p>
+                      {inputSource === "upload" ? (
+                        <div className="flex flex-col gap-2">
+                          <div
+                            data-testid="upload-card"
+                            className="kin-card bg-surface-secondary px-4 py-5 text-center hover:bg-surface-info transition-[background-color]"
+                          >
+                            <label className="document-upload-trigger relative flex w-full flex-col items-center justify-center gap-2 rounded-kin-md cursor-pointer">
+                              <FileText className="w-6 h-6 text-text-secondary shrink-0" />
+                              <span className="text-sm font-semibold text-text-default text-center break-all">
+                                {selectedFile
+                                  ? selectedFile.name
+                                  : "Pilih dokumen"}
+                              </span>
+                              <span className="text-xs text-text-secondary text-center">
+                                PDF, DOCX, Markdown, atau TXT · Maks. 20 MB
+                              </span>
+                              <input
+                                type="file"
+                                aria-label="Unggah dokumen"
+                                accept=".pdf,.docx,.md,.txt"
+                                className="sr-only"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) setSelectedFile(file);
+                                  e.target.value = "";
+                                }}
+                              />
+                            </label>
+                            {selectedFile && (
+                              <Button
+                                variant="danger-outline"
+                                size="sm"
+                                style={{ height: 32, minHeight: 32 }}
+                                className="mt-3"
+                                onClick={() => setSelectedFile(null)}
+                              >
+                                Hapus file
+                              </Button>
+                            )}
                           </div>
-                          {prototype.documentMetrics.extractedContext.actors
-                            ?.length > 0 && (
-                            <div>
-                              <p className="text-text-secondary font-semibold mb-1">
-                                Aktor / Roles:
-                              </p>
-                              <div className="flex flex-wrap gap-1">
-                                {prototype.documentMetrics.extractedContext.actors.map(
-                                  (actor, i) => (
-                                    <Badge key={i} variant="default">
-                                      {actor}
-                                    </Badge>
-                                  ),
-                                )}
-                              </div>
-                            </div>
-                          )}
-                          {prototype.documentMetrics.extractedContext
-                            .keyRequirements?.length > 0 && (
-                            <div>
-                              <p className="text-text-secondary font-semibold mb-1">
-                                Requirement Utama yang Dipahami:
-                              </p>
-                              <ul className="list-disc pl-4 space-y-1 text-text-default">
-                                {prototype.documentMetrics.extractedContext.keyRequirements.map(
-                                  (req, i) => (
-                                    <li key={i}>{req}</li>
-                                  ),
-                                )}
-                              </ul>
-                            </div>
-                          )}
+                          <p className="text-xs text-text-secondary leading-5">
+                            Hanya teks yang dibaca. Gambar diabaikan. PDF hasil
+                            scan tanpa lapisan teks tidak dapat diproses.
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="flex flex-col gap-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <label
+                              htmlFor="manual-prompt"
+                              className="text-xs font-semibold text-text-default"
+                            >
+                              Prompt kebutuhan aplikasi
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => setBrdText(SAMPLE_BRD)}
+                              className="text-xs font-semibold text-text-info hover:underline cursor-pointer"
+                            >
+                              Gunakan contoh
+                            </button>
+                          </div>
+                          <textarea
+                            id="manual-prompt"
+                            rows={8}
+                            value={brdText}
+                            onChange={(e) => setBrdText(e.target.value)}
+                            placeholder="Contoh: Buat aplikasi Android untuk toko online. Tampilkan beranda produk, pencarian, keranjang, dan profil dengan navigasi bawah."
+                            aria-describedby="manual-prompt-help"
+                            className="w-full p-3 text-sm bg-surface-default border border-border-default rounded-kin-md text-text-default outline-none focus:ring-2 focus:ring-brand-secondary/20 resize-y"
+                          />
+                          <p
+                            id="manual-prompt-help"
+                            className="text-xs text-text-secondary leading-5"
+                          >
+                            Ceritakan tujuan, pengguna, perangkat, halaman, dan
+                            fitur yang dibutuhkan. Tidak perlu mengunggah
+                            dokumen.
+                          </p>
                         </div>
                       )}
-                    </div>
-                  </Card>
-                )}
+                    </fieldset>
+
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      onClick={handleGenerate}
+                      disabled={!canGenerate}
+                      className="w-full"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      {loading
+                        ? `Membuat pratinjau... (${displayPercent}%)`
+                        : "Buat pratinjau"}
+                    </Button>
+                  </div>
+                </div>
+                <div
+                  data-testid="design-document-card"
+                  className={`empty:hidden grid min-w-0 grid-cols-1 gap-4 ${desktopPreview ? "" : "mt-5"}`}
+                >
+                  {desktopPreview && !prototype?.documentMetrics && (
+                    <Card
+                      title="Parameter Pembacaan Dokumen"
+                      subtitle="Bukti cakupan dokumen yang dibaca dan dipahami oleh model AI."
+                    >
+                      <p className="text-xs leading-5 text-text-secondary">
+                        Parameter pembacaan belum tersedia untuk pratinjau ini.
+                      </p>
+                    </Card>
+                  )}
+                  {failedUsage && (
+                    <Card title="Pemakaian token percobaan ini">
+                      <TokenUsageReport usage={failedUsage} />
+                    </Card>
+                  )}
+                  {failedValidation && (
+                    <Card
+                      title="Hasil validasi dokumen"
+                      subtitle="Pratinjau belum tersedia. Periksa catatan pemeriksaan dokumen."
+                    >
+                      <DocumentValidationReport report={failedValidation} />
+                    </Card>
+                  )}
+
+                  {prototype?.documentMetrics && (
+                    <Card
+                      title="Parameter Pembacaan Dokumen"
+                      subtitle="Bukti cakupan dokumen yang dibaca dan dipahami oleh model AI."
+                    >
+                      <div className="flex flex-col gap-2.5 text-xs">
+                        <div className="flex items-center justify-between">
+                          <span className="text-text-secondary">
+                            Cakupan Dibaca
+                          </span>
+                          <Badge
+                            variant={
+                              prototype.documentMetrics.coveragePercent === 100
+                                ? "success"
+                                : "warning"
+                            }
+                          >
+                            {prototype.documentMetrics.coveragePercent}% (
+                            {prototype.documentMetrics.readMode ===
+                            "full-context"
+                              ? "Full Document"
+                              : prototype.documentMetrics.readMode ===
+                                  "two-stage-deep-read"
+                                ? "Deep Read (2-Stage)"
+                                : prototype.documentMetrics.readMode ===
+                                    "chunked-synthesis"
+                                  ? `${prototype.documentMetrics.chunksProcessed} Chunks`
+                                  : "Fallback"}
+                            )
+                          </Badge>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-text-secondary">
+                            Karakter Dibaca
+                          </span>
+                          <span className="font-semibold text-text-default">
+                            {prototype.documentMetrics.charsReadByModel.toLocaleString(
+                              "id-ID",
+                            )}{" "}
+                            /{" "}
+                            {prototype.documentMetrics.totalChars.toLocaleString(
+                              "id-ID",
+                            )}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-text-secondary">
+                            Ukuran Dokumen
+                          </span>
+                          <span className="font-semibold text-text-default">
+                            {prototype.documentMetrics.totalWords.toLocaleString(
+                              "id-ID",
+                            )}{" "}
+                            kata • {prototype.documentMetrics.pageCount} halaman
+                          </span>
+                        </div>
+
+                        {prototype.documentMetrics.extractedContext && (
+                          <div className="pt-2 mt-1 border-t border-border-disable-secondary flex flex-col gap-2">
+                            <div>
+                              <p className="text-text-secondary font-semibold mb-0.5">
+                                Tujuan Bisnis:
+                              </p>
+                              <p className="text-text-default leading-4">
+                                {
+                                  prototype.documentMetrics.extractedContext
+                                    .businessGoal
+                                }
+                              </p>
+                            </div>
+                            {prototype.documentMetrics.extractedContext.actors
+                              ?.length > 0 && (
+                              <div>
+                                <p className="text-text-secondary font-semibold mb-1">
+                                  Aktor / Roles:
+                                </p>
+                                <div className="flex flex-wrap gap-1">
+                                  {prototype.documentMetrics.extractedContext.actors.map(
+                                    (actor, i) => (
+                                      <Badge key={i} variant="default">
+                                        {actor}
+                                      </Badge>
+                                    ),
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                            {prototype.documentMetrics.extractedContext
+                              .keyRequirements?.length > 0 && (
+                              <div>
+                                <p className="text-text-secondary font-semibold mb-1">
+                                  Requirement Utama yang Dipahami:
+                                </p>
+                                <ul className="list-disc pl-4 space-y-1 text-text-default">
+                                  {prototype.documentMetrics.extractedContext.keyRequirements.map(
+                                    (req, i) => (
+                                      <li key={i}>{req}</li>
+                                    ),
+                                  )}
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </Card>
+                  )}
+                </div>
               </div>
             </ResponsiveInputPanel>
           </div>

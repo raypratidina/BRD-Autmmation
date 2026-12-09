@@ -218,13 +218,11 @@ test("initial design form stays open without accordion across screen sizes and p
 }) => {
   await mockSettings(page);
   await page.goto("/");
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles({
-      name: "kebutuhan.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("Aplikasi layanan warga"),
-    });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "kebutuhan.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Aplikasi layanan warga"),
+  });
   for (const width of [375, 768, 1440]) {
     await page.setViewportSize({ width, height: 1024 });
     await expect(
@@ -258,6 +256,16 @@ test("only desktop preview gets a horizontal accordion while preserving source d
           tsxCode: exportPrototypeTsx(mobileDocument),
           document: mobileDocument,
           project_metadata: mobileDocument.project_metadata,
+          documentMetrics: {
+            totalChars: 3000,
+            totalWords: 500,
+            pageCount: 6,
+            charsReadByModel: 3000,
+            coveragePercent: 100,
+            chunksProcessed: 1,
+            readMode: "full-context",
+            readSource: "text_only",
+          },
         },
         guardrail: { passed: true, checkedImports: 2, violations: [] },
       },
@@ -304,12 +312,27 @@ test("only desktop preview gets a horizontal accordion while preserving source d
       .boundingBox();
     expect(panelBox!.y + panelBox!.height).toBeLessThanOrEqual(workspaceBox!.y);
     if (width === 1440) {
-      const providerBox = await page
-        .getByLabel("Provider AI", { exact: true })
-        .boundingBox();
-      expect((await prompt.boundingBox())!.x).toBeGreaterThan(
-        providerBox!.x + providerBox!.width,
-      );
+      const inputCard = panel.getByTestId("design-input-card");
+      const documentCard = panel.getByTestId("design-document-card");
+      await expect(
+        inputCard.getByRole("heading", { name: "Mulai desain", exact: true }),
+      ).toBeVisible();
+      await expect(
+        documentCard.getByRole("heading", {
+          name: "Parameter Pembacaan Dokumen",
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(
+        documentCard.getByText("100% (Full Document)", { exact: true }),
+      ).toBeVisible();
+      const inputBox = await inputCard.boundingBox();
+      const documentBox = await documentCard.boundingBox();
+      expect(documentBox!.x).toBeGreaterThan(inputBox!.x + inputBox!.width);
+      expect(Math.abs(documentBox!.y - inputBox!.y)).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs(documentBox!.width - inputBox!.width),
+      ).toBeLessThanOrEqual(1);
       await panel.screenshot({ path: "test-results/design-panel-desktop.png" });
     }
     expect(
