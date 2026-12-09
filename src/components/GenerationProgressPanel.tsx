@@ -11,6 +11,7 @@ import {
   Loader2,
   ShieldCheck,
   Sparkles,
+  Square,
   XCircle,
 } from "lucide-react";
 import { Badge, Button, Card, ProgressBar } from "@/components/ds";
@@ -157,6 +158,12 @@ export function GenerationProgressPanel({
               style={{ height: 24, minHeight: 24 }}
               onClick={onCancel}
             >
+              <Square
+                className="h-3 w-3 shrink-0"
+                fill="currentColor"
+                strokeWidth={0}
+                aria-hidden="true"
+              />
               Hentikan proses
             </Button>
           )}
