@@ -12,6 +12,7 @@ interface PreviewToolbarProps {
   deviceTarget: "mobile" | "desktop";
   viewMode: ViewMode;
   viewport: Viewport;
+  canToggleActionPanel: boolean;
   showActionPanel: boolean;
   onViewModeChange: (mode: ViewMode) => void;
   onViewportChange: (viewport: Viewport) => void;
@@ -23,6 +24,7 @@ export function PreviewToolbar({
   deviceTarget,
   viewMode,
   viewport,
+  canToggleActionPanel,
   showActionPanel,
   onViewModeChange,
   onViewportChange,
@@ -51,24 +53,26 @@ export function PreviewToolbar({
                 : "Pratinjau desktop · Responsif"}
           </p>
         </div>
-        <Button
-          variant="tertiary"
-          size="sm"
-          aria-pressed={!showActionPanel}
-          onClick={onToggleActionPanel}
-          title={
-            showActionPanel
-              ? "Sembunyikan panel input untuk memperluas area"
-              : "Tampilkan kembali panel input"
-          }
-        >
-          {showActionPanel ? (
-            <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
-          )}
-          {showActionPanel ? "Perluas area" : "Tampilkan panel"}
-        </Button>
+        {canToggleActionPanel && (
+          <Button
+            variant="tertiary"
+            size="sm"
+            aria-pressed={!showActionPanel}
+            onClick={onToggleActionPanel}
+            title={
+              showActionPanel
+                ? "Ringkas panel desain di atas proses"
+                : "Buka panel desain di atas proses"
+            }
+          >
+            {showActionPanel ? (
+              <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+            )}
+            {showActionPanel ? "Perluas area" : "Tampilkan panel"}
+          </Button>
+        )}
       </div>
 
       <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-4 border-t border-border-default pt-4">

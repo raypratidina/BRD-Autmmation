@@ -154,14 +154,9 @@ test("mobile autoselect, unknown component fallback, search, details, navigation
   await expect(
     toolbar.getByLabel("Ukuran pratinjau", { exact: true }),
   ).toHaveValue("auto");
-  await toolbar
-    .getByRole("button", { name: "Perluas area", exact: true })
-    .click();
-  await expect(page.getByLabel("Provider AI", { exact: true })).toHaveCount(0);
-  await toolbar
-    .getByRole("button", { name: "Tampilkan panel", exact: true })
-    .click();
-  await expect(page.getByLabel("Provider AI", { exact: true })).toBeVisible();
+  await expect(
+    toolbar.getByRole("button", { name: "Perluas area", exact: true }),
+  ).toHaveCount(0);
   await toolbar.screenshot({
     path: "test-results/preview-toolbar-desktop.png",
   });
@@ -171,6 +166,19 @@ test("desktop autoselect renders sidebar and table, manual mobile is reversible"
   page,
 }) => {
   await generate(page, desktopDocument);
+  const toolbar = page.getByRole("region", { name: "Kontrol pratinjau" });
+  await toolbar
+    .getByRole("button", { name: "Perluas area", exact: true })
+    .click();
+  await expect(page.getByLabel("Provider AI", { exact: true })).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Panel desain", exact: true }),
+  ).toBeVisible();
+  await toolbar
+    .getByRole("button", { name: "Tampilkan panel", exact: true })
+    .click();
+  await expect(page.getByLabel("Provider AI", { exact: true })).toBeVisible();
+
   const canvas = page.getByTestId("desktop-canvas");
   await expect(canvas).toBeVisible();
   await expect(
