@@ -2,15 +2,10 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Code2,
   Copy,
-  Eye,
   FileText,
   MessageSquare,
-  Monitor,
-  PanelLeftClose,
   PanelLeftOpen,
-  Smartphone,
   Sparkles,
   Upload,
 } from "lucide-react";
@@ -19,6 +14,7 @@ import { DocumentValidationReport } from "@/components/DocumentValidationReport"
 import type { DocumentCoverage } from "@/lib/engine/document-coverage";
 import { TokenUsageReport } from "@/components/TokenUsageReport";
 import { SettingsMenu } from "@/components/SettingsMenu";
+import { PreviewToolbar } from "@/components/PreviewToolbar";
 import { PreviewEmptyState } from "@/components/PreviewEmptyState";
 import { ResponsiveInputPanel } from "@/components/ResponsiveInputPanel";
 import { PrototypeCanvas } from "@/components/prototype/PrototypeCanvas";
@@ -879,94 +875,21 @@ export default function HomePage() {
                     guardrail={guardrail}
                   />
                 )}
-                <div className="flex flex-wrap items-center justify-between gap-3 kin-card bg-surface-default px-4 py-3">
-                  <div>
-                    <h2 className="text-sm font-bold text-text-default">
-                      {prototype.projectTitle}
-                    </h2>
-                    <p className="text-xs text-text-secondary">
-                      {prototype.project_metadata?.device_target === "mobile"
-                        ? "Tampilan ponsel 390px"
-                        : "Tampilan desktop responsif"}{" "}
-                      · Komponen Design System KIN
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <Button
-                      variant={showActionPanel ? "tertiary" : "primary"}
-                      size="sm"
-                      onClick={() => {
-                        setShowActionPanel((prev) => !prev);
-                        setInputPanelExpanded(true);
-                      }}
-                      title={
-                        showActionPanel
-                          ? "Perluas tampilan preview"
-                          : "Tampilkan panel aksi"
-                      }
-                    >
-                      {showActionPanel ? (
-                        <>
-                          <PanelLeftClose className="w-3.5 h-3.5" /> Perluas
-                        </>
-                      ) : (
-                        <>
-                          <PanelLeftOpen className="w-3.5 h-3.5" /> Panel Aksi
-                        </>
-                      )}
-                    </Button>
-                    <Button
-                      variant={
-                        viewMode === "preview" ? "secondary" : "tertiary"
-                      }
-                      size="sm"
-                      onClick={() => setViewMode("preview")}
-                    >
-                      <Eye className="w-3.5 h-3.5" /> Preview
-                    </Button>
-                    <Button
-                      variant={viewMode === "code" ? "secondary" : "tertiary"}
-                      size="sm"
-                      onClick={() => setViewMode("code")}
-                    >
-                      <Code2 className="w-3.5 h-3.5" /> Kode React
-                    </Button>
-                    {viewMode === "preview" && (
-                      <>
-                        <Button
-                          variant={
-                            viewport === "auto" ? "secondary" : "tertiary"
-                          }
-                          size="sm"
-                          onClick={() => setViewport("auto")}
-                        >
-                          Otomatis (
-                          {prototype.project_metadata?.device_target ||
-                            "mobile"}
-                          )
-                        </Button>
-                        <Button
-                          variant={
-                            viewport === "desktop" ? "secondary" : "tertiary"
-                          }
-                          size="sm"
-                          onClick={() => setViewport("desktop")}
-                        >
-                          <Monitor className="w-3.5 h-3.5" /> Desktop
-                        </Button>
-                        <Button
-                          variant={
-                            viewport === "mobile" ? "secondary" : "tertiary"
-                          }
-                          size="sm"
-                          onClick={() => setViewport("mobile")}
-                        >
-                          <Smartphone className="w-3.5 h-3.5" /> Mobile
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                </div>
+                <PreviewToolbar
+                  title={prototype.projectTitle}
+                  deviceTarget={
+                    prototype.project_metadata?.device_target || "mobile"
+                  }
+                  viewMode={viewMode}
+                  viewport={viewport}
+                  showActionPanel={showActionPanel}
+                  onViewModeChange={setViewMode}
+                  onViewportChange={setViewport}
+                  onToggleActionPanel={() => {
+                    setShowActionPanel((prev) => !prev);
+                    setInputPanelExpanded(true);
+                  }}
+                />
 
                 {viewMode === "preview" ? (
                   prototype.document ? (

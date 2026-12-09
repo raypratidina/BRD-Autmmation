@@ -122,13 +122,49 @@ test("mobile autoselect, unknown component fallback, search, details, navigation
     fullPage: true,
   });
   await canvas.screenshot({ path: "test-results/mobile-canvas.png" });
-  await page.getByRole("button", { name: "Desktop", exact: true }).click();
+  await page
+    .getByLabel("Ukuran pratinjau", { exact: true })
+    .selectOption("desktop");
   await expect(page.getByTestId("desktop-canvas")).toBeVisible();
   await page
-    .getByRole("button", { name: "Otomatis (mobile)", exact: true })
-    .click();
+    .getByLabel("Ukuran pratinjau", { exact: true })
+    .selectOption("auto");
   await expect(canvas).toBeVisible();
   await expectFlatCards(page, 5);
+  const toolbar = page.getByRole("region", { name: "Kontrol pratinjau" });
+  const modes = toolbar.getByRole("group", { name: "Mode tampilan" });
+  await expect(
+    modes.getByRole("button", { name: "Pratinjau", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await modes.getByRole("button", { name: "Kode React", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    modes.getByRole("button", { name: "Kode React", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    toolbar.getByLabel("Ukuran pratinjau", { exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", {
+      name: "Generated React + Tailwind (.tsx)",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await modes.getByRole("button", { name: "Pratinjau", exact: true }).click();
+  await expect(
+    toolbar.getByLabel("Ukuran pratinjau", { exact: true }),
+  ).toHaveValue("auto");
+  await toolbar
+    .getByRole("button", { name: "Perluas area", exact: true })
+    .click();
+  await expect(page.getByLabel("Provider AI", { exact: true })).toHaveCount(0);
+  await toolbar
+    .getByRole("button", { name: "Tampilkan panel", exact: true })
+    .click();
+  await expect(page.getByLabel("Provider AI", { exact: true })).toBeVisible();
+  await toolbar.screenshot({
+    path: "test-results/preview-toolbar-desktop.png",
+  });
   expect(errors).toEqual([]);
 });
 test("desktop autoselect renders sidebar and table, manual mobile is reversible", async ({
@@ -147,11 +183,13 @@ test("desktop autoselect renders sidebar and table, manual mobile is reversible"
     path: "test-results/desktop-canvas.png",
     animations: "disabled",
   });
-  await page.getByRole("button", { name: "Mobile", exact: true }).click();
+  await page
+    .getByLabel("Ukuran pratinjau", { exact: true })
+    .selectOption("mobile");
   await expect(page.getByTestId("mobile-canvas")).toBeVisible();
   await page
-    .getByRole("button", { name: "Otomatis (desktop)", exact: true })
-    .click();
+    .getByLabel("Ukuran pratinjau", { exact: true })
+    .selectOption("auto");
   await expect(canvas).toBeVisible();
 });
 test("all screens remain reachable beyond five tabs", async ({ page }) => {
@@ -177,13 +215,16 @@ test("all screens remain reachable beyond five tabs", async ({ page }) => {
 test("mobile editor stays within a narrow Android viewport", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 412, height: 915 });
+  await page.setViewportSize({ width: 375, height: 812 });
   await generate(page, mobileDocument);
   await expect(page.getByTestId("mobile-canvas")).toBeVisible();
   const overflows = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth,
   );
   expect(overflows).toBe(false);
+  await page
+    .getByRole("region", { name: "Kontrol pratinjau" })
+    .screenshot({ path: "test-results/preview-toolbar-mobile.png" });
 });
 
 test("topbar metadata and form stepper actions navigate to the next screen", async ({
