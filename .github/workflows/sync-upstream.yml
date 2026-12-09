@@ -2,8 +2,8 @@ name: Sync Upstream (weeecak/BRD-to-Design)
 
 on:
   schedule:
-    # Cek update setiap 6 jam
-    - cron: '0 */6 * * *'
+    # Cek update setiap 15 menit
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions:
