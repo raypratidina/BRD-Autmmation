@@ -257,6 +257,18 @@ export default function HomePage() {
     }));
   };
   const isBusy = loading;
+  const desktopPreview =
+    Boolean(prototype) &&
+    (viewport === "auto"
+      ? prototype?.project_metadata?.device_target
+      : viewport) === "desktop";
+  const showInitialState =
+    !prototype &&
+    !isBusy &&
+    !error &&
+    !tokenLimitFailure &&
+    !failedUsage &&
+    !failedValidation;
   const hasSourceInput =
     inputSource === "upload" ? Boolean(selectedFile) : Boolean(brdText.trim());
   const canGenerate = !isBusy && hasSourceInput && Boolean(activeModel);
@@ -450,15 +462,27 @@ export default function HomePage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-[1600px] mx-auto p-4 md:p-6 flex flex-col gap-6">
-        <div className="flex min-w-0 flex-col gap-6">
-          <div className="min-w-0">
+      <main
+        className={`flex-1 w-full mx-auto p-4 md:p-6 flex flex-col gap-6 ${desktopPreview ? "max-w-[1600px]" : "max-w-7xl"}`}
+      >
+        <div
+          className={`grid min-w-0 grid-cols-1 gap-6 items-start lg:items-stretch ${desktopPreview ? "" : "lg:grid-cols-12"}`}
+        >
+          <div
+            className={`min-w-0 flex flex-col ${desktopPreview ? "" : "lg:col-span-4"}`}
+          >
             <ResponsiveInputPanel
+              accordion={desktopPreview}
+              className={showInitialState ? "lg:grow" : ""}
               expanded={inputPanelExpanded}
               onExpandedChange={setInputPanelExpanded}
             >
-              <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-12">
-                <div className="min-w-0 flex flex-col gap-5 lg:col-span-4">
+              <div
+                className={`grid min-w-0 grid-cols-1 gap-5 ${desktopPreview ? "lg:grid-cols-12" : ""}`}
+              >
+                <div
+                  className={`min-w-0 flex flex-col gap-5 ${desktopPreview ? "lg:col-span-4" : ""}`}
+                >
                   <p className="flex items-center gap-2 text-xs text-text-info">
                     <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
                     Panduan desain UI UX Pro Max aktif
@@ -532,7 +556,7 @@ export default function HomePage() {
                   </div>
                 </div>
                 <fieldset
-                  className="min-w-0 grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:col-span-8"
+                  className={`min-w-0 grid grid-cols-1 items-start gap-4 ${desktopPreview ? "md:grid-cols-2 lg:col-span-8" : ""}`}
                   disabled={isBusy}
                 >
                   <legend className="text-sm font-semibold text-text-default mb-2">
@@ -653,7 +677,7 @@ export default function HomePage() {
                   size="lg"
                   onClick={handleGenerate}
                   disabled={!canGenerate}
-                  className="w-full lg:col-span-12 lg:ml-auto lg:w-auto lg:min-w-56"
+                  className={`w-full ${desktopPreview ? "lg:col-span-12 lg:ml-auto lg:w-auto lg:min-w-56" : ""}`}
                 >
                   <Sparkles className="w-4 h-4" />
                   {loading
@@ -661,7 +685,9 @@ export default function HomePage() {
                     : "Buat pratinjau"}
                 </Button>
               </div>
-              <div className="mt-5 grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
+              <div
+                className={`empty:hidden mt-5 grid min-w-0 grid-cols-1 gap-4 ${desktopPreview ? "lg:grid-cols-2" : ""}`}
+              >
                 {failedUsage && (
                   <Card title="Pemakaian token percobaan ini">
                     <TokenUsageReport usage={failedUsage} />
@@ -790,7 +816,7 @@ export default function HomePage() {
           <section
             data-testid="preview-workspace"
             aria-label="Ruang pratinjau"
-            className="kin-card bg-surface-secondary flex min-w-0 min-h-[520px] flex-col gap-4 p-3 sm:p-5"
+            className={`kin-card bg-surface-secondary flex min-w-0 min-h-[520px] flex-col gap-4 p-3 sm:p-5 ${desktopPreview ? "" : "lg:col-span-8"}`}
           >
             {(loading ||
               (error &&
@@ -839,6 +865,7 @@ export default function HomePage() {
                   }
                   viewMode={viewMode}
                   viewport={viewport}
+                  canToggleActionPanel={desktopPreview}
                   showActionPanel={inputPanelExpanded}
                   onViewModeChange={setViewMode}
                   onViewportChange={setViewport}

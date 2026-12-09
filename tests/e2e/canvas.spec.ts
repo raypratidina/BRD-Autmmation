@@ -154,6 +154,19 @@ test("mobile autoselect, unknown component fallback, search, details, navigation
   await expect(
     toolbar.getByLabel("Ukuran pratinjau", { exact: true }),
   ).toHaveValue("auto");
+  await expect(
+    toolbar.getByRole("button", { name: "Perluas area", exact: true }),
+  ).toHaveCount(0);
+  await toolbar.screenshot({
+    path: "test-results/preview-toolbar-desktop.png",
+  });
+  expect(errors).toEqual([]);
+});
+test("desktop autoselect renders sidebar and table, manual mobile is reversible", async ({
+  page,
+}) => {
+  await generate(page, desktopDocument);
+  const toolbar = page.getByRole("region", { name: "Kontrol pratinjau" });
   await toolbar
     .getByRole("button", { name: "Perluas area", exact: true })
     .click();
@@ -165,15 +178,7 @@ test("mobile autoselect, unknown component fallback, search, details, navigation
     .getByRole("button", { name: "Tampilkan panel", exact: true })
     .click();
   await expect(page.getByLabel("Provider AI", { exact: true })).toBeVisible();
-  await toolbar.screenshot({
-    path: "test-results/preview-toolbar-desktop.png",
-  });
-  expect(errors).toEqual([]);
-});
-test("desktop autoselect renders sidebar and table, manual mobile is reversible", async ({
-  page,
-}) => {
-  await generate(page, desktopDocument);
+
   const canvas = page.getByTestId("desktop-canvas");
   await expect(canvas).toBeVisible();
   await expect(

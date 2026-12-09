@@ -688,7 +688,7 @@ test("a streamed partial preview is visible while generation is still running", 
   expect(analysisBox!.y).toBeLessThan(canvasBox!.y);
   await expect(
     page
-      .getByRole("region", { name: "Panel desain", exact: true })
+      .getByRole("region", { name: "Mulai desain", exact: true })
       .getByText("Hasil analisis", { exact: true }),
   ).toHaveCount(0);
   await analysisToggle.focus();

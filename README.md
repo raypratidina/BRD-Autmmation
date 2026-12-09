@@ -21,7 +21,7 @@ Buka http://localhost:3000. Default provider adalah **Groq** dengan model **GPT-
 
 Klik **Buat pratinjau** setelah sumber terisi dan model dipilih. Dokumen dan prompt disimpan terpisah saat berganti sumber; hanya sumber yang sedang dipilih yang dikirim. Mode Otomatis memilih canvas dari metadata perangkat. Pilihan Mobile/Desktop hanya mengubah pratinjau. Revisi membawa JSON sebelumnya sebagai konteks teks.
 
-**Panel desain** tersedia sebagai accordion di atas proses dan pratinjau pada semua ukuran layar. Isinya terbuka saat awal dan dapat diringkas tanpa menghapus file atau draft. Field berjajar menyamping di desktop dan ditumpuk di mobile; tombol contoh prompt membukanya kembali dan memfokuskan editor.
+Tampilan awal memakai card Mulai desain di kiri dan empty state di kanan tanpa accordion. Selama pratinjau mobile, panel tetap terlihat di samping. Setelah pratinjau memakai target desktop (otomatis atau pilihan Desktop), panel berubah menjadi accordion horizontal di atas proses. Menutupnya mempertahankan file, draft, dan pilihan model. Beralih ke Mobile mengembalikan panel biasa; pilihan buka/tutup desktop tersimpan.
 
 Semua bantuan dan konfigurasi tersedia melalui satu tombol **Pengaturan** di kanan atas header: **Cara kerja sistem**, **Panduan lengkap**, **Pengaturan model**, **Pengaturan API**, dan **Daftar design system**. Daftar komponen terbuka dalam dialog. Menu mendukung klik di luar, Escape, serta navigasi keyboard; dialog mengelola fokus dan dapat digulir pada layar kecil.
 
@@ -193,7 +193,7 @@ Semua card memakai aturan permukaan bersama: bingkai solid 1px berwarna #C4C4C4,
 Panel progres menampilkan jumlah bagian pada judul `Proses: X dari Y bagian selesai`, tombol merah **Hentikan proses**, waktu berjalan, dan pesan singkat `Jeda kuota: N detik` ketika diperlukan. Deskripsi judul, penjelasan berulang, dan log aktivitas tidak ditampilkan pada panel; step dan progress bar tetap tersedia. Pesan kegagalan serta status pratinjau terakhir hanya ditampilkan saat proses terhenti.
 
 
-Panel desain berada di atas ruang pratinjau sebagai accordion pada semua ukuran layar. Provider/model, pilihan sumber, dan input dokumen atau prompt disusun menyamping di desktop dan ditumpuk di mobile. Header tetap terlihat saat diringkas; pilihan, file, dan draft tetap tersimpan. Tombol Perluas area merapikan panel ini tanpa menghilangkan akses ke header accordion.
+Tampilan awal memakai card Mulai desain di kiri dan empty state di kanan tanpa accordion. Selama pratinjau mobile, panel tetap terlihat di samping. Setelah pratinjau memakai target desktop (otomatis atau pilihan Desktop), panel berubah menjadi accordion horizontal di atas proses. Menutupnya mempertahankan file, draft, dan pilihan model. Beralih ke Mobile mengembalikan panel biasa; pilihan buka/tutup desktop tersimpan.
 
 
 Empty state, progres, hasil analisis, toolbar, canvas, kode, dan pesan kegagalan berada dalam satu card ruang pratinjau yang sama. Background, border #C4C4C4 1px, radius, dan padding pembungkus tetap konsisten ketika isi berubah dari tampilan awal ke hasil generasi.
