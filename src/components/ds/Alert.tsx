@@ -63,7 +63,7 @@ export function Alert({ variant = "info", title, description }: AlertProps) {
     >
       {s.icon}
       <div className="text-kin-caption min-w-0 flex-1">
-        <div className="font-semibold text-text-default">{title}</div>
+        <div className="kin-title font-semibold text-text-default">{title}</div>
         {description && (
           <div className="text-text-secondary mt-kin-2">{description}</div>
         )}

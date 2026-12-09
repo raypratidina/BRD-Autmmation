@@ -76,7 +76,7 @@ export function Navbar({
           )}
           <span
             className={[
-              "text-kin-subtitle-primary font-bold whitespace-nowrap truncate",
+              "kin-title text-kin-subtitle-primary font-bold whitespace-nowrap truncate",
               isNavy ? "text-text-inverse" : "text-heading",
             ].join(" ")}
           >

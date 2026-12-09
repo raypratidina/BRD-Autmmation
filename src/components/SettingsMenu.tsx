@@ -158,7 +158,7 @@ export function SettingsMenu(props: SettingsMenuProps) {
                   <Icon className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold">{label}</span>
+                  <span className="kin-title block text-sm font-semibold">{label}</span>
                   <span className="block mt-0.5 text-xs text-text-secondary leading-5">
                     {description}
                   </span>

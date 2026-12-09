@@ -178,7 +178,7 @@ export function GenerationProgressPanel({
         )}
         {waitUntil && (
           <div className="kin-card bg-surface-warning p-3 text-sm text-text-default">
-            <p className="font-semibold" role="timer" aria-live="off">
+            <p className="kin-title font-semibold" role="timer" aria-live="off">
               {waitSeconds > 0
                 ? `Jeda kuota: ${waitSeconds} detik`
                 : "Melanjutkan proses…"}
@@ -228,7 +228,7 @@ export function GenerationProgressPanel({
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide opacity-75 truncate">
+                  <p className="text-[10px] kin-title font-semibold tracking-wide opacity-75 truncate">
                     {stage.shortLabel}
                   </p>
                   <p className="text-xs font-bold truncate">{title}</p>

@@ -74,7 +74,7 @@ export function Sidebar({
             : "bg-neutral-primary-soft border-default text-heading",
         ].join(" ")}
       >
-        <span className="text-kin-subtitle-secondary font-bold truncate">
+        <span className="kin-title text-kin-subtitle-secondary font-bold truncate">
           {resolvedTitle ?? "Menu"}
         </span>
         <button
@@ -120,7 +120,7 @@ export function Sidebar({
               </span>
               <span
                 className={[
-                  "text-kin-subtitle-secondary font-bold truncate",
+                  "kin-title text-kin-subtitle-secondary font-bold truncate",
                   isNavy ? "text-text-inverse" : "text-heading",
                 ].join(" ")}
               >

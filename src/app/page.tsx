@@ -625,7 +625,7 @@ export default function HomePage() {
                               <span className="text-sm font-semibold text-text-default text-center break-all">
                                 {selectedFile
                                   ? selectedFile.name
-                                  : "Pilih dokumen"}
+                                : "Pilih Dokumen"}
                               </span>
                               <span className="text-xs text-text-secondary text-center">
                                 PDF, DOCX, Markdown, atau TXT · Maks. 20 MB
