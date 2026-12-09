@@ -616,7 +616,7 @@ export default function HomePage() {
                           data-testid="upload-card"
                           className="kin-card bg-surface-secondary px-4 py-5 text-center hover:bg-surface-info transition-[background-color]"
                         >
-                          <label className="relative flex w-full flex-col items-center justify-center gap-2 rounded-kin-md cursor-pointer focus-within:outline-2 focus-within:outline-brand-secondary focus-within:outline-offset-2">
+                          <label className="document-upload-trigger relative flex w-full flex-col items-center justify-center gap-2 rounded-kin-md cursor-pointer">
                             <FileText className="w-6 h-6 text-text-secondary shrink-0" />
                             <span className="text-sm font-semibold text-text-default text-center break-all">
                               {selectedFile

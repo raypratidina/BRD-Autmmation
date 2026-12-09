@@ -213,6 +213,16 @@ test("generation uses only the selected source and preserves drafts when switchi
   expect(sent[1]).not.toHaveProperty("text");
 
   const uploadCard = page.getByTestId("upload-card");
+  const uploadTrigger = uploadCard.locator("label");
+  const chooserPromise = page.waitForEvent("filechooser");
+  await uploadTrigger.click();
+  await (await chooserPromise).setFiles(file);
+  await expect(uploadTrigger).toHaveCSS("outline-style", "none");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.locator('input[type="file"]')).toBeFocused();
+  await expect(uploadTrigger).toHaveCSS("outline-width", "2px");
+  await expect(uploadTrigger).toHaveCSS("outline-color", "rgb(0, 57, 212)");
   const removeFile = uploadCard.getByRole("button", {
     name: "Hapus file",
     exact: true,
